@@ -1,0 +1,826 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============ CORE ============
+
+model Firm {
+  id                 String   @id @default(cuid())
+  name               String
+  taxType            String // GST | NON_GST
+  gstin              String?
+  pan                String?
+  state              String?
+  exemptionReason    String?
+  exemptionReference String?
+  address            String?
+  createdAt          DateTime @default(now())
+  users              User[]
+  projects           Project[]
+}
+
+model User {
+  id             String    @id @default(cuid())
+  firmId         String
+  username       String
+  passwordHash   String
+  name           String
+  role           String // CEO | MANAGER | SITE_ENGINEER | SUPERVISOR | MACHINE_OPERATOR | FINANCE | AUDITOR
+  phone          String?
+  active         Boolean   @default(true)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime  @default(now())
+  firm           Firm      @relation(fields: [firmId], references: [id])
+
+  approvalsRequested  Approval[]         @relation("ApprovalRequester")
+  approvalsDecided    Approval[]         @relation("ApprovalDecider")
+  attendanceEntered   AttendanceRecord[]
+  pettyEntered        PettyCashEntry[]
+  tasksCreated        Task[]
+  taskAssignments     TaskAssignment[]
+  verificationsAsked  VerificationRequest[] @relation("VerifRequester")
+  verificationsGiven  VerificationRequest[] @relation("VerifAssignee")
+  ledgerEntries       LedgerEntry[]
+  documentsUploaded   Document[]
+  progressEntered     ProgressEntry[]
+  sitePhotosUploaded  SitePhoto[]
+  machines            Machine[]
+  machineLogs         MachineLog[]
+  staffAttendance     StaffAttendance[]
+  delegationsGranted  Delegation[]       @relation("DelegGrantor")
+  delegationsReceived Delegation[]       @relation("DelegManager")
+  assignments         ProjectAssignment[]
+  materialRequests    MaterialRequest[]
+  workbookEntries     DailyWorkbookEntry[]
+  tasksBroadcast      BroadcastTask[]     @relation("BroadcastCreator")
+  tasksAssigned       BroadcastTask[]     @relation("BroadcastAssignee")
+
+  @@unique([firmId, username])
+}
+
+model Project {
+  id            String    @id @default(cuid())
+  firmId        String
+  name          String
+  code          String
+  category      String
+  clientName    String
+  clientType    String // GOVERNMENT | PRIVATE | NGO
+  clientGstin   String?
+  clientPan     String?
+  contactPerson String?
+  contactPhone  String?
+  contractValue Float
+  startDate     DateTime
+  endDate       DateTime
+  siteAddress   String?
+  siteLat       Float?
+  siteLng       Float?
+  status        String    @default("ACTIVE")
+  description   String?
+  logoUrl       String?
+  createdById   String
+  createdAt     DateTime  @default(now())
+  firm          Firm      @relation(fields: [firmId], references: [id])
+  milestones    Milestone[]
+  boqItems      BoqItem[]
+  sites         ProjectSite[]
+
+  approvals        Approval[]
+  attendance       AttendanceRecord[]
+  pettyCash        PettyCashEntry[]
+  tasks            Task[]
+  verifications    VerificationRequest[]
+  ledgerEntries    LedgerEntry[]
+  invoices         ClientInvoice[]
+  documents        Document[]
+  progressEntries  ProgressEntry[]
+  sitePhotos       SitePhoto[]
+  materialRequests MaterialRequest[]
+  media            ProjectMedia[]
+  assignments      ProjectAssignment[]
+  workbookEntries  DailyWorkbookEntry[]
+  broadcastTasks   BroadcastTask[]
+}
+
+model ProjectSite {
+  id             String   @id @default(cuid())
+  firmId         String
+  projectId      String
+  name           String
+  lat            Float?
+  lng            Float?
+  geofenceRadius Float?
+  project        Project  @relation(fields: [projectId], references: [id])
+}
+
+model Milestone {
+  id             String    @id @default(cuid())
+  firmId         String
+  projectId      String
+  name           String
+  targetDate     DateTime
+  weightage      Float     @default(0)
+  status         String    @default("PENDING")
+  completionDate DateTime?
+  order          Int       @default(0)
+  project        Project   @relation(fields: [projectId], references: [id])
+  progressEntries ProgressEntry[]
+}
+
+model ProjectAssignment {
+  id           String   @id @default(cuid())
+  firmId       String
+  userId       String
+  projectId    String
+  assignedById String
+  createdAt    DateTime @default(now())
+  active       Boolean  @default(true)
+  user         User     @relation(fields: [userId], references: [id])
+  project      Project  @relation(fields: [projectId], references: [id])
+}
+
+model BoqItem {
+  id          String  @id @default(cuid())
+  firmId      String
+  projectId   String
+  itemNo      String
+  description String
+  unit        String
+  estQty      Float
+  rate        Float
+  amount      Float
+  category    String?
+  executedQty Float   @default(0)
+  billedQty   Float   @default(0)
+  status      String  @default("PENDING")
+  project     Project @relation(fields: [projectId], references: [id])
+}
+
+model Document {
+  id           String    @id @default(cuid())
+  firmId       String
+  projectId    String
+  name         String
+  folder       String    @default("General")
+  version      Int       @default(1)
+  url          String
+  mimeType     String?
+  sizeBytes    Int?
+  expiryDate   DateTime?
+  uploadedById String
+  createdAt    DateTime  @default(now())
+  project      Project   @relation(fields: [projectId], references: [id])
+  uploadedBy   User      @relation(fields: [uploadedById], references: [id])
+}
+
+// ============ MASTERS ============
+
+model MaterialMaster {
+  id           String  @id @default(cuid())
+  name         String
+  category     String
+  primaryUom   String
+  secondaryUom String?
+  hsnCode      String?
+}
+
+model LaborCategoryMaster {
+  id          String  @id @default(cuid())
+  name        String
+  subCategory String?
+}
+
+model MachineryMaster {
+  id             String @id @default(cuid())
+  type           String
+  examples       String?
+  avgFuelPerHour Float  @default(0)
+}
+
+model VendorMaster {
+  id             String   @id @default(cuid())
+  firmId         String
+  name           String
+  category       String
+  gstin          String?
+  pan            String?
+  phone          String?
+  paymentTerms   String?
+  bankDetails    String?
+  portalUsername String?  @unique // vendor partner login for the Vendor App
+  portalPassword String?  // hashed via lib/password
+  contactPerson  String?
+  createdAt      DateTime @default(now())
+  materialRequests MaterialRequest[]
+}
+
+// ============ OPERATIONS ============
+
+/**
+ * Material delivery pipeline (vendor-fulfilled):
+ * PENDING (approval queue) -> APPROVED (ready to send) -> SENT_TO_VENDOR ->
+ * ACCEPTED_BY_VENDOR -> IN_TRANSIT -> DELIVERED_PENDING_REVIEW ->
+ * RECEIVED_AT_SITE (engineer confirmed, no pricing) -> CLOSED (admin approved + finance posted).
+ */
+model MaterialRequest {
+  id             String    @id @default(cuid())
+  firmId         String
+  projectId      String
+  requestedById  String
+  vendorId       String? // selected vendor who receives this request on their app
+  materialName   String
+  qty            Float
+  unit           String
+  urgency        String    @default("NORMAL")
+  neededBy       DateTime?
+  remark         String?
+  status         String    @default("PENDING")
+  approvedQty    Float?
+  receivedQty    Float?
+  receivedAt     DateTime?
+  receivedById   String?
+  closedAt       DateTime?
+  closedById     String?
+  createdAt      DateTime  @default(now())
+  project        Project   @relation(fields: [projectId], references: [id])
+  requestedBy    User      @relation(fields: [requestedById], references: [id])
+  vendor         VendorMaster? @relation(fields: [vendorId], references: [id])
+  dispatch       MaterialDispatch?
+  receipt        MaterialReceipt?
+  @@index([firmId, projectId])
+  @@index([vendorId, status])
+}
+
+/** Vendor's vehicle journey: photos of vehicle + material + invoices, shared with admin and site. */
+model MaterialDispatch {
+  id             String   @id @default(cuid())
+  firmId         String
+  requestId      String   @unique
+  driverName     String
+  driverPhone    String?
+  vehicleNumber  String
+  fromLocation   String?
+  etaNote        String?
+  vehiclePhotos  String   @default("[]") // JSON array of urls
+  materialPhotos String   @default("[]") // JSON array of urls
+  invoicePhotos  String   @default("[]") // JSON array of urls
+  invoiceNumber  String?
+  invoiceAmount  Float?
+  notes          String?
+  dispatchedAt   DateTime @default(now())
+  request        MaterialRequest @relation(fields: [requestId], references: [id])
+}
+
+/** Site engineer's unloading confirmation. Carries photos; never carries pricing. */
+model MaterialReceipt {
+  id            String   @id @default(cuid())
+  firmId        String
+  requestId     String   @unique
+  receivedById  String
+  receivedQty   Float?
+  qtyOk         Boolean  @default(true)
+  shortageNote  String?
+  unloadPhotos  String   @default("[]") // JSON array of urls taken while unloading
+  notes         String?
+  receivedAt    DateTime @default(now())
+  request       MaterialRequest @relation(fields: [requestId], references: [id])
+}
+
+model Machine {
+  id               String  @id @default(cuid())
+  firmId           String
+  code             String
+  type             String
+  makeModel        String?
+  ownership        String  @default("OWNED")
+  avgFuelPerHour   Float   @default(5)
+  status           String  @default("IDLE")
+  currentProjectId String?
+  operatorId       String?
+  operator         User?   @relation(fields: [operatorId], references: [id])
+  logs             MachineLog[]
+}
+
+model MachineLog {
+  id                String    @id @default(cuid())
+  firmId            String
+  machineId         String
+  operatorId        String
+  projectId         String?
+  date              DateTime  @default(now())
+  shiftStart        DateTime?
+  shiftEnd          DateTime?
+  totalHours        Float?
+  expectedFuel      Float?
+  actualFuel        Float?
+  variancePercent   Float?
+  varianceFlag      Boolean   @default(false)
+  status            String    @default("ACTIVE")
+  pauseReason       String?
+  pausedAt          DateTime?
+  pausedMinutes     Float     @default(0)
+  note              String?
+  voiceNoteUrl      String?
+  voiceNoteText     String?
+  breakdownType     String?
+  breakdownPhotoUrl String?
+  machine           Machine   @relation(fields: [machineId], references: [id])
+  operator          User      @relation(fields: [operatorId], references: [id])
+}
+
+model PettyCashEntry {
+  id          String   @id @default(cuid())
+  firmId      String
+  projectId   String
+  date        DateTime @default(now())
+  category    String
+  amount      Float
+  description String
+  photoUrl    String?
+  type        String   @default("EXPENSE")
+  enteredById String
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id])
+  enteredBy   User     @relation(fields: [enteredById], references: [id])
+}
+
+model AttendanceRecord {
+  id            String   @id @default(cuid())
+  firmId        String
+  projectId     String
+  date          DateTime
+  shift         String   @default("DAY")
+  countsJson    String
+  totalWorkers  Int
+  groupPhotoUrl String
+  lat           Float?
+  lng           Float?
+  note          String?
+  enteredById   String
+  createdAt     DateTime @default(now())
+  project       Project  @relation(fields: [projectId], references: [id])
+  enteredBy     User     @relation(fields: [enteredById], references: [id])
+}
+
+model StaffAttendance {
+  id         String    @id @default(cuid())
+  firmId     String
+  userId     String
+  date       DateTime
+  mode       String
+  checkInAt  DateTime?
+  checkOutAt DateTime?
+  photoUrl   String?
+  user       User      @relation(fields: [userId], references: [id])
+}
+
+model ProgressEntry {
+  id              String   @id @default(cuid())
+  firmId          String
+  projectId       String
+  milestoneId     String?
+  date            DateTime
+  percent         Float
+  workDescription String
+  enteredById     String
+  createdAt       DateTime @default(now())
+  project         Project  @relation(fields: [projectId], references: [id])
+  milestone       Milestone? @relation(fields: [milestoneId], references: [id])
+  enteredBy       User     @relation(fields: [enteredById], references: [id])
+}
+
+model SitePhoto {
+  id           String   @id @default(cuid())
+  firmId       String
+  projectId    String
+  url          String
+  lat          Float?
+  lng          Float?
+  category     String   @default("GENERAL")
+  caption      String?
+  uploadedById String
+  createdAt    DateTime @default(now())
+  project      Project  @relation(fields: [projectId], references: [id])
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+}
+
+model Task {
+  id                 String    @id @default(cuid())
+  firmId             String
+  projectId          String
+  title              String
+  description        String?
+  priority           String    @default("NORMAL")
+  deadline           DateTime?
+  photoProofRequired Boolean   @default(true)
+  createdById        String
+  createdAt          DateTime  @default(now())
+  status             String    @default("OPEN")
+  project            Project   @relation(fields: [projectId], references: [id])
+  createdBy          User      @relation(fields: [createdById], references: [id])
+  assignments        TaskAssignment[]
+}
+
+model TaskAssignment {
+  id            String    @id @default(cuid())
+  firmId        String
+  taskId        String
+  userId        String
+  status        String    @default("PENDING")
+  proofPhotoUrl String?
+  completedAt   DateTime?
+  verifiedById  String?
+  verifiedAt    DateTime?
+  task          Task      @relation(fields: [taskId], references: [id])
+  user          User      @relation(fields: [userId], references: [id])
+}
+
+model VerificationRequest {
+  id               String    @id @default(cuid())
+  firmId           String
+  projectId        String
+  requestedById    String
+  assignedToId     String
+  question         String
+  status           String    @default("OPEN")
+  responseText     String?
+  responsePhotoUrl String?
+  respondedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  project          Project   @relation(fields: [projectId], references: [id])
+  requestedBy      User      @relation("VerifRequester", fields: [requestedById], references: [id])
+  assignedTo       User      @relation("VerifAssignee", fields: [assignedToId], references: [id])
+}
+
+// ============ APPROVALS / FINANCE ============
+
+model Approval {
+  id            String    @id @default(cuid())
+  firmId        String
+  projectId     String?
+  type          String
+  title         String
+  amount        Float?
+  payload       String?
+  status        String    @default("PENDING")
+  requestedById String
+  decidedById   String?
+  decidedAt     DateTime?
+  comment       String?
+  sourceType    String?
+  sourceId      String?
+  createdAt     DateTime  @default(now())
+  project       Project?  @relation(fields: [projectId], references: [id])
+  requestedBy   User      @relation("ApprovalRequester", fields: [requestedById], references: [id])
+  decidedBy     User?     @relation("ApprovalDecider", fields: [decidedById], references: [id])
+}
+
+model Delegation {
+  id          String    @id @default(cuid())
+  firmId      String
+  managerId   String
+  maxAmount   Float
+  projectIds  String
+  expiresAt   DateTime
+  active      Boolean   @default(true)
+  grantedById String
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  manager     User      @relation("DelegManager", fields: [managerId], references: [id])
+  grantedBy   User      @relation("DelegGrantor", fields: [grantedById], references: [id])
+}
+
+model LedgerEntry {
+  id          String   @id @default(cuid())
+  firmId      String
+  projectId   String?
+  date        DateTime
+  accountHead String
+  type        String
+  category    String
+  amount      Float
+  narration   String?
+  voucherNo   String?
+  createdById String
+  createdAt   DateTime @default(now())
+  project     Project? @relation(fields: [projectId], references: [id])
+  createdBy   User     @relation(fields: [createdById], references: [id])
+}
+
+model ClientInvoice {
+  id              String    @id @default(cuid())
+  firmId          String
+  projectId       String
+  invoiceNo       String
+  invoiceDate     DateTime
+  dueDate         DateTime?
+  baseAmount      Float
+  gstAmount       Float
+  totalAmount     Float
+  amountReceived  Float     @default(0)
+  tdsAmount       Float     @default(0)
+  retentionAmount Float     @default(0)
+  status          String    @default("ISSUED")
+  notes           String?
+  createdAt       DateTime  @default(now())
+  project         Project   @relation(fields: [projectId], references: [id])
+}
+
+// ============ PROCUREMENT (Vendors & POs / GRN / Vendor Invoices) ============
+
+model PurchaseOrder {
+  id           String    @id @default(cuid())
+  firmId       String
+  projectId    String
+  poNumber     String
+  vendorId     String?
+  vendorName   String
+  materialName String
+  qty          Float
+  unit         String
+  rate         Float
+  totalAmount  Float
+  gstAmount    Float     @default(0)
+  status       String    @default("SENT") // DRAFT | SENT | APPROVED | REJECTED | DELIVERED | CLOSED
+  expectedDate DateTime?
+  notes        String?
+  createdById  String
+  createdAt    DateTime  @default(now())
+}
+
+model GoodsReceipt {
+  id            String   @id @default(cuid())
+  firmId        String
+  projectId     String
+  poId          String?
+  grnNumber     String
+  vendorName    String
+  materialName  String
+  qtyReceived   Float
+  unit          String
+  invoiceNumber String?
+  invoiceAmount Float?
+  gatePassId    String?
+  note          String?
+  receivedById  String
+  createdAt     DateTime @default(now())
+}
+
+model VendorInvoice {
+  id           String    @id @default(cuid())
+  firmId       String
+  projectId    String
+  poId         String?
+  grnId        String?
+  vendorName   String
+  invoiceNumber String
+  invoiceDate  DateTime
+  baseAmount   Float
+  gstAmount    Float     @default(0)
+  totalAmount  Float
+  status       String    @default("PENDING") // PENDING | MATCHED | MISMATCH | APPROVED | PART_PAID | PAID
+  matchNote    String?
+  paidAmount   Float     @default(0)
+  notes        String?
+  createdById  String
+  createdAt    DateTime  @default(now())
+}
+
+model GatePass {
+  id                  String    @id @default(cuid())
+  firmId              String
+  projectId           String
+  type                String // INWARD | OUTWARD
+  passNumber          String
+  vehicleNumber       String
+  party               String
+  material            String
+  purpose             String?
+  grossWeight         Float?
+  tareWeight          Float?
+  netWeight           Float?
+  weighbridgePhotoUrl String?
+  status              String    @default("REGISTERED") // REGISTERED (inward) | PENDING_APPROVAL | APPROVED | REJECTED (outward)
+  decidedById         String?
+  decidedAt           DateTime?
+  createdById         String
+  createdAt           DateTime  @default(now())
+}
+
+// ============ BANKING & LOANS ============
+
+model BankAccount {
+  id             String   @id @default(cuid())
+  firmId         String
+  bankName       String
+  accountNumber  String
+  ifsc           String
+  accountType    String   @default("CURRENT") // CURRENT | SAVINGS | OVERDRAFT | CASH_CREDIT
+  openingBalance Float    @default(0)
+  currentBalance Float    @default(0)
+  createdAt      DateTime @default(now())
+}
+
+model Loan {
+  id               String   @id @default(cuid())
+  firmId           String
+  name             String
+  loanType         String   @default("TERM_LOAN") // TERM_LOAN | EQUIPMENT | WORKING_CAPITAL | CASH_CREDIT | OVERDRAFT | OTHER
+  bankName         String
+  linkedProjectId  String?
+  sanctionedAmount Float
+  outstanding      Float
+  interestRate     Float    @default(0)
+  emiAmount        Float
+  emiDueDay        Int      @default(5)
+  startDate        DateTime
+  tenureMonths     Int
+  status           String   @default("ACTIVE") // ACTIVE | CLOSED | NPA | RESTRUCTURED
+  collateral       String?
+  notes            String?
+  createdAt        DateTime @default(now())
+  emis             LoanEmi[]
+}
+
+model LoanEmi {
+  id           String    @id @default(cuid())
+  firmId       String
+  loanId       String
+  emiNumber    Int
+  dueDate      DateTime
+  amount       Float
+  principalPart Float
+  interestPart  Float
+  isPaid       Boolean   @default(false)
+  paidDate     DateTime?
+  loan         Loan      @relation(fields: [loanId], references: [id])
+}
+
+// ============ GROUND REALITY ============
+
+model Subcontractor {
+  id               String   @id @default(cuid())
+  firmId           String
+  name             String
+  trade            String
+  phone            String?
+  gstin            String?
+  pan              String?
+  tdsRate          Float    @default(1)
+  retentionPercent Float    @default(5)
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+}
+
+model SubcontractorBill {
+  id                String    @id @default(cuid())
+  firmId            String
+  projectId         String
+  subcontractorId   String
+  month             String
+  grossWork         Float
+  materialDeduction Float     @default(0)
+  machineryDeduction Float    @default(0)
+  advanceDeduction  Float     @default(0)
+  tdsAmount         Float     @default(0)
+  retentionAmount   Float     @default(0)
+  netPayable        Float
+  status            String    @default("PENDING") // PENDING | APPROVED | REJECTED | PAID
+  approvedById      String?
+  note              String?
+  createdAt         DateTime  @default(now())
+}
+
+model ScrapSale {
+  id           String    @id @default(cuid())
+  firmId       String
+  projectId    String
+  category     String
+  buyerName    String
+  amount       Float
+  invoiceNumber String?
+  saleDate     DateTime
+  gatePassId   String?
+  status       String    @default("PENDING") // PENDING | APPROVED | RECORDED
+  note         String?
+  createdById  String
+  createdAt    DateTime  @default(now())
+}
+
+model FileTracker {
+  id          String   @id @default(cuid())
+  firmId      String
+  projectId   String
+  invoiceId   String?
+  title       String
+  stage       Int      @default(1) // 1..7 (Govt file movement kanban)
+  officerName String?
+  officerPhone String?
+  historyJson String?
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+}
+
+// ============ SYSTEM ============
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  firmId     String?
+  userId     String?
+  userName   String?
+  action     String
+  entityType String
+  entityId   String?
+  detail     String?
+  createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id           String    @id @default(cuid())
+  firmId       String
+  userId       String?
+  audienceRole String?
+  vendorId     String? // notifications targeted at a vendor partner app
+  projectId    String?
+  linkSection  String? // sidebar section to deep-link when tapped
+  type         String
+  title        String
+  message      String
+  readAt       DateTime?
+  createdAt    DateTime  @default(now())
+  @@index([firmId, userId])
+  @@index([vendorId])
+}
+
+/** Project-bounded media library: logos, site images and documents that feed PPT reports. */
+model ProjectMedia {
+  id          String   @id @default(cuid())
+  firmId      String
+  projectId   String
+  kind        String // LOGO | IMAGE | DOCUMENT
+  name        String
+  url         String
+  mimeType    String?
+  sizeBytes   Int?
+  caption     String? // e.g. "Tower A slab casting - day 12"
+  takenById   String? // site engineer or visitor who captured the image
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id])
+  @@index([firmId, projectId])
+}
+
+model BriefingLog {
+  id        String   @id @default(cuid())
+  firmId    String
+  projectId String?
+  date      String
+  text      String
+  createdAt DateTime @default(now())
+}
+
+// ============ TEAM WORK & TASKS ============
+
+/** Daily Workbook: which team member did what work on which date (per project). */
+model DailyWorkbookEntry {
+  id          String   @id @default(cuid())
+  firmId      String
+  projectId   String
+  userId      String
+  date        DateTime
+  workType    String   @default("SITE_WORK") // SITE_WORK | PLANNING | SUPERVISION | MACHINE_WORK | BILLING | OTHER
+  hoursWorked Float    @default(8)
+  workDone    String
+  location    String?
+  remarks     String?
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+/** Broadcast Tasks: admin assigns a task to one member or the whole project team. */
+model BroadcastTask {
+  id             String    @id @default(cuid())
+  firmId         String
+  projectId      String
+  title          String
+  description    String?
+  priority       String    @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  assigneeId     String?   // null = broadcast to whole project team
+  dueDate        DateTime?
+  status         String    @default("OPEN") // OPEN | IN_PROGRESS | COMPLETED
+  completedAt    DateTime?
+  completionNote String?
+  createdById    String
+  createdAt      DateTime  @default(now())
+  project        Project   @relation(fields: [projectId], references: [id])
+  assignee       User?     @relation("BroadcastAssignee", fields: [assigneeId], references: [id])
+  createdBy      User      @relation("BroadcastCreator", fields: [createdById], references: [id])
+}

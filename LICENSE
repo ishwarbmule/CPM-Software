@@ -1,0 +1,90 @@
+DE-CPM SOFTWARE NON-COMMERCIAL LICENSE
+Version 1.0, November 2026
+
+Copyright (c) 2026 Ishwar B Mule. All rights reserved.
+
+1. DEFINITIONS
+
+   "Software" means DE-CPM and its full source code, including all project
+   files, documentation, and associated media.
+   "You" / "Licensee" means any individual or entity exercising rights under
+   this License.
+   "Commercial Purpose" means any use intended for or directed toward
+   commercial advantage or monetary compensation, including but not limited
+   to: selling or sublicensing the Software, offering the Software as a paid
+   service or product, deploying it in production for a revenue-generating
+   business, bundling it with a commercial offering, or using it to provide
+   paid consulting or development services.
+
+2. LICENSE GRANT (NON-COMMERCIAL USE)
+
+   Subject to the terms of this License, the Licensor grants You a worldwide,
+   royalty-free, non-exclusive, non-transferable license to:
+
+   a. Use the Software for personal, educational, academic, research, and
+      internal non-commercial evaluation purposes;
+   b. Copy, modify, and create derivative works of the Software for the
+      non-commercial purposes stated above;
+   c. Distribute unmodified copies or your modified versions of the Software
+      to others, free of charge, under this same license, provided that all
+      original copyright and license notices are retained.
+
+3. COMMERCIAL USE RESTRICTION
+
+   The Software may NOT be used for any Commercial Purpose without the prior
+   express written permission of the Licensor. Any such commercial use,
+   without written permission, is a material breach of this License and
+   terminates it immediately.
+
+   To inquire about a commercial license, contact the repository owner at
+   https://github.com/ishwarbmule
+
+4. ATTRIBUTION
+
+   Any distribution of the Software, in whole or in part, in original or
+   modified form, must retain this License text, the copyright notice above,
+   and a prominent notice stating that the Software originates from the
+   DE-CPM project.
+
+5. REDISTRIBUTION CONDITIONS
+
+   You may redistribute the Software only if You:
+   a. Do so free of charge (no fee may be charged for the Software itself);
+   b. Include a copy of this License with every copy You distribute;
+   c. Clearly mark any modifications You have made;
+   d. Do not use the names, marks, or branding of the Licensor to endorse or
+      promote derived products without written consent.
+
+6. DATA AND DEMO CONTENT
+
+   The Software ships with fictional demo data (firms, projects, users,
+   vendors, financial figures) purely for demonstration. This data does not
+   represent any real company, person, or transaction, and carries no
+   warranty of accuracy or fitness for real-world accounting, taxation, or
+   statutory compliance. Before any real-world use (even non-commercial),
+   all figures, tax logic, and compliance workflows must be independently
+   verified with qualified professionals.
+
+7. NO WARRANTY
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, ACCURACY OF FINANCIAL OR TAX COMPUTATION,
+   AND NON-INFRINGEMENT. IN NO EVENT SHALL THE LICENSOR OR COPYRIGHT HOLDER
+   BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION
+   OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION
+   WITH THE SOFTWARE OR ITS USE.
+
+8. TERMINATION
+
+   This License terminates automatically upon any breach of its terms,
+   including Section 3 (Commercial Use Restriction). Upon termination, You
+   must cease all use of the Software and delete all copies in Your
+   possession.
+
+9. GOVERNING TERMS
+
+   This License constitutes the entire agreement between the parties
+   regarding the Software. Any modification or waiver must be in writing
+   signed by the Licensor. If any provision is held unenforceable, the
+   remaining provisions continue in full force.
