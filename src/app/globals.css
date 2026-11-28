@@ -156,3 +156,18 @@
 .dark {
   color-scheme: dark;
 }
+
+/* ---------- i18n: Devanagari (Marathi / Hindi) font stack ---------- */
+html[lang="mr"] body,
+html[lang="hi"] body {
+  font-family: var(--font-geist-sans), "Noto Sans Devanagari", "Nirmala UI", "Mangal", ui-sans-serif, system-ui, sans-serif;
+}
+/* Devanagari needs slightly more breathing room for multiline UI text */
+html[lang="mr"],
+html[lang="hi"] {
+  --devanagari-line-adjust: 0.02rem;
+}
+html[lang="mr"] body,
+html[lang="hi"] body {
+  line-height: 1.55;
+}

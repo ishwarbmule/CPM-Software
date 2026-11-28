@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, ApiCallError, ROLE_LABELS, setStoredToken, type Session } from "@/lib/client";
 import { VendorConsole, type VendorInfo } from "@/components/app/vendor-console";
 import { ThemeToggle } from "@/components/app/theme-toggle";
+import { LanguageSwitcher } from "@/lib/i18n";
 import {
   ArrowLeft,
   ArrowRight,
@@ -153,21 +154,19 @@ function portalUrl(p: PortalDef): string {
 }
 
 const DEMO_ACCOUNTS = [
-  { username: "kunal", password: "1234", firm: "Domain Expansion (GST)", role: "CEO" },
+  { username: "ishwar", password: "1234", firm: "Domain Expansion (GST)", role: "CEO" },
   { username: "rajesh", password: "1234", firm: "Domain Expansion (GST)", role: "MANAGER" },
   { username: "rahul", password: "1234", firm: "Domain Expansion (GST)", role: "SITE_ENGINEER" },
   { username: "suresh", password: "1234", firm: "Domain Expansion (GST)", role: "MACHINE_OPERATOR" },
   { username: "neha", password: "1234", firm: "Domain Expansion (GST)", role: "FINANCE" },
   { username: "mehta", password: "1234", firm: "Domain Expansion (GST)", role: "AUDITOR" },
-  { username: "kunal2", password: "0987", firm: "Domain Expansion 2 (Non-GST)", role: "CEO" },
+  { username: "ishwar2", password: "0987", firm: "Domain Expansion 2 (Non-GST)", role: "CEO" },
   { username: "prakash", password: "0987", firm: "Domain Expansion 2 (Non-GST)", role: "SITE_ENGINEER" },
 ];
 
 const DEMO_VENDORS = [
-  { username: "sharma", password: "1234", firm: "Sharma Transport & Suppliers" },
-  { username: "patil", password: "1234", firm: "Patil Cement Agency" },
-  { username: "balaji", password: "1234", firm: "Balaji Steel Traders" },
-  { username: "patil2", password: "1234", firm: "Patil Cement Agency (Non-GST)" },
+  { username: "sharma", password: "1234", firm: "Shree TMT Steel Traders (GST)" },
+  { username: "patil2", password: "0987", firm: "Kolhapur Build Mart (Non-GST)" },
 ];
 
 const DEMO_ANALYSTS = [
@@ -300,7 +299,8 @@ export function LoginView({
           </div>
 
           <div className="flex flex-col justify-center px-6 py-12 sm:px-12 bg-card lg:border-l border-border relative">
-            <div className="absolute top-4 right-4 z-10">
+            <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+              <LanguageSwitcher />
               <ThemeToggle />
             </div>
             <div className="w-full max-w-sm mx-auto space-y-8">
@@ -379,7 +379,7 @@ export function LoginView({
                       className="h-12"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder={focused.kind === "analyst" ? "CPM Analyst" : "e.g. kunal"}
+                      placeholder={focused.kind === "analyst" ? "CPM Analyst" : "e.g. ishwar"}
                       aria-invalid={!!error}
                     />
                   </div>
@@ -494,7 +494,8 @@ export function LoginView({
         </div>
 
         <div className="flex flex-col justify-center px-6 py-12 sm:px-12 bg-card lg:border-l border-border relative">
-          <div className="absolute top-4 right-4 z-10">
+          <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+            <LanguageSwitcher />
             <ThemeToggle />
           </div>
           <div className="w-full max-w-sm mx-auto space-y-8">
@@ -534,7 +535,7 @@ export function LoginView({
                       className="h-12"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="e.g. kunal"
+                      placeholder="e.g. ishwar"
                       aria-invalid={!!error}
                     />
                   </div>

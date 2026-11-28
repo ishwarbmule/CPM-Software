@@ -83,3 +83,6 @@ dev.log
 
 # web-served deliverables (generated artifacts)
 /public/download
+
+# cloud credentials (local copy that survives sandbox boots - never commit)
+/.env.cloud

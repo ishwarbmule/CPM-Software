@@ -39,7 +39,7 @@ data isolation between them.
 | Portal | URL | Who | Credentials (demo) |
 | --- | --- | --- | --- |
 | **Main sign-in** | `/` | Any team account + vendor tab | password chooses the firm |
-| **Admin Panel** (separate console) | [`/?portal=admin`](/?portal=admin) | CEO (Admin) only | `kunal / 1234` · `kunal2 / 0987` |
+| **Admin Panel** (separate console) | [`/?portal=admin`](/?portal=admin) | CEO (Admin) only | `ishwar / 1234` · `ishwar2 / 0987` |
 | **Reports & Analysis** (separate portal) | [`/?portal=analyst`](/?portal=analyst) | CPM Analyst only | `CPM Analyst / 1234` · `CPM Analyst 2 / 0987` |
 | **Vendor Partner App** | [`/?portal=vendor`](/?portal=vendor) | Vendors | `sharma / 1234` · `patil / 1234` · `balaji / 1234` |
 | **Site Engineer login** | `/?login=site-engineer` | Site Engineers only | `rahul / 1234` · `prakash / 0987` |
@@ -148,7 +148,11 @@ re-downloadable.
 ## Tech stack
 
 - **Next.js 16 (App Router) + TypeScript 5** — one client app, REST API routes
-- **Prisma ORM + SQLite** — 45+ models, firm-scoped queries everywhere
+- **Prisma ORM + Neon Postgres** — 45+ models, firm-scoped queries everywhere
+  (older commits used SQLite; the database now runs on Neon, see DEPLOY.md)
+- **Cloudinary** — all uploaded media (site photos, vendor proofs, documents,
+  audio) is stored in Cloudinary under firm-isolated folders; local-disk
+  fallback keeps zero-config local development working
 - **Tailwind CSS 4 + shadcn/ui** (New York) + Lucide icons + sonner
 - **Auth** — HMAC-signed httpOnly session cookies with a bearer-token fallback for
   embedded previews; separate signed cookie for vendor sessions
@@ -158,26 +162,37 @@ re-downloadable.
 
 ## Getting started
 
+### Cloud setup (recommended — Neon + Cloudinary on Vercel)
+
+Full step-by-step deployment guide: **[DEPLOY.md](./DEPLOY.md)**.
+
 ```bash
 # 1. install
-bun install        # or: npm install
+bun install        # runs prisma generate (postinstall)
 
-# 2. point Prisma at the SQLite file
-#    .env  ->  DATABASE_URL="file:./db/custom.db"
+# 2. copy .env.example to .env and fill in:
+#    DATABASE_URL (Neon pooled), DIRECT_DATABASE_URL (Neon direct),
+#    AUTH_SECRET, CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET
 
-# 3. create the schema
+# 3. create the schema in Neon
 bun run db:push
 
-# 4. (optional) seed demo vendors + analyst accounts
-bun run scripts/seed-vendors.ts
-bun run scripts/seed-analyst.ts
+# 4. (optional) load the full Indian construction demo dataset
+bun run db:seed
 
 # 5. run
 bun run dev        # http://localhost:3000
 ```
 
-A pre-seeded `db/custom.db` ships with the repository, so the demo accounts above work
-immediately after step 5.
+All demo credentials (every portal) work after `db:seed` and are listed in the
+login screen's **Demo accounts** panel.
+
+### Zero-config local mode
+
+No Neon/Cloudinary yet? Point `DATABASE_URL` at `file:./db/custom.db`, run
+`bun run db:push` and `bun run dev`. A pre-seeded SQLite archive ships in
+`db/custom.db`, and uploads fall back to `public/uploads/` on disk — the demo
+works with no external services.
 
 ## Architecture notes
 

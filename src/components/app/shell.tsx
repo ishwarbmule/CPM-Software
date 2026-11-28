@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/select";
 import { ShivAssistant } from "@/components/app/shiv-assistant";
 import { ThemeToggle } from "@/components/app/theme-toggle";
+import { LanguageSwitcher, useT } from "@/lib/i18n";
 
 /**
  * Every sidebar entry is a leaf SECTION with its own dedicated screen and its
@@ -395,6 +396,7 @@ export function FirmBadge({ firm }: { firm: NonNullable<Session["firm"]> }) {
 }
 
 export function StatusBadge({ status }: { status: string }) {
+  const t = useT();
   const map: Record<string, string> = {
     ACTIVE: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30",
     COMPLETED: "bg-muted text-foreground border border-border",
@@ -431,7 +433,8 @@ export function StatusBadge({ status }: { status: string }) {
     LOW: "bg-muted text-muted-foreground border border-border",
   };
   const cls = map[status] ?? "bg-muted text-muted-foreground border border-border";
-  return <Badge className={`${cls} hover:bg-inherit`}>{status.replace(/_/g, " ")}</Badge>;
+  const translated = t(status);
+  return <Badge className={`${cls} hover:bg-inherit`}>{translated !== status ? translated : status.replace(/_/g, " ")}</Badge>;
 }
 
 export function AppShell({
@@ -467,6 +470,7 @@ export function AppShell({
   onExitProject?: () => void;
   children: React.ReactNode;
 }) {
+  const t = useT();
   const firm = session.firm!;
   const [openNotif, setOpenNotif] = useState(false);
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
@@ -514,7 +518,7 @@ export function AppShell({
         <div key={gi} className="flex flex-col gap-0.5">
           {group.label && (
             <p className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
-              {group.label}
+              {t(group.label)}
             </p>
           )}
           {group.items.map((item) => {
@@ -535,7 +539,7 @@ export function AppShell({
                 }`}
               >
                 {Icon && <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white" : "text-muted-foreground/70"}`} />}
-                <span className="leading-snug">{item.label}</span>
+                <span className="leading-snug">{t(item.label)}</span>
               </button>
             );
           })}
@@ -554,7 +558,7 @@ export function AppShell({
         <span className="flex items-center gap-1.5 min-w-0">
           <Building2 className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
           <span className="truncate">
-            {selectedProject ? selectedProject.name : <span className="text-muted-foreground">Select project</span>}
+            {selectedProject ? selectedProject.name : <span className="text-muted-foreground">{t("Select Project")}</span>}
           </span>
         </span>
         <ChevronDown className="h-3.5 w-3.5 opacity-50 shrink-0" />
@@ -603,6 +607,7 @@ export function AppShell({
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            <LanguageSwitcher className="shrink-0" />
             <ThemeToggle className="shrink-0" />
             {(gate || !hideSidebar) && projectSelector}
             {/* Back to project selection (only when a project is active) */}
@@ -616,7 +621,7 @@ export function AppShell({
                 className="gap-1.5 shrink-0"
               >
                 <FolderKanban className="h-4 w-4" />
-                <span className="hidden lg:inline">Projects</span>
+                <span className="hidden lg:inline">{t("Projects")}</span>
               </Button>
             )}
             {/* Shiv AI assistant - header button, opens the right drawer (admin-side only) */}
@@ -651,7 +656,7 @@ export function AppShell({
               <p className="text-[11px] text-muted-foreground">{role.replace(/_/g, " ")}</p>
             </div>
             <Button variant="outline" size="sm" onClick={onSignOut} className="gap-1.5">
-              <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Sign out</span>
+              <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">{t("Sign out")}</span>
             </Button>
           </div>
         </div>
@@ -659,7 +664,8 @@ export function AppShell({
           <div className="px-4 sm:px-6 pb-1.5 -mt-0.5">
             <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Working in project context: <span className="font-medium text-foreground">{selectedProject.name}</span>
+              {t("Working in project context")}:{" "}
+              <span className="font-medium text-foreground">{selectedProject.name}</span>
               <span className="text-muted-foreground/70">({selectedProject.code})</span>
             </p>
           </div>
@@ -679,10 +685,10 @@ export function AppShell({
           <div className="max-w-6xl mx-auto">
             {!gate && (
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-6">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{title}</h1>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{t(title)}</h1>
                 {selectedProject && (
                   <p className="text-xs text-muted-foreground">
-                    Showing data for <span className="font-medium text-foreground">{selectedProject.name}</span>
+                    {t("Showing data for")} <span className="font-medium text-foreground">{selectedProject.name}</span>
                   </p>
                 )}
               </div>
@@ -694,10 +700,10 @@ export function AppShell({
 
       {/* Sticky footer */}
       <footer className="mt-auto border-t border-border bg-card px-4 sm:px-6 py-2.5 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
-        <span>DE-CPM &mdash; firm login, project selection, one command center. All actions are audit-logged.</span>
+        <span>{t("DE-CPM — firm login, project selection, one command center. All actions are audit-logged.")}</span>
         <span className="flex items-center gap-3">
           <span className="flex items-center gap-1">
-            <MapPin className="h-3 w-3" /> Photos carry GPS and timestamp where permitted
+            <MapPin className="h-3 w-3" /> {t("Photos carry GPS and timestamp where permitted")}
           </span>
         </span>
       </footer>
@@ -721,10 +727,10 @@ export function AppShell({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <p className="font-semibold text-foreground">Notifications</p>
+              <p className="font-semibold text-foreground">{t("Notifications")}</p>
               <div className="flex items-center gap-1">
                 <Button variant="ghost" size="sm" onClick={markAllRead} disabled={unread === 0}>
-                  Mark all read
+                  {t("Mark all read")}
                 </Button>
                 <Button variant="ghost" size="icon" aria-label="Close notifications" onClick={() => setOpenNotif(false)}>
                   <X className="h-4 w-4" />
@@ -734,7 +740,7 @@ export function AppShell({
             <div className="flex-1 overflow-y-auto divide-y divide-border/60 max-h-[calc(100dvh-56px)]">
               {notifications.length === 0 && (
                 <p className="text-sm text-muted-foreground p-6 text-center">
-                  Nothing yet. Alerts from approvals, machines and compliance appear here.
+                  {t("Nothing yet. Alerts from approvals, machines and compliance appear here.")}
                 </p>
               )}
               {notifications.map((n) => (

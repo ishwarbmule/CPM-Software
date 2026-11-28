@@ -1,8 +1,8 @@
 /**
  * DE-CPM demo seed script
  * =======================
- * Populates the SQLite database with realistic, internally-consistent Indian
- * construction demo data (Firm A "Domain Expansion" - GST, Firm B
+ * Populates the Neon Postgres database with realistic, internally-consistent
+ * Indian construction demo data (Firm A "Domain Expansion" - GST, Firm B
  * "Domain Expansion 2" - NON_GST).
  *
  * Run:  bun run src/scripts/seed.ts
@@ -15,9 +15,29 @@ import { PrismaClient } from "@prisma/client";
 // so we import via a relative path. Hash format stays identical to the app.
 import { hashPassword } from "../lib/password";
 
-process.env.DATABASE_URL ||= "file:/home/z/my-project/db/custom.db";
+// Plain `bun run` does not auto-load .env; load it explicitly. Values from
+// .env WIN here because some sandboxes inject a stale DATABASE_URL pointing
+// at the old SQLite file, and .env (Neon Postgres) must take precedence.
+import { readFileSync } from "fs";
+for (const line of readFileSync(new URL("../../.env", import.meta.url), "utf8").split("\n")) {
+  const m = line.match(/^([A-Z0-9_]+)="(.*)"$/);
+  if (m) process.env[m[1]] = m[2];
+}
+if (!process.env.DATABASE_URL?.startsWith("postgresql")) {
+  throw new Error("DATABASE_URL must point to Neon Postgres (postgresql://...). Check .env");
+}
 
 const prisma = new PrismaClient();
+
+// ---------- demo media (Cloudinary, folder decpm/demo) ----------
+// Images are delivered via /image/upload. PDFs via /raw/upload stay blocked
+// until the account enables Settings > Security > "Allow delivery of PDF and
+// ZIP files" in the Cloudinary console; the URLs below are correct either way.
+const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME;
+const demo = (name: string) =>
+  CLOUD_NAME ? `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/decpm/demo/${name}` : `/uploads/demo/${name}`;
+const demoDoc = (name: string) =>
+  CLOUD_NAME ? `https://res.cloudinary.com/${CLOUD_NAME}/raw/upload/decpm/demo/${name}` : `/uploads/demo/${name}`;
 
 // ---------- date helpers ----------
 const DAY = 86_400_000;
@@ -70,6 +90,8 @@ async function wipe() {
   await prisma.delegation.deleteMany();
   await prisma.clientInvoice.deleteMany();
   await prisma.ledgerEntry.deleteMany();
+  await prisma.materialReceipt.deleteMany();
+  await prisma.materialDispatch.deleteMany();
   await prisma.materialRequest.deleteMany();
   await prisma.machine.deleteMany();
   await prisma.projectAssignment.deleteMany();
@@ -119,7 +141,7 @@ async function seed() {
   const mkUser = (firmId: string, username: string, name: string, role: string, pw: string, phone?: string) =>
     ({ firmId, username, name, role, passwordHash: hashPassword(pw), phone: phone ?? null });
 
-  const kunal = await prisma.user.create({ data: mkUser(firmA.id, "kunal", "Kunal Deshmukh", "CEO", PW_A, "+91 98220 10001") });
+  const kunal = await prisma.user.create({ data: mkUser(firmA.id, "ishwar", "Ishwar Mule", "CEO", PW_A, "+91 98220 10001") });
   const rajesh = await prisma.user.create({ data: mkUser(firmA.id, "rajesh", "Rajesh Iyer", "MANAGER", PW_A, "+91 98220 10002") });
   const rahul = await prisma.user.create({ data: mkUser(firmA.id, "rahul", "Rahul Sharma", "SITE_ENGINEER", PW_A, "+91 98220 10003") });
   const amit = await prisma.user.create({ data: mkUser(firmA.id, "amit", "Amit Patil", "SITE_ENGINEER", PW_A, "+91 98220 10004") });
@@ -129,10 +151,13 @@ async function seed() {
   const mehta = await prisma.user.create({ data: mkUser(firmA.id, "mehta", "CA Mehta", "AUDITOR", PW_A, "+91 98220 10008") });
   const vikas = await prisma.user.create({ data: mkUser(firmA.id, "vikas", "Vikram Rao", "SUPERVISOR", PW_A, "+91 98220 10009") });
 
-  const kunal2 = await prisma.user.create({ data: mkUser(firmB.id, "kunal2", "Kunal Deshmukh", "CEO", PW_B, "+91 98330 20001") });
+  const kunal2 = await prisma.user.create({ data: mkUser(firmB.id, "ishwar2", "Ishwar Mule", "CEO", PW_B, "+91 98330 20001") });
   const vikram2 = await prisma.user.create({ data: mkUser(firmB.id, "vikram2", "Vikram Rao", "MANAGER", PW_B, "+91 98330 20002") });
   const prakash = await prisma.user.create({ data: mkUser(firmB.id, "prakash", "Prakash Jadhav", "SITE_ENGINEER", PW_B, "+91 98330 20003") });
   const mangesh = await prisma.user.create({ data: mkUser(firmB.id, "mangesh", "Mangesh Sutar", "MACHINE_OPERATOR", PW_B, "+91 98330 20004") });
+
+  // Reports & Analysis portal account (read-only money view, own firm scope).
+  const analyst = await prisma.user.create({ data: mkUser(firmA.id, "CPM Analyst", "CPM Analyst", "ANALYST", PW_A) });
 
   // ---------------- PROJECTS (Firm A) ----------------
   const p1 = await prisma.project.create({
@@ -513,17 +538,19 @@ async function seed() {
   });
 
   // ---------------- VENDOR MASTERS ----------------
+  // Two vendors carry Vendor App portal logins (see User Guide):
+  //   Firm A: sharma / 1234   Firm B: patil2 / 0987
   await prisma.vendorMaster.createMany({
     data: [
       { firmId: firmA.id, name: "Bhor Cement Agency", category: "Cement & Binding", gstin: "27AAACB1234C1ZQ", phone: "+91 98220 31101", paymentTerms: "15 days PDC" },
-      { firmId: firmA.id, name: "Shree TMT Steel Traders", category: "Steel", gstin: "27AAECS5678D1ZR", phone: "+91 98220 31102", paymentTerms: "20 days" },
+      { firmId: firmA.id, name: "Shree TMT Steel Traders", category: "Steel", gstin: "27AAECS5678D1ZR", phone: "+91 98220 31102", paymentTerms: "20 days", portalUsername: "sharma", portalPassword: hashPassword(PW_A) },
       { firmId: firmA.id, name: "Konkan M-Sand Suppliers", category: "Aggregates", gstin: "27AAFCK9012G1ZT", phone: "+91 98220 31103", paymentTerms: "7 days" },
       { firmId: firmA.id, name: "Ambojiraje Bricks Works", category: "Bricks & Blocks", gstin: "27AABCJ2345D1ZK", phone: "+91 98220 31104", paymentTerms: "10 days" },
       { firmId: firmA.id, name: "Sanghvi RMC Pvt Ltd", category: "Ready Mix Concrete", gstin: "27AABCS9876E1ZP", phone: "+91 98220 31105", paymentTerms: "30 days" },
       { firmId: firmA.id, name: "Vishwa Equipment Rentals", category: "Machinery Rental", gstin: "27AAJCV4567H1ZM", phone: "+91 98220 31106", paymentTerms: "Monthly" },
       { firmId: firmA.id, name: "Shakti Transport Services", category: "Transport", gstin: "27AAGFS7890J1ZB", phone: "+91 98220 31107", paymentTerms: "Per trip" },
       { firmId: firmA.id, name: "Laxmi Fuel Bunk", category: "Fuel", gstin: "27AAKFL1122K1ZW", phone: "+91 98220 31108", paymentTerms: "Weekly" },
-      { firmId: firmB.id, name: "Kolhapur Build Mart", category: "General Supply", phone: "+91 98330 41101", paymentTerms: "Cash / 7 days" },
+      { firmId: firmB.id, name: "Kolhapur Build Mart", category: "General Supply", phone: "+91 98330 41101", paymentTerms: "Cash / 7 days", portalUsername: "patil2", portalPassword: hashPassword(PW_B) },
       { firmId: firmB.id, name: "Gagan Agro Infra", category: "Civil Works", phone: "+91 98330 41102", paymentTerms: "30 days" },
     ],
   });
@@ -633,21 +660,23 @@ async function seed() {
     ],
   });
 
-  // ---------------- MATERIAL REQUESTS ----------------
-  const mrCement = await prisma.materialRequest.create({
-    data: {
-      firmId: firmA.id,
-      projectId: p1.id,
-      requestedById: rahul.id,
-      materialName: "OPC 53 Grade Cement",
-      qty: 600,
-      unit: "Bags",
-      urgency: "CRITICAL",
-      neededBy: daysAhead(2),
-      remark: "For Block B level 3 columns - stock exhausted",
-      status: "APPROVED",
-    },
-  });
+  // ---------------- MATERIAL REQUESTS (full vendor delivery flow) ----------------
+  // One live row for EVERY stage of the pipeline so each screen in the demo has
+  // something real to show:
+  //   PENDING (approvals queue) -> SENT_TO_VENDOR (vendor app: new request)
+  //   -> ACCEPTED_BY_VENDOR (vendor app: ready to dispatch) -> IN_TRANSIT
+  //   (vendor journey with photos) -> RECEIVED_AT_SITE (unload confirmation)
+  //   -> CLOSED (admin posts GRN + ledger).
+  const vendorBhor = await prisma.vendorMaster.findFirst({ where: { firmId: firmA.id, name: "Bhor Cement Agency" } });
+  const vendorSteelCo = await prisma.vendorMaster.findFirst({ where: { firmId: firmA.id, name: "Shree TMT Steel Traders" } });
+  const vendorKonkan = await prisma.vendorMaster.findFirst({ where: { firmId: firmA.id, name: "Konkan M-Sand Suppliers" } });
+  const vendorAmbojiraje = await prisma.vendorMaster.findFirst({ where: { firmId: firmA.id, name: "Ambojiraje Bricks Works" } });
+  const vendorKolhapurBM = await prisma.vendorMaster.findFirst({ where: { firmId: firmB.id, name: "Kolhapur Build Mart" } });
+  if (!vendorBhor || !vendorSteelCo || !vendorKonkan || !vendorAmbojiraje || !vendorKolhapurBM) {
+    throw new Error("Vendor master rows missing - seed order broken");
+  }
+
+  // Stage: PENDING - waiting in the CEO approvals queue (no vendor yet)
   const mrSteel = await prisma.materialRequest.create({
     data: {
       firmId: firmA.id,
@@ -660,35 +689,383 @@ async function seed() {
       neededBy: daysAhead(3),
       remark: "Slab shuttering closing this week",
       status: "PENDING",
+      createdAt: daysAgo(0),
     },
   });
-  await prisma.materialRequest.create({
+
+  // Stage: SENT_TO_VENDOR - approved & routed to a vendor's app
+  const mrCement = await prisma.materialRequest.create({
     data: {
       firmId: firmA.id,
-      projectId: p2.id,
-      requestedById: amit.id,
-      materialName: "WMM",
-      qty: 400,
-      unit: "CuM",
-      urgency: "NORMAL",
-      neededBy: daysAhead(6),
-      remark: "Chainage 13+400 to 13+800 laying",
-      status: "FULFILLED",
+      projectId: p1.id,
+      requestedById: rahul.id,
+      vendorId: vendorBhor.id,
+      materialName: "OPC 53 Grade Cement",
+      qty: 600,
+      unit: "Bags",
+      urgency: "CRITICAL",
+      neededBy: daysAhead(2),
+      remark: "For Block B level 3 columns - stock exhausted",
+      approvedQty: 600,
+      status: "SENT_TO_VENDOR",
+      createdAt: daysAgo(2),
     },
   });
-  const mrBricks = await prisma.materialRequest.create({
+  const mrSteel8 = await prisma.materialRequest.create({
+    data: {
+      firmId: firmA.id,
+      projectId: p1.id,
+      requestedById: rahul.id,
+      vendorId: vendorSteelCo.id,
+      materialName: "TMT Steel Fe500D 8mm",
+      qty: 5,
+      unit: "MT",
+      urgency: "NORMAL",
+      neededBy: daysAhead(6),
+      remark: "Stirrups and chairs for Block C slab",
+      approvedQty: 5,
+      status: "SENT_TO_VENDOR",
+      createdAt: daysAgo(1),
+    },
+  });
+  const mrAAC = await prisma.materialRequest.create({
     data: {
       firmId: firmB.id,
       projectId: p5.id,
       requestedById: prakash.id,
-      materialName: "Red Bricks",
-      qty: 25000,
+      vendorId: vendorKolhapurBM.id,
+      materialName: "AAC Blocks 200mm",
+      qty: 1200,
       unit: "Nos",
       urgency: "NORMAL",
-      neededBy: daysAhead(5),
-      remark: "Villa 7 superstructure masonry",
-      status: "PENDING",
+      neededBy: daysAhead(4),
+      remark: "Villa 3 and 4 walling - starts Monday",
+      approvedQty: 1200,
+      status: "SENT_TO_VENDOR",
+      createdAt: daysAgo(1),
     },
+  });
+
+  // Stage: ACCEPTED_BY_VENDOR - vendor tapped Accept, ready to start journey
+  const mrMsand = await prisma.materialRequest.create({
+    data: {
+      firmId: firmA.id,
+      projectId: p2.id,
+      requestedById: amit.id,
+      vendorId: vendorKonkan.id,
+      materialName: "M-Sand",
+      qty: 120,
+      unit: "Brass",
+      urgency: "NORMAL",
+      neededBy: daysAhead(4),
+      remark: "Culvert backfilling chainage 12+200",
+      approvedQty: 120,
+      status: "ACCEPTED_BY_VENDOR",
+      createdAt: daysAgo(3),
+    },
+  });
+  const mrSteel25 = await prisma.materialRequest.create({
+    data: {
+      firmId: firmA.id,
+      projectId: p1.id,
+      requestedById: rahul.id,
+      vendorId: vendorSteelCo.id,
+      materialName: "TMT Steel Fe500D 25mm",
+      qty: 6,
+      unit: "MT",
+      urgency: "URGENT",
+      neededBy: daysAhead(3),
+      remark: "Transfer girder reinforcement Block B",
+      approvedQty: 6,
+      status: "ACCEPTED_BY_VENDOR",
+      createdAt: daysAgo(2),
+    },
+  });
+
+  // Stage: IN_TRANSIT - vendor started the vehicle journey with photos
+  const mrSteel16 = await prisma.materialRequest.create({
+    data: {
+      firmId: firmA.id,
+      projectId: p1.id,
+      requestedById: rahul.id,
+      vendorId: vendorSteelCo.id,
+      materialName: "TMT Steel Fe500D 16mm",
+      qty: 12,
+      unit: "MT",
+      urgency: "URGENT",
+      neededBy: daysAhead(1),
+      remark: "Level 3 slab bottom mat - pour on Saturday",
+      approvedQty: 12,
+      status: "IN_TRANSIT",
+      createdAt: daysAgo(3),
+    },
+  });
+  await prisma.materialDispatch.create({
+    data: {
+      firmId: firmA.id,
+      requestId: mrSteel16.id,
+      driverName: "Salim Shaikh",
+      driverPhone: "+91 97300 77145",
+      vehicleNumber: "MH-12 AB 4455",
+      fromLocation: "Shree TMT steel yard, Wagholi, Pune",
+      etaNote: "Reach site gate 4:30 PM",
+      vehiclePhotos: JSON.stringify([demo("steel-truck.jpg")]),
+      materialPhotos: JSON.stringify([demo("steel-bundles.jpg")]),
+      invoicePhotos: JSON.stringify([demo("invoice-photo.jpg")]),
+      invoiceNumber: "STT/2526/0871",
+      invoiceAmount: 913320,
+      notes: "8 bundles Fe500D 16mm, full load, tarpaulin covered",
+      dispatchedAt: daysAgo(1),
+    },
+  });
+
+  // Stage: RECEIVED_AT_SITE - site confirmed unloading (shortage reported),
+  // admin can now Close & Post to see the final step of the flow.
+  const mrBricksA = await prisma.materialRequest.create({
+    data: {
+      firmId: firmA.id,
+      projectId: p1.id,
+      requestedById: rahul.id,
+      vendorId: vendorAmbojiraje.id,
+      materialName: "Red Bricks",
+      qty: 50000,
+      unit: "Nos",
+      urgency: "NORMAL",
+      neededBy: daysAhead(2),
+      remark: "Block C masonry - 2 tractor trips",
+      approvedQty: 50000,
+      status: "RECEIVED_AT_SITE",
+      createdAt: daysAgo(5),
+    },
+  });
+  await prisma.materialDispatch.create({
+    data: {
+      firmId: firmA.id,
+      requestId: mrBricksA.id,
+      driverName: "Ramesh Pawar",
+      driverPhone: "+91 99220 44310",
+      vehicleNumber: "MH-10 GT 2380",
+      fromLocation: "Ambojiraje brickworks, Solapur",
+      etaNote: "Morning slot 9 AM",
+      vehiclePhotos: JSON.stringify([demo("brick-truck.jpg")]),
+      materialPhotos: JSON.stringify([demo("brick-truck.jpg")]),
+      invoicePhotos: JSON.stringify([demo("invoice-photo.jpg")]),
+      invoiceNumber: "ABW/2526/1054",
+      invoiceAmount: 737500,
+      notes: "Trip 1 of 2 - 25k bricks per tractor trailer",
+      dispatchedAt: daysAgo(2),
+    },
+  });
+  await prisma.materialReceipt.create({
+    data: {
+      firmId: firmA.id,
+      requestId: mrBricksA.id,
+      receivedById: vikas.id,
+      receivedQty: 48500,
+      qtyOk: false,
+      shortageNote: "1,500 bricks broken on arrival - noted in gate register",
+      unloadPhotos: JSON.stringify([demo("unload-bricks-1.jpg")]),
+      notes: "Unloaded near Block C hoist, counted at gate",
+      receivedAt: daysAgo(1),
+    },
+  });
+  await prisma.materialRequest.update({
+    where: { id: mrBricksA.id },
+    data: { receivedQty: 48500, receivedAt: daysAgo(1), receivedById: vikas.id },
+  });
+
+  // Stage: CLOSED - complete history incl. GRN + auto-posted ledger expense
+  const mrRmcClosed = await prisma.materialRequest.create({
+    data: {
+      firmId: firmA.id,
+      projectId: p1.id,
+      requestedById: rahul.id,
+      vendorId: vendorBhor.id,
+      materialName: "PPC Cement",
+      qty: 400,
+      unit: "Bags",
+      urgency: "NORMAL",
+      neededBy: daysAgo(3),
+      remark: "Plaster mortar - Block A internal walls",
+      approvedQty: 400,
+      status: "CLOSED",
+      receivedQty: 400,
+      receivedAt: daysAgo(2),
+      receivedById: rahul.id,
+      closedAt: daysAgo(2),
+      closedById: kunal.id,
+      createdAt: daysAgo(6),
+    },
+  });
+  await prisma.materialDispatch.create({
+    data: {
+      firmId: firmA.id,
+      requestId: mrRmcClosed.id,
+      driverName: "Iqbal Khan",
+      driverPhone: "+91 98901 22776",
+      vehicleNumber: "MH-14 JK 9012",
+      fromLocation: "Bhor Cement Agency depot, Pune",
+      etaNote: "Evening slot 6 PM",
+      vehiclePhotos: JSON.stringify([demo("brick-truck.jpg")]),
+      materialPhotos: JSON.stringify([demo("unload-cement-1.jpg")]),
+      invoicePhotos: JSON.stringify([demo("invoice-photo.jpg")]),
+      invoiceNumber: "BCA/2526/2210",
+      invoiceAmount: 193520,
+      notes: "400 bags PPC on pallets, shrink wrapped",
+      dispatchedAt: daysAgo(3),
+    },
+  });
+  await prisma.materialReceipt.create({
+    data: {
+      firmId: firmA.id,
+      requestId: mrRmcClosed.id,
+      receivedById: rahul.id,
+      receivedQty: 400,
+      qtyOk: true,
+      unloadPhotos: JSON.stringify([demo("unload-cement-1.jpg")]),
+      notes: "Stacked in main store, count verified at gate",
+      receivedAt: daysAgo(2),
+    },
+  });
+  await prisma.goodsReceipt.create({
+    data: {
+      firmId: firmA.id,
+      projectId: p1.id,
+      grnNumber: "GRN-2026-0004",
+      vendorName: "Bhor Cement Agency",
+      materialName: "PPC Cement",
+      qtyReceived: 400,
+      unit: "Bags",
+      invoiceNumber: "BCA/2526/2210",
+      invoiceAmount: 193520,
+      note: "Closed from vendor delivery flow - counted at gate, no damage",
+      receivedById: rahul.id,
+      createdAt: daysAgo(2),
+    },
+  });
+  await prisma.vendorInvoice.create({
+    data: {
+      firmId: firmA.id,
+      projectId: p1.id,
+      vendorName: "Bhor Cement Agency",
+      invoiceNumber: "BCA/2526/2210",
+      invoiceDate: daysAgo(2),
+      baseAmount: 193520,
+      gstAmount: 0,
+      totalAmount: 193520,
+      status: "APPROVED",
+      matchNote: "Auto-matched from vendor delivery confirmation (GRN-2026-0004)",
+      paidAmount: 0,
+      createdById: kunal.id,
+      createdAt: daysAgo(2),
+    },
+  });
+
+  // Firm B: IN_TRANSIT for the patil2 vendor app demo
+  const mrTiles = await prisma.materialRequest.create({
+    data: {
+      firmId: firmB.id,
+      projectId: p5.id,
+      requestedById: prakash.id,
+      vendorId: vendorKolhapurBM.id,
+      materialName: "Vitrified Tiles 600x600",
+      qty: 850,
+      unit: "SqM",
+      urgency: "NORMAL",
+      neededBy: daysAhead(2),
+      remark: "Villa 1 flooring - starting after plaster cure",
+      approvedQty: 850,
+      status: "IN_TRANSIT",
+      createdAt: daysAgo(2),
+    },
+  });
+  await prisma.materialDispatch.create({
+    data: {
+      firmId: firmB.id,
+      requestId: mrTiles.id,
+      driverName: "Ganesh More",
+      driverPhone: "+91 96730 55118",
+      vehicleNumber: "MH-09 CV 5521",
+      fromLocation: "Kolhapur Build Mart warehouse",
+      etaNote: "Reach villa site by 3 PM",
+      vehiclePhotos: JSON.stringify([demo("tiles-crates.jpg")]),
+      materialPhotos: JSON.stringify([demo("tiles-crates.jpg")]),
+      invoicePhotos: JSON.stringify([demo("invoice-photo.jpg")]),
+      invoiceNumber: "KBM/2526/0332",
+      invoiceAmount: 544000,
+      notes: "34 crates, wooden packing, unload with forklift",
+      dispatchedAt: daysAgo(0),
+    },
+  });
+
+  // Approval decisions for the vendor-flow requests (PENDING ones above are
+  // seeded in the APPROVALS section below).
+  await prisma.approval.createMany({
+    data: [
+      {
+        firmId: firmA.id, projectId: p1.id, type: "MATERIAL_REQUEST",
+        title: "OPC 53 Grade Cement - 600 Bags",
+        payload: JSON.stringify({ materialName: "OPC 53 Grade Cement", qty: 600, unit: "Bags", urgency: "CRITICAL", projectName: "Skyline Tower", requesterName: "Rahul Sharma" }),
+        status: "APPROVED", requestedById: rahul.id, decidedById: kunal.id, decidedAt: daysAgo(2),
+        comment: "Assign Bhor Cement Agency - 15 day PDC terms", sourceType: "MATERIAL_REQUEST", sourceId: mrCement.id,
+      },
+      {
+        firmId: firmA.id, projectId: p1.id, type: "MATERIAL_REQUEST",
+        title: "TMT Steel Fe500D 8mm - 5 MT",
+        payload: JSON.stringify({ materialName: "TMT Steel Fe500D 8mm", qty: 5, unit: "MT", urgency: "NORMAL", projectName: "Skyline Tower", requesterName: "Rahul Sharma" }),
+        status: "APPROVED", requestedById: rahul.id, decidedById: kunal.id, decidedAt: daysAgo(1),
+        comment: "Shree TMT rates are fine", sourceType: "MATERIAL_REQUEST", sourceId: mrSteel8.id,
+      },
+      {
+        firmId: firmA.id, projectId: p2.id, type: "MATERIAL_REQUEST",
+        title: "M-Sand - 120 Brass",
+        payload: JSON.stringify({ materialName: "M-Sand", qty: 120, unit: "Brass", urgency: "NORMAL", projectName: "NH-48 Highway Package 3", requesterName: "Amit Patil" }),
+        status: "APPROVED", requestedById: amit.id, decidedById: kunal.id, decidedAt: daysAgo(3),
+        comment: "Konkan M-Sand - approved rate", sourceType: "MATERIAL_REQUEST", sourceId: mrMsand.id,
+      },
+      {
+        firmId: firmA.id, projectId: p1.id, type: "MATERIAL_REQUEST",
+        title: "TMT Steel Fe500D 25mm - 6 MT",
+        payload: JSON.stringify({ materialName: "TMT Steel Fe500D 25mm", qty: 6, unit: "MT", urgency: "URGENT", projectName: "Skyline Tower", requesterName: "Rahul Sharma" }),
+        status: "APPROVED", requestedById: rahul.id, decidedById: kunal.id, decidedAt: daysAgo(2),
+        comment: "Transfer girder - do not delay", sourceType: "MATERIAL_REQUEST", sourceId: mrSteel25.id,
+      },
+      {
+        firmId: firmA.id, projectId: p1.id, type: "MATERIAL_REQUEST",
+        title: "TMT Steel Fe500D 16mm - 12 MT",
+        payload: JSON.stringify({ materialName: "TMT Steel Fe500D 16mm", qty: 12, unit: "MT", urgency: "URGENT", projectName: "Skyline Tower", requesterName: "Rahul Sharma" }),
+        status: "APPROVED", requestedById: rahul.id, decidedById: kunal.id, decidedAt: daysAgo(3),
+        comment: "Pour on Saturday - delivery by Friday", sourceType: "MATERIAL_REQUEST", sourceId: mrSteel16.id,
+      },
+      {
+        firmId: firmA.id, projectId: p1.id, type: "MATERIAL_REQUEST",
+        title: "Red Bricks - 50000 Nos",
+        payload: JSON.stringify({ materialName: "Red Bricks", qty: 50000, unit: "Nos", urgency: "NORMAL", projectName: "Skyline Tower", requesterName: "Rahul Sharma" }),
+        status: "APPROVED", requestedById: rahul.id, decidedById: kunal.id, decidedAt: daysAgo(5),
+        comment: "Ambojiraje - first class only", sourceType: "MATERIAL_REQUEST", sourceId: mrBricksA.id,
+      },
+      {
+        firmId: firmA.id, projectId: p1.id, type: "MATERIAL_REQUEST",
+        title: "PPC Cement - 400 Bags",
+        payload: JSON.stringify({ materialName: "PPC Cement", qty: 400, unit: "Bags", urgency: "NORMAL", projectName: "Skyline Tower", requesterName: "Rahul Sharma" }),
+        status: "APPROVED", requestedById: rahul.id, decidedById: kunal.id, decidedAt: daysAgo(6),
+        comment: "Plaster mortar stock", sourceType: "MATERIAL_REQUEST", sourceId: mrRmcClosed.id,
+      },
+      {
+        firmId: firmB.id, projectId: p5.id, type: "MATERIAL_REQUEST",
+        title: "AAC Blocks 200mm - 1200 Nos",
+        payload: JSON.stringify({ materialName: "AAC Blocks 200mm", qty: 1200, unit: "Nos", urgency: "NORMAL", projectName: "Riverdale Villas", requesterName: "Prakash Jadhav" }),
+        status: "APPROVED", requestedById: prakash.id, decidedById: kunal2.id, decidedAt: daysAgo(1),
+        comment: "Kolhapur Build Mart quote accepted", sourceType: "MATERIAL_REQUEST", sourceId: mrAAC.id,
+      },
+      {
+        firmId: firmB.id, projectId: p5.id, type: "MATERIAL_REQUEST",
+        title: "Vitrified Tiles 600x600 - 850 SqM",
+        payload: JSON.stringify({ materialName: "Vitrified Tiles 600x600", qty: 850, unit: "SqM", urgency: "NORMAL", projectName: "Riverdale Villas", requesterName: "Prakash Jadhav" }),
+        status: "APPROVED", requestedById: prakash.id, decidedById: kunal2.id, decidedAt: daysAgo(2),
+        comment: "Double charged body only", sourceType: "MATERIAL_REQUEST", sourceId: mrTiles.id,
+      },
+    ],
   });
 
   // ---------------- APPROVALS (all PENDING) ----------------
@@ -712,25 +1089,6 @@ async function seed() {
         requestedById: rahul.id,
         sourceType: "MATERIAL_REQUEST",
         sourceId: mrSteel.id,
-      },
-      {
-        firmId: firmB.id,
-        projectId: p5.id,
-        type: "MATERIAL_REQUEST",
-        title: "Red Bricks - 25000 Nos",
-        amount: null,
-        payload: JSON.stringify({
-          materialName: "Red Bricks",
-          qty: 25000,
-          unit: "Nos",
-          urgency: "NORMAL",
-          projectName: "Riverdale Villas",
-          requesterName: "Prakash Jadhav",
-        }),
-        status: "PENDING",
-        requestedById: prakash.id,
-        sourceType: "MATERIAL_REQUEST",
-        sourceId: mrBricks.id,
       },
       {
         firmId: firmA.id,
@@ -999,7 +1357,7 @@ async function seed() {
         shift: "DAY",
         countsJson: JSON.stringify({ Mistri: 6, Helper: 12, Mazdoor: 8, "Bar Bender": 4 }),
         totalWorkers: 30,
-        groupPhotoUrl: "/uploads/demo/attendance-group.jpg",
+        groupPhotoUrl: demo("attendance-group.jpg"),
         lat: 18.5646,
         lng: 73.7772,
         note: "Block B & C zones - slab preparation",
@@ -1012,7 +1370,7 @@ async function seed() {
         shift: "DAY",
         countsJson: JSON.stringify({ Mistri: 5, Helper: 11, Mazdoor: 9, "Bar Bender": 5 }),
         totalWorkers: 30,
-        groupPhotoUrl: "/uploads/demo/attendance-group.jpg",
+        groupPhotoUrl: demo("attendance-group.jpg"),
         lat: 18.5646,
         lng: 73.7772,
         note: "Block B slab rebar & shuttering",
@@ -1025,7 +1383,7 @@ async function seed() {
         shift: "DAY",
         countsJson: JSON.stringify({ Mazdoor: 10, Operator: 3, Fitter: 2, Helper: 6 }),
         totalWorkers: 21,
-        groupPhotoUrl: "/uploads/demo/attendance-group.jpg",
+        groupPhotoUrl: demo("attendance-group.jpg"),
         lat: 16.7065,
         lng: 74.2455,
         note: "WMM laying crew - chainage 13+000",
@@ -1038,7 +1396,7 @@ async function seed() {
         shift: "DAY",
         countsJson: JSON.stringify({ Mistri: 4, Mason: 6, Helper: 8 }),
         totalWorkers: 18,
-        groupPhotoUrl: "/uploads/demo/attendance-group.jpg",
+        groupPhotoUrl: demo("attendance-group.jpg"),
         lat: 16.7031,
         lng: 74.2388,
         note: "Villa 5-7 masonry & plaster crews",
@@ -1082,23 +1440,23 @@ async function seed() {
   // ---------------- SITE PHOTOS ----------------
   await prisma.sitePhoto.createMany({
     data: [
-      { firmId: firmA.id, projectId: p1.id, url: "/uploads/demo/skyline-slab-pour.jpg", lat: 18.5648, lng: 73.7774, category: "SLAB", caption: "Block B Level 3 slab - pour in progress zone 2", uploadedById: rahul.id, createdAt: daysAgo(0) },
-      { firmId: firmA.id, projectId: p1.id, url: "/uploads/demo/skyline-steel-staging.jpg", lat: 18.5639, lng: 73.7765, category: "STEEL", caption: "Rebar staging area Block A - Fe500D 16mm bundles", uploadedById: rahul.id, createdAt: daysAgo(3) },
-      { firmId: firmA.id, projectId: p1.id, url: "/uploads/demo/skyline-safety-meeting.jpg", lat: 18.5642, lng: 73.7769, category: "SAFETY", caption: "Weekly safety toolbox meeting - all crews", uploadedById: vikas.id, createdAt: daysAgo(6) },
-      { firmId: firmA.id, projectId: p2.id, url: "/uploads/demo/nh48-wmm-laying.jpg", lat: 16.7062, lng: 74.2441, category: "PROGRESS", caption: "WMM laying chainage 13+000 - cross section ready for checks", uploadedById: amit.id, createdAt: daysAgo(1) },
-      { firmId: firmB.id, projectId: p5.id, url: "/uploads/demo/riverdale-brickwork.jpg", lat: 16.703, lng: 74.2391, category: "PROGRESS", caption: "Villa 5 brick work in progress - ground floor", uploadedById: prakash.id, createdAt: daysAgo(2) },
+      { firmId: firmA.id, projectId: p1.id, url: demo("skyline-slab-pour.jpg"), lat: 18.5648, lng: 73.7774, category: "SLAB", caption: "Block B Level 3 slab - pour in progress zone 2", uploadedById: rahul.id, createdAt: daysAgo(0) },
+      { firmId: firmA.id, projectId: p1.id, url: demo("skyline-steel-staging.jpg"), lat: 18.5639, lng: 73.7765, category: "STEEL", caption: "Rebar staging area Block A - Fe500D 16mm bundles", uploadedById: rahul.id, createdAt: daysAgo(3) },
+      { firmId: firmA.id, projectId: p1.id, url: demo("skyline-safety-meeting.jpg"), lat: 18.5642, lng: 73.7769, category: "SAFETY", caption: "Weekly safety toolbox meeting - all crews", uploadedById: vikas.id, createdAt: daysAgo(6) },
+      { firmId: firmA.id, projectId: p2.id, url: demo("nh48-wmm-laying.jpg"), lat: 16.7062, lng: 74.2441, category: "PROGRESS", caption: "WMM laying chainage 13+000 - cross section ready for checks", uploadedById: amit.id, createdAt: daysAgo(1) },
+      { firmId: firmB.id, projectId: p5.id, url: demo("riverdale-brickwork.jpg"), lat: 16.703, lng: 74.2391, category: "PROGRESS", caption: "Villa 5 brick work in progress - ground floor", uploadedById: prakash.id, createdAt: daysAgo(2) },
     ],
   });
 
   // ---------------- DOCUMENTS ----------------
   await prisma.document.createMany({
     data: [
-      { firmId: firmA.id, projectId: p1.id, name: "Approvals/Commencement Certificate v2.pdf", folder: "Approvals", version: 2, url: "/uploads/demo/doc-cc-v2.pdf", mimeType: "application/pdf", sizeBytes: 412640, uploadedById: rajesh.id, createdAt: utcDate(2024, 5, 20) },
-      { firmId: firmA.id, projectId: p1.id, name: "Contracts/Main Agreement signed.pdf", folder: "Contracts", version: 1, url: "/uploads/demo/doc-main-agreement.pdf", mimeType: "application/pdf", sizeBytes: 1054300, uploadedById: rajesh.id, createdAt: utcDate(2024, 6, 1) },
-      { firmId: firmA.id, projectId: p1.id, name: "Insurance/CAR Policy.pdf", folder: "Insurance", version: 1, url: "/uploads/demo/doc-car-policy.pdf", mimeType: "application/pdf", sizeBytes: 884210, expiryDate: daysAhead(120), uploadedById: rajesh.id, createdAt: utcDate(2024, 6, 15) },
-      { firmId: firmA.id, projectId: p1.id, name: "Consents/PCB Consent.pdf", folder: "Consents", version: 1, url: "/uploads/demo/doc-pcb-consent.pdf", mimeType: "application/pdf", sizeBytes: 226090, expiryDate: daysAhead(18), uploadedById: rajesh.id, createdAt: utcDate(2025, 3, 10) },
-      { firmId: firmA.id, projectId: p2.id, name: "Contracts/Contract Agreement.pdf", folder: "Contracts", version: 1, url: "/uploads/demo/doc-nh48-agreement.pdf", mimeType: "application/pdf", sizeBytes: 1732540, uploadedById: rajesh.id, createdAt: utcDate(2024, 2, 15) },
-      { firmId: firmA.id, projectId: p2.id, name: "Insurance/CAR Policy.pdf", folder: "Insurance", version: 1, url: "/uploads/demo/doc-nh48-car-policy.pdf", mimeType: "application/pdf", sizeBytes: 965320, expiryDate: daysAhead(45), uploadedById: rajesh.id, createdAt: utcDate(2024, 2, 20) },
+      { firmId: firmA.id, projectId: p1.id, name: "Approvals/Commencement Certificate v2.pdf", folder: "Approvals", version: 2, url: demoDoc("doc-cc-v2.pdf"), mimeType: "application/pdf", sizeBytes: 412640, uploadedById: rajesh.id, createdAt: utcDate(2024, 5, 20) },
+      { firmId: firmA.id, projectId: p1.id, name: "Contracts/Main Agreement signed.pdf", folder: "Contracts", version: 1, url: demoDoc("doc-main-agreement.pdf"), mimeType: "application/pdf", sizeBytes: 1054300, uploadedById: rajesh.id, createdAt: utcDate(2024, 6, 1) },
+      { firmId: firmA.id, projectId: p1.id, name: "Insurance/CAR Policy.pdf", folder: "Insurance", version: 1, url: demoDoc("doc-car-policy.pdf"), mimeType: "application/pdf", sizeBytes: 884210, expiryDate: daysAhead(120), uploadedById: rajesh.id, createdAt: utcDate(2024, 6, 15) },
+      { firmId: firmA.id, projectId: p1.id, name: "Consents/PCB Consent.pdf", folder: "Consents", version: 1, url: demoDoc("doc-pcb-consent.pdf"), mimeType: "application/pdf", sizeBytes: 226090, expiryDate: daysAhead(18), uploadedById: rajesh.id, createdAt: utcDate(2025, 3, 10) },
+      { firmId: firmA.id, projectId: p2.id, name: "Contracts/Contract Agreement.pdf", folder: "Contracts", version: 1, url: demoDoc("doc-nh48-agreement.pdf"), mimeType: "application/pdf", sizeBytes: 1732540, uploadedById: rajesh.id, createdAt: utcDate(2024, 2, 15) },
+      { firmId: firmA.id, projectId: p2.id, name: "Insurance/CAR Policy.pdf", folder: "Insurance", version: 1, url: demoDoc("doc-nh48-car-policy.pdf"), mimeType: "application/pdf", sizeBytes: 965320, expiryDate: daysAhead(45), uploadedById: rajesh.id, createdAt: utcDate(2024, 2, 20) },
     ],
   });
 
@@ -1165,7 +1523,7 @@ async function seed() {
         taskId: t3.id,
         userId: amit.id,
         status: "COMPLETED",
-        proofPhotoUrl: "/uploads/demo/task-proof.jpg",
+        proofPhotoUrl: demo("task-proof.jpg"),
         completedAt: daysAgo(1),
         verifiedById: rajesh.id,
         verifiedAt: daysAgo(1),
@@ -1349,7 +1707,7 @@ async function seed() {
       grossWeight: 19.48,
       tareWeight: 7.46,
       netWeight: 12.02,
-      weighbridgePhotoUrl: "/uploads/demo/gp-in-0001-weighbridge.jpg",
+      weighbridgePhotoUrl: demo("gp-in-0001-weighbridge.jpg"),
       status: "REGISTERED",
       createdById: vikas.id,
       createdAt: daysAgo(3),
@@ -1387,7 +1745,7 @@ async function seed() {
       grossWeight: 36.8,
       tareWeight: 9.6,
       netWeight: 27.2,
-      weighbridgePhotoUrl: "/uploads/demo/gp-in-0003-weighbridge.jpg",
+      weighbridgePhotoUrl: demo("gp-in-0003-weighbridge.jpg"),
       status: "REGISTERED",
       createdById: amit.id,
       createdAt: daysAgo(8),
@@ -1406,7 +1764,7 @@ async function seed() {
       grossWeight: 14.9,
       tareWeight: 11.5,
       netWeight: 3.4,
-      weighbridgePhotoUrl: "/uploads/demo/gp-out-0001-weighbridge.jpg",
+      weighbridgePhotoUrl: demo("gp-out-0001-weighbridge.jpg"),
       status: "APPROVED",
       decidedById: kunal.id,
       decidedAt: daysAgo(2),
@@ -1427,7 +1785,7 @@ async function seed() {
       grossWeight: 0.35,
       tareWeight: 0.15,
       netWeight: 0.2,
-      weighbridgePhotoUrl: "/uploads/demo/gp-out-0002-weighbridge.jpg",
+      weighbridgePhotoUrl: demo("gp-out-0002-weighbridge.jpg"),
       status: "PENDING_APPROVAL",
       createdById: rahul.id,
       createdAt: daysAgo(0),
@@ -2188,17 +2546,99 @@ async function seed() {
         title: "Diesel refill request submitted",
         message: "Diesel refill 120L for JCB-04 (Rs 9,600) submitted for approval.",
       },
+      // ---- Vendor delivery flow notifications (mirror live app behaviour) ----
+      {
+        firmId: firmA.id,
+        userId: null,
+        audienceRole: "CEO",
+        type: "MATERIAL_DISPATCHED",
+        title: "Vehicle dispatched to site",
+        message: "Shree TMT Steel Traders dispatched vehicle MH-12 AB 4455 (driver Salim Shaikh, +91 97300 77145) with 12 MT TMT Steel Fe500D 16mm for Skyline Tower - ETA: Reach site gate 4:30 PM",
+        createdAt: daysAgo(1),
+      },
+      {
+        firmId: firmA.id,
+        userId: null,
+        audienceRole: "MANAGER",
+        type: "MATERIAL_DISPATCHED",
+        title: "Vehicle dispatched to site",
+        message: "Shree TMT Steel Traders dispatched vehicle MH-12 AB 4455 (driver Salim Shaikh, +91 97300 77145) with 12 MT TMT Steel Fe500D 16mm for Skyline Tower - ETA: Reach site gate 4:30 PM",
+        createdAt: daysAgo(1),
+      },
+      {
+        firmId: firmA.id,
+        userId: rahul.id,
+        audienceRole: null,
+        type: "MATERIAL_DISPATCHED",
+        title: "Material vehicle heading to your site",
+        message: "TMT Steel Fe500D 16mm (12 MT) from Shree TMT Steel Traders, vehicle MH-12 AB 4455, driver Salim Shaikh +91 97300 77145",
+        linkSection: "material-requests",
+        createdAt: daysAgo(1),
+      },
+      {
+        firmId: firmA.id,
+        userId: null,
+        audienceRole: "CEO",
+        type: "MATERIAL_RECEIVED",
+        title: "Material received at site",
+        message: "Red Bricks (50000 Nos) delivered by Ambojiraje Bricks Works at Skyline Tower, confirmed by Vikram Rao with unload photos - SHORTAGE reported: 1,500 bricks broken. Close & post when ready.",
+        createdAt: daysAgo(1),
+      },
+      {
+        firmId: firmA.id,
+        userId: null,
+        audienceRole: "CEO",
+        type: "MATERIAL_CLOSED",
+        title: "Material request closed",
+        message: "PPC Cement (400 Bags) for Skyline Tower is closed. GRN GRN-2026-0004 recorded and posted to the ledger.",
+        createdAt: daysAgo(2),
+      },
+      {
+        firmId: firmA.id,
+        userId: null,
+        audienceRole: "MANAGER",
+        type: "MATERIAL_CLOSED",
+        title: "Material request closed",
+        message: "PPC Cement (400 Bags) for Skyline Tower is closed. GRN GRN-2026-0004 recorded and posted to the ledger.",
+        createdAt: daysAgo(2),
+      },
+      {
+        firmId: firmB.id,
+        userId: vikram2.id,
+        audienceRole: null,
+        type: "MATERIAL_DISPATCHED",
+        title: "Material vehicle heading to your site",
+        message: "Vitrified Tiles 600x600 (850 SqM) from Kolhapur Build Mart, vehicle MH-09 CV 5521, driver Ganesh More +91 96730 55118",
+        linkSection: "material-requests",
+        createdAt: daysAgo(0),
+      },
+      {
+        firmId: firmB.id,
+        userId: prakash.id,
+        audienceRole: null,
+        type: "MATERIAL_DISPATCHED",
+        title: "Material vehicle heading to your site",
+        message: "Vitrified Tiles 600x600 (850 SqM) from Kolhapur Build Mart, vehicle MH-09 CV 5521, driver Ganesh More +91 96730 55118",
+        linkSection: "material-requests",
+        createdAt: daysAgo(0),
+      },
     ],
   });
 
   // ---------------- AUDIT LOGS ----------------
   await prisma.auditLog.createMany({
     data: [
-      { firmId: firmA.id, userId: kunal.id, userName: "Kunal Deshmukh", action: "LOGIN", entityType: "USER", entityId: kunal.id, detail: "Logged in", createdAt: daysAgo(0) },
+      { firmId: firmA.id, userId: kunal.id, userName: "Ishwar Mule", action: "LOGIN", entityType: "USER", entityId: kunal.id, detail: "Logged in", createdAt: daysAgo(0) },
       { firmId: firmA.id, userId: rajesh.id, userName: "Rajesh Iyer", action: "LOGIN", entityType: "USER", entityId: rajesh.id, detail: "Logged in", createdAt: daysAgo(0) },
-      { firmId: firmA.id, userId: kunal.id, userName: "Kunal Deshmukh", action: "PROJECT_CREATE", entityType: "PROJECT", entityId: p1.id, detail: "Created project Skyline Tower (DE-GST-001)", createdAt: utcDate(2024, 6, 1) },
-      { firmId: firmA.id, userId: kunal.id, userName: "Kunal Deshmukh", action: "APPROVAL_DECIDE", entityType: "MATERIAL_REQUEST", entityId: mrCement.id, detail: "APPROVED - OPC 53 Grade Cement 600 Bags (CRITICAL) for Block B slab", createdAt: daysAgo(6) },
+      { firmId: firmA.id, userId: kunal.id, userName: "Ishwar Mule", action: "PROJECT_CREATE", entityType: "PROJECT", entityId: p1.id, detail: "Created project Skyline Tower (DE-GST-001)", createdAt: utcDate(2024, 6, 1) },
+      { firmId: firmA.id, userId: kunal.id, userName: "Ishwar Mule", action: "APPROVAL_DECIDE", entityType: "MATERIAL_REQUEST", entityId: mrCement.id, detail: "APPROVED - OPC 53 Grade Cement 600 Bags (CRITICAL) assigned to Bhor Cement Agency for Block B slab", createdAt: daysAgo(2) },
       { firmId: firmA.id, userId: suresh.id, userName: "Suresh Yadav", action: "MACHINE_STOP", entityType: "MACHINE", entityId: jcb04.id, detail: "6.5h, 52L diesel, variance +33%", createdAt: daysAgo(1) },
+      { firmId: firmA.id, userId: kunal.id, userName: "Ishwar Mule", action: "APPROVAL_DECIDE", entityType: "MATERIAL_REQUEST", entityId: mrSteel16.id, detail: "APPROVED - TMT Steel Fe500D 16mm 12 MT assigned to Shree TMT Steel Traders", createdAt: daysAgo(3) },
+      { firmId: firmA.id, userId: kunal.id, userName: "Ishwar Mule", action: "APPROVAL_DECIDE", entityType: "MATERIAL_REQUEST", entityId: mrBricksA.id, detail: "APPROVED - Red Bricks 50000 Nos assigned to Ambojiraje Bricks Works", createdAt: daysAgo(5) },
+      { firmId: firmA.id, userId: kunal.id, userName: "Ishwar Mule", action: "APPROVAL_DECIDE", entityType: "MATERIAL_REQUEST", entityId: mrRmcClosed.id, detail: "APPROVED - PPC Cement 400 Bags assigned to Bhor Cement Agency", createdAt: daysAgo(6) },
+      { firmId: firmA.id, userId: vikas.id, userName: "Vikram Rao", action: "MATERIAL_RECEIVE", entityType: "MATERIAL_REQUEST", entityId: mrBricksA.id, detail: "Received 48,500 of 50,000 Nos Red Bricks - shortage 1,500 broken, unload photos attached", createdAt: daysAgo(1) },
+      { firmId: firmA.id, userId: kunal.id, userName: "Ishwar Mule", action: "MATERIAL_CLOSE", entityType: "MATERIAL_REQUEST", entityId: mrRmcClosed.id, detail: "CLOSED - GRN-2026-0004 posted, Rs 193,520 to Material Purchase ledger", createdAt: daysAgo(2) },
+      { firmId: firmB.id, userId: kunal2.id, userName: "Ishwar Mule", action: "APPROVAL_DECIDE", entityType: "MATERIAL_REQUEST", entityId: mrTiles.id, detail: "APPROVED - Vitrified Tiles 850 SqM assigned to Kolhapur Build Mart", createdAt: daysAgo(2) },
     ],
   });
 }
@@ -2216,6 +2656,7 @@ async function printSummary() {
     "purchaseOrder", "goodsReceipt", "vendorInvoice", "gatePass", "bankAccount",
     "loan", "loanEmi", "subcontractor", "subcontractorBill", "scrapSale", "fileTracker",
     "dailyWorkbookEntry", "broadcastTask",
+    "materialDispatch", "materialReceipt",
     "auditLog", "notification", "briefingLog",
   ] as const;
 
