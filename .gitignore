@@ -62,7 +62,16 @@ tool-results/
 /verify
 /agent-ctx
 /planning
-/download
+# downloadable deliverables: tracked in git, served at /api/download.
+# build intermediates inside the folder stay ignored.
+/download/*
+!/download/DE-CPM-Presentation.pptx
+!/download/DE-CPM-Demo-Video.mp4
+!/download/DE-CPM-User-Guide.pdf
+!/download/DE-CPM-User-Guide.html
+!/download/DE-CPM-Screenshots.zip
+/download/guide-assets/
+/download/slides/
 /tests
 /.zscripts
 .env.backup

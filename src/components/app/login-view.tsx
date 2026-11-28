@@ -15,13 +15,19 @@ import {
   ArrowRight,
   Building2,
   ClipboardList,
+  Download,
+  FileArchive,
+  FileText,
+  FileVideo,
   Gauge,
   HardHat,
   IndianRupee,
   LayoutDashboard,
   LineChart,
+  Loader2,
   Lock,
   Plus,
+  Presentation,
   ShieldCheck,
   Truck,
   Users,
@@ -665,11 +671,129 @@ export function LoginView({
 function LoginFooter() {
   return (
     <footer className="border-t border-border bg-card px-6 py-3 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
-      <span>DE-CPM prototype. Every action is audit-logged.</span>
+      <span className="flex items-center gap-3">
+        <span>DE-CPM prototype. Every action is audit-logged.</span>
+        <DownloadsDialog />
+      </span>
       <span className="flex items-center gap-1">
         <Lock className="h-3 w-3" /> Passwords are hashed; sessions are signed and expire in 12 hours.
       </span>
     </footer>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Downloads - user guide (PDF), presentation (PPTX), demo video (MP4) and a
+// screenshots pack, served from /api/download out of the project's download folder.
+// ---------------------------------------------------------------------------
+
+type DownloadItem = {
+  name: string;
+  size: number;
+  sizeLabel: string;
+  type: string;
+  description: string;
+  modified: string;
+};
+
+function iconFor(name: string): LucideIcon {
+  if (name.endsWith(".pdf")) return FileText;
+  if (name.endsWith(".pptx")) return Presentation;
+  if (name.endsWith(".mp4")) return FileVideo;
+  if (name.endsWith(".zip")) return FileArchive;
+  return FileText;
+}
+
+function DownloadsDialog() {
+  const [items, setItems] = useState<DownloadItem[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+
+  const load = async () => {
+    setError(null);
+    setItems(null);
+    try {
+      const res = await fetch("/api/download", { cache: "no-store" });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error("Could not list downloads");
+      setItems(json.items as DownloadItem[]);
+    } catch {
+      setError("Could not load the download list. Please try again.");
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) void load();
+      }}
+    >
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-foreground/80 hover:text-foreground hover:bg-muted transition-colors"
+          aria-label="Open downloads"
+        >
+          <Download className="h-3 w-3" /> Guides, PPT and video
+        </button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Download guides and media</DialogTitle>
+        </DialogHeader>
+        <div className="max-h-[60vh] overflow-y-auto -mx-1 px-1">
+          {error ? (
+            <p className="text-sm text-destructive py-4">{error}</p>
+          ) : items === null ? (
+            <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading downloads…
+            </div>
+          ) : items.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-4">No downloads are available right now.</p>
+          ) : (
+            <ul className="space-y-2 py-1">
+              {items.map((it) => {
+                const Icon = iconFor(it.name);
+                return (
+                  <li
+                    key={it.name}
+                    className="flex items-start gap-3 rounded-lg border border-border bg-card p-3"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-950/5 text-blue-950 dark:bg-white/10 dark:text-foreground">
+                      <Icon className="h-4.5 w-4.5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium leading-tight">{it.name}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {it.type} · {it.sizeLabel}
+                      </p>
+                      {it.description ? (
+                        <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{it.description}</p>
+                      ) : null}
+                    </div>
+                    <a
+                      href={`/api/download?file=${encodeURIComponent(it.name)}`}
+                      download={it.name}
+                      className="shrink-0"
+                      aria-label={`Download ${it.name}`}
+                    >
+                      <Button size="sm" className="gap-1">
+                        <Download className="h-3.5 w-3.5" /> Get
+                      </Button>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          The user guide covers every portal and team app; the presentation and video mirror it with screenshots.
+        </p>
+      </DialogContent>
+    </Dialog>
   );
 }
 

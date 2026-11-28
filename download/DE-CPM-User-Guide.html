@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DE-CPM — User Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: 720px 1020px; margin: 0; }
+:root {
+  --navy: #16214D;
+  --accent: #2456E6;
+  --ink: #1C2333;
+  --muted: #5A6478;
+  --line: #E3E7F0;
+  --light: #F5F6FA;
+}
+html, body {
+  margin: 0; padding: 0;
+  width: 720px;
+  background: var(--navy); /* darkest page color — hides sub-pixel edges on the navy cover/ending */
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+@media screen {
+  html { height: auto; display: flex; justify-content: center; background: #222; }
+  body { margin: 20px auto; }
+}
+
+/* ---------- Cover (fixed page) ---------- */
+.cover {
+  width: 720px; height: 1020px;
+  box-sizing: border-box;
+  break-after: page;
+  overflow: hidden;
+  background: var(--navy);
+  color: #fff;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 64px;
+  position: relative;
+}
+.cover .ring {
+  position: absolute; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+}
+.cover .r1 { width: 190px; height: 190px; right: 24px; top: 44px; }
+.cover .r2 { width: 64px; height: 64px; left: 64px; bottom: 118px; border-color: rgba(36,86,230,0.6); }
+.cover .tag {
+  display: inline-block; align-self: flex-start;
+  border: 1px solid rgba(255,255,255,0.3); border-radius: 999px;
+  padding: 6px 16px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: #B9C4E4; margin-bottom: 34px;
+}
+.cover h1 {
+  font-family: 'Sora', sans-serif; font-size: 68px; line-height: 1.05;
+  margin: 0 0 14px 0; font-weight: 800;
+}
+.cover .subtitle {
+  font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 600;
+  color: #D6DDF2; margin-bottom: 26px; line-height: 1.35; max-width: 420px;
+}
+.cover .lead { font-size: 14px; color: #AAB6DA; max-width: 420px; margin-bottom: 40px; }
+.cover .chips { display: flex; flex-wrap: wrap; gap: 8px; max-width: 500px; }
+.cover .chip {
+  border: 1px solid rgba(255,255,255,0.25); border-radius: 999px;
+  padding: 6px 14px; font-size: 11.5px; color: #D6DDF2;
+}
+.cover .edition {
+  position: absolute; bottom: 52px; left: 64px; right: 64px;
+  display: flex; justify-content: space-between;
+  font-size: 10.5px; color: #8FA0C9; letter-spacing: 0.08em;
+}
+
+/* ---------- Flowing content ---------- */
+.main-content {
+  background: #FFFFFF;
+  padding: 56px 58px 44px 58px;
+}
+.chapter-header { break-after: avoid; break-inside: avoid; margin-top: 26px; }
+.chapter-header:first-child { margin-top: 0; }
+.section-tag {
+  font-family: 'Sora', sans-serif; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 6px;
+}
+.section-title {
+  font-family: 'Sora', sans-serif; font-size: 25px; font-weight: 700;
+  color: var(--navy); line-height: 1.25; margin-bottom: 8px;
+}
+.divider { height: 3px; width: 56px; background: var(--accent); border-radius: 2px; margin-bottom: 16px; }
+h3.sub {
+  font-family: 'Sora', sans-serif; font-size: 15.5px; font-weight: 700; color: var(--navy);
+  margin: 20px 0 8px 0; break-after: avoid;
+}
+p { margin: 0 0 11px 0; }
+p.lead { color: var(--muted); }
+strong { color: var(--navy); }
+ul.tight { margin: 0 0 12px 0; padding-left: 18px; }
+ul.tight li { margin-bottom: 5px; }
+
+/* Cards */
+.card {
+  break-inside: avoid;
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 12px; background: #fff;
+}
+.card.tip { border-left: 4px solid var(--accent); background: var(--light); }
+.card.warn { border-left: 4px solid #B4540A; background: #FDF6EF; }
+.card .ct {
+  font-family: 'Sora', sans-serif; font-weight: 700; font-size: 12.5px;
+  color: var(--navy); margin-bottom: 4px;
+}
+.step {
+  break-inside: avoid; display: flex; gap: 10px; margin-bottom: 10px;
+}
+.step .n {
+  flex: 0 0 22px; width: 22px; height: 22px; border-radius: 999px;
+  background: var(--accent); color: #fff; font-family: 'Sora', sans-serif;
+  font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  margin-top: 2px;
+}
+.step .t { flex: 1; }
+
+/* Figures */
+.fig { break-inside: avoid; margin: 14px 0 16px 0; }
+.fig .frame {
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  box-shadow: 0 10px 26px -14px rgba(22,33,77,0.28); background:#fff;
+}
+.fig img { width: 100%; display: block; }
+.fig .figcap {
+  font-size: 10.5px; color: var(--muted); padding: 7px 10px;
+  border-top: 1px solid var(--line); background: var(--light);
+}
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 11.5px; }
+th {
+  background: var(--navy); color: #fff; text-align: left;
+  padding: 7px 9px; font-family: 'Sora', sans-serif; font-size: 10.5px;
+  letter-spacing: 0.05em;
+}
+td { padding: 6px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr { break-inside: avoid; }
+td.mono { font-family: 'Sora', sans-serif; font-size: 11px; color: var(--accent); font-weight: 600; }
+td b { color: var(--navy); }
+
+/* Ending (fixed page) */
+.ending {
+  width: 720px; height: 1020px; box-sizing: border-box;
+  break-before: page; overflow: hidden;
+  background: var(--navy); color: #fff;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 64px; position: relative;
+}
+.ending .big {
+  font-family: 'Sora', sans-serif; font-size: 44px; font-weight: 800;
+  line-height: 1.15; margin-bottom: 18px;
+}
+.ending .sub { font-size: 14px; color: #AAB6DA; max-width: 460px; margin-bottom: 36px; }
+.ending .doors { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+.ending .dchip {
+  border: 1px solid rgba(255,255,255,0.28); border-radius: 999px;
+  padding: 7px 15px; font-size: 11.5px; color: #D6DDF2;
+}
+.ending .foot {
+  position: absolute; bottom: 52px; left: 64px; right: 64px;
+  font-size: 10.5px; color: #8FA0C9; letter-spacing: 0.06em;
+}
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="tag">User Guide</div>
+  <h1>DE-CPM</h1>
+  <div class="subtitle">Construction Project Management — how to run the software and every team app</div>
+  <div class="lead">A practical walkthrough for owners, managers, site engineers, machine operators, finance, auditors, vendors and analysts. Everything in this guide works out of the box with the bundled demo data.</div>
+  <div class="chips">
+    <span class="chip">8 separate login doors</span>
+    <span class="chip">14 site modules</span>
+    <span class="chip">Materials to ledger, in 5 steps</span>
+    <span class="chip">One-click project PPTs</span>
+  </div>
+  <div class="edition"><span>DE-CPM · DEMO BUILD</span><span>DOMAIN EXPANSION (GST) · DOMAIN EXPANSION 2 (NON-GST)</span></div>
+</div>
+
+<!-- ================= BODY ================= -->
+<div class="main-content">
+
+  <!-- Chapter 1 -->
+  <div class="chapter-header">
+    <div class="section-tag">Chapter 1</div>
+    <div class="section-title">Welcome to DE-CPM</div>
+    <div class="divider"></div>
+  </div>
+  <p>DE-CPM is a construction project management system built for contractor firms. It runs the whole site office in one place: the daily workbook, task broadcasts, material receipts and issues, gate and weighbridge logs, labor attendance (hazri), machinery logbooks, petty cash, procurement, vendor payments, client billing and the money view. Because it is a web application, nobody has to install anything — every team member simply opens their own door in a browser on a laptop or a phone.</p>
+  <p>The system follows one strict rule: <strong>one firm, one active project at a time.</strong> After signing in you pick a project, and from that moment every module, report and rupee amount you see belongs to that project only. Data from other projects and other firms never leaks into the screen — not even for administrators browsing the operations app.</p>
+  <p>The bundled demo contains two firms and six projects: <strong>Domain Expansion</strong> runs in GST mode (billing and tax sections follow GST rules) and <strong>Domain Expansion 2</strong> runs in Non-GST mode. Fifteen demo users cover every role, so you can try each door of the system exactly as a real team would.</p>
+  <div class="card tip">
+    <div class="ct">How to read this guide</div>
+    Chapters 2–3 get you signed in and oriented. Chapter 4 explains the material-to-money pipeline that the whole system is built around. Chapter 5 covers the field apps, and chapter 6 the admin console, the analyst portal and the PPT report studio. Chapter 7 collects the small habits and fixes that make daily use smooth.
+  </div>
+
+  <!-- Chapter 2 -->
+  <div class="chapter-header">
+    <div class="section-tag">Chapter 2</div>
+    <div class="section-title">The eight doors</div>
+    <div class="divider"></div>
+  </div>
+  <p>Every role gets its own URL, and each door accepts only that role&rsquo;s accounts. A site engineer cannot sign in on the finance door, and a vendor never sees your pricing. If you manage the demo yourself, share only the door that matches the person&rsquo;s job.</p>
+  <table>
+    <tr><th style="width:30%">Door</th><th style="width:33%">URL</th><th>Who signs in</th></tr>
+    <tr><td><b>Main sign-in</b></td><td class="mono">/</td><td>CEO, managers and the office team&nbsp;— the password decides which firm you enter</td></tr>
+    <tr><td><b>Admin Panel</b></td><td class="mono">/?portal=admin</td><td>CEO (Admin) only — accounts, vendors, firm and project settings</td></tr>
+    <tr><td><b>Reports &amp; Analysis</b></td><td class="mono">/?portal=analyst</td><td>CPM Analyst — read-only money portal</td></tr>
+    <tr><td><b>Vendor Partner App</b></td><td class="mono">/?portal=vendor</td><td>Suppliers and transporters</td></tr>
+    <tr><td><b>Site Engineer</b></td><td class="mono">/?login=site-engineer</td><td>Site engineers (rahul, prakash)</td></tr>
+    <tr><td><b>Project Manager</b></td><td class="mono">/?login=manager</td><td>Managers (rajesh)</td></tr>
+    <tr><td><b>Machine Operator</b></td><td class="mono">/?login=operator</td><td>Operators (suresh)</td></tr>
+    <tr><td><b>Finance</b></td><td class="mono">/?login=finance</td><td>Finance / accounts (neha)</td></tr>
+    <tr><td><b>Auditor</b></td><td class="mono">/?login=auditor</td><td>Auditors — read-only (mehta)</td></tr>
+  </table>
+
+  <h3 class="sub">Demo credentials</h3>
+  <p>Try every door with these accounts. Passwords are case-sensitive; the analyst username includes spaces exactly as written.</p>
+  <table>
+    <tr><th style="width:38%">Role</th><th style="width:24%">Username</th><th style="width:16%">Password</th><th>Door</th></tr>
+    <tr><td>CEO — Domain Expansion (GST)</td><td class="mono">kunal</td><td class="mono">1234</td><td>/</td></tr>
+    <tr><td>CEO — Domain Expansion 2 (Non-GST)</td><td class="mono">kunal2</td><td class="mono">0987</td><td>/</td></tr>
+    <tr><td>Project Manager</td><td class="mono">rajesh</td><td class="mono">1234</td><td class="mono">/?login=manager</td></tr>
+    <tr><td>Site Engineer</td><td class="mono">rahul</td><td class="mono">1234</td><td class="mono">/?login=site-engineer</td></tr>
+    <tr><td>Site Engineer (Non-GST firm)</td><td class="mono">prakash</td><td class="mono">0987</td><td class="mono">/?login=site-engineer</td></tr>
+    <tr><td>Machine Operator</td><td class="mono">suresh</td><td class="mono">1234</td><td class="mono">/?login=operator</td></tr>
+    <tr><td>Finance / Accounts</td><td class="mono">neha</td><td class="mono">1234</td><td class="mono">/?login=finance</td></tr>
+    <tr><td>Auditor (read-only)</td><td class="mono">mehta</td><td class="mono">1234</td><td class="mono">/?login=auditor</td></tr>
+    <tr><td>CPM Analyst</td><td class="mono">CPM Analyst</td><td class="mono">1234</td><td class="mono">/?portal=analyst</td></tr>
+    <tr><td>Vendors — Sharma Transport, Patil Cement, Balaji Steel</td><td class="mono">sharma · patil · balaji</td><td class="mono">1234</td><td class="mono">/?portal=vendor</td></tr>
+  </table>
+  <div class="card">
+    <div class="ct">Security, in short</div>
+    Passwords are stored scrypt-hashed and never displayed. Sessions are signed and expire after 12 hours. Five wrong password attempts lock the account. Every login, approval and edit is written to an audit trail that the Admin Panel shows per firm.
+  </div>
+
+  <!-- Chapter 3 -->
+  <div class="chapter-header">
+    <div class="section-tag">Chapter 3</div>
+    <div class="section-title">Getting started — sign in, gate, dashboard</div>
+    <div class="divider"></div>
+  </div>
+
+  <h3 class="sub">3.1 — Sign in</h3>
+  <p>Open the main door — the site URL itself (<strong>/</strong>). It works the same on a laptop and on a phone. Enter your username and password and press <strong>Sign in</strong>. On this main door the password also decides the firm: <strong>1234 opens Domain Expansion (GST)</strong> and <strong>0987 opens Domain Expansion 2 (Non-GST)</strong>, so kunal and kunal2 are effectively two different offices.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/login.png" alt="Main sign-in screen"></div>
+    <div class="figcap">The main sign-in door. The moon icon (top right) toggles dark mode on every screen of the app.</div>
+  </div>
+  <p>CEOs see one extra button after signing in — <strong>Open Operations</strong> — which jumps straight into the Admin Panel console described in chapter 6. Everyone else lands directly on the project gate.</p>
+  <div class="card warn">
+    <div class="ct">If the page seems to do nothing after login</div>
+    Your session may have expired (sessions last 12 hours) or an old page is cached. Do a hard refresh with Ctrl+Shift+R, or press Sign out and sign in again. If an account got locked by wrong attempts, wait or ask the admin to reset the password from the Admin Panel.
+  </div>
+
+  <h3 class="sub">3.2 — The project gate</h3>
+  <p>Right after sign-in the whole screen becomes a <strong>project selector — the gate</strong>. It greets you by name and lists the firm&rsquo;s active projects as cards. Each card shows the contract value, the physical progress bar, pending approvals, open material requests and the end date, so you can orient yourself before choosing.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/ug-gate.png" alt="Project gate"></div>
+    <div class="figcap">The gate of Domain Expansion (GST): four live projects with contract values from ₹96,00,000 to ₹1,82,00,000.</div>
+  </div>
+  <p>Press <strong>Enter</strong> on a card to switch the whole application to that project&rsquo;s data. CEOs also get a <strong>+ Create New Project</strong> button here. You can leave a project at any time using the project selector in the top bar or the <strong>Projects</strong> button — the gate is never more than one click away.</p>
+
+  <h3 class="sub">3.3 — The dashboard</h3>
+  <p>The dashboard is the project&rsquo;s heartbeat. Across the top sit the money tiles: <strong>contract value</strong> (₹58.00 Cr on the demo Metro Station U-4), spent and received over the last 7 days, and the count of pending approvals. Below them, the <strong>cash position</strong> card shows bank balance, receivables, payables and free cash; the <strong>machine status</strong> card counts running, idle and maintenance machines with fuel-variance flags.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/ug-dashboard.png" alt="Project dashboard"></div>
+    <div class="figcap">The dashboard of Metro Station U-4 with live demo data.</div>
+  </div>
+  <p>The left sidebar holds the <strong>14 site modules</strong> in four groups: <strong>Daily Site Operations</strong> (Daily Workbook, Task Broadcast, Material Receipt &amp; Issue, Gate &amp; Weighbridge Log, Labor &amp; Mistri Hazri, Machinery Logbook, Site Petty Cash), <strong>Projects</strong> (Project Hub, New Project, Site Progress &amp; Photos, Custom Milestone Tracker, Sub-Contractor Management, Team &amp; Project Assignment), <strong>Vendors &amp; Procurement</strong> (Vendor Master Directory, Rate Contracts &amp; POs, GRN &amp; 3-Way Matching, Vendor Invoices &amp; Matching, Vendor Payment Management) and <strong>Client Billing &amp; Vasuli</strong>. The <strong>Shiv AI</strong> button in the top bar answers questions about this project&rsquo;s live data.</p>
+
+  <!-- Chapter 4 -->
+  <div class="chapter-header">
+    <div class="section-tag">Chapter 4</div>
+    <div class="section-title">Materials &amp; money — the five-step pipeline</div>
+    <div class="divider"></div>
+  </div>
+  <p>The pipeline is the heart of the system: a site request travels from the office to the vendor&rsquo;s phone, comes back as a photographed delivery, gets signed for at the gate and finally posts itself into the finance ledger. Nobody touches a spreadsheet, and prices never reach the people who don&rsquo;t need to see them.</p>
+
+  <h3 class="sub">4.1 — Step 3: raise a material request</h3>
+  <p>In the sidebar open <strong>Material Receipt &amp; Issue</strong>. Fill the left card: material name (for example Cement OPC 53), quantity and unit, urgency, a needed-by date, an optional vendor and a remark saying which activity the material is for. Submitting sends the request for approval immediately — requests carry <strong>quantity only, never rates</strong>, so approvals stay clean and pricing decisions stay in the office.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/ug-material.png" alt="Material receipt and issue"></div>
+    <div class="figcap">Material Receipt &amp; Issue on Metro Station U-4: the request form on the left, request history with status pills on the right.</div>
+  </div>
+  <p>The right card keeps the <strong>request history</strong> with status pills: <strong>APPROVED</strong> means the office cleared it, and <strong>CLOSED</strong> means the delivery was received and the entry is already posted to accounts. Click any row to open its delivery pipeline, vehicle journey and site receipt. If you assigned a vendor, the request lands on their Vendor App instantly with a notification.</p>
+
+  <h3 class="sub">4.2 — Step 4: the vendor dispatches</h3>
+  <p>On the <strong>Vendor Partner App</strong> the request travels through four buckets, top to bottom. <strong>New delivery requests</strong> shows office approvals the moment they happen. <strong>Start vehicle journey</strong> is where the vendor fills the driver, the vehicle number and the mandatory vehicle and material photos, then starts the trip. <strong>On the way</strong> shows the live status of every vehicle in transit, and <strong>delivery history</strong> keeps the proof of everything received.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/ug-vendor-console.png" alt="Vendor app console"></div>
+    <div class="figcap">Sharma Transport &amp; Suppliers on the Vendor App: a closed delivery with an unloading photo, a reported shortage and the posted-to-accounts stamp.</div>
+  </div>
+  <p>The vendor also attaches the invoice on the app. The site watches the journey live — no phone calls, no WhatsApp. In the demo history, Cement OPC 53 — 200 Bags arrived with <strong>198 bags received and a shortage reported</strong>, which stayed visible to everyone and was still posted to accounts correctly.</p>
+
+  <h3 class="sub">4.3 — Step 5: receive, verify, post</h3>
+  <div class="step"><div class="n">1</div><div class="t"><strong>Vendor dispatch.</strong> Vehicle and material photos are captured on the app and the invoice is attached. The journey shows live on the site&rsquo;s screen.</div></div>
+  <div class="step"><div class="n">2</div><div class="t"><strong>Site receipt.</strong> The site engineer signs the actual quantity at the gate — the app shows him quantities only; he never sees prices.</div></div>
+  <div class="step"><div class="n">3</div><div class="t"><strong>Admin review.</strong> The office checks the photos, the invoice and any shortage note, then gives the final approval in the Approvals Queue.</div></div>
+  <div class="step"><div class="n">4</div><div class="t"><strong>Auto-post.</strong> The approved entry flows into the Finance ledger automatically. Stock quantities and project costs update live — no re-entering, no month-end surprises.</div></div>
+  <div class="card tip">
+    <div class="ct">Status path to remember</div>
+    REQUEST → APPROVED → IN TRANSIT → RECEIVED → CLOSED. A reported shortage stays visible to everyone at every step, and CLOSED always means the entry is in the books.
+  </div>
+
+  <!-- Chapter 5 -->
+  <div class="chapter-header">
+    <div class="section-tag">Chapter 5</div>
+    <div class="section-title">Team apps — the field, on the phone</div>
+    <div class="divider"></div>
+  </div>
+  <p>Every field role has a focused app behind its own locked door. All of them are phone-first: open the role URL in the phone&rsquo;s browser and use <strong>Add to Home screen</strong> to get an APK-style icon that opens the app full-screen.</p>
+
+  <h3 class="sub">5.1 — Site Engineer app</h3>
+  <p>The engineer&rsquo;s door (<strong>/?login=site-engineer</strong>, rahul / 1234) opens a task board: <strong>My tasks today</strong> are completed with the <em>Complete with photo</em> button — photo proof is mandatory, which is exactly what makes progress photos trustworthy. <strong>Team tasks from the office</strong> arrive with full instructions and Start / Complete buttons, and the <strong>material deliveries</strong> section lets the engineer confirm receipts at site. No pricing is ever shown on this app.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/ug-engineer.png" alt="Site engineer app"></div>
+    <div class="figcap">The Site Engineer app: tasks with mandatory photo proof and office broadcasts with full instructions.</div>
+  </div>
+
+  <h3 class="sub">5.2 — Machine Operator app</h3>
+  <p>The operator&rsquo;s door (<strong>/?login=operator</strong>, suresh / 1234) is built around one machine and one shift. A dark card identifies the machine (JCB-04, JCB 3DX Backhoe Loader) and its assigned operator. The big <strong>Start Shift</strong> button begins tracked work; <strong>Request fuel</strong> sends a fuel approval to the office and <strong>Report breakdown</strong> pauses the timer honestly. The <strong>My Workbook</strong> section shows today&rsquo;s hours and the logged days that feed the project workbook the office reads every morning.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/ug-operator.png" alt="Machine operator app"></div>
+    <div class="figcap">The Machine Operator app: shift tracking, fuel requests and breakdown reports for one assigned machine.</div>
+  </div>
+
+  <h3 class="sub">5.3 — Vendor Partner App</h3>
+  <p>Vendors get their own door: <strong>/?portal=vendor</strong>. They sign in with a vendor username (sharma, patil or balaji — password 1234) and see <strong>only their own delivery requests</strong>: no firm data, no project finances, no rates of other suppliers. The admin issues these logins from the Admin Panel&rsquo;s Vendor Access tab, requests appear with a notification badge, and the dispatch flow with photos and invoices was described in chapter 4.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/ug-vendor.png" alt="Vendor sign-in"></div>
+    <div class="figcap">The Vendor Partner App sign-in — demo credentials are shown right on the door for convenience.</div>
+  </div>
+
+  <!-- Chapter 6 -->
+  <div class="chapter-header">
+    <div class="section-tag">Chapter 6</div>
+    <div class="section-title">Control room &amp; reporting</div>
+    <div class="divider"></div>
+  </div>
+
+  <h3 class="sub">6.1 — Admin Panel</h3>
+  <p>Open <strong>/?portal=admin</strong> and sign in as kunal / 1234 (or kunal2 / 0987 on the Non-GST firm). The overview shows live counts — team accounts, projects, vendors with app access and recent audit entries — plus quick actions for the most common jobs. The five tabs do the real work: <strong>Team Accounts</strong> creates, edits or removes any member, sets the role and ticks exactly which projects they may open; <strong>Vendor Access</strong> issues or revokes Vendor App logins; <strong>Firm Details</strong> keeps the name, GSTIN/PAN, state and address current; <strong>Project Details</strong> holds client, contract value, dates and status; and <strong>Security</strong> is where you change your own password and read the audit trail.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/admin-panel.png" alt="Admin panel"></div>
+    <div class="figcap">The Admin Panel overview of Domain Expansion: 10/10 team accounts, 4 projects, 3/11 vendor logins, 10+ audit entries.</div>
+  </div>
+
+  <h3 class="sub">6.2 — Reports &amp; Analysis portal</h3>
+  <p>The analyst door (<strong>/?portal=analyst</strong>, sign in as CPM Analyst / 1234) is a <strong>read-only monetary portal</strong>: no site operations, no editing — just the numbers, across all projects or one project at a time. On the demo data the all-projects view shows a contract value of ₹3,37,45,00,000, ₹15,71,76,000 billed to clients, ₹6,90,40,000 received and ₹8,81,36,000 outstanding, with vendor invoices of ₹62,89,820 and purchase orders committed at ₹88,59,000. Charts plot contract vs billing vs receipts and monthly income vs expense over twelve months, and dark mode is built in.</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/analyst-console.png" alt="Analyst console"></div>
+    <div class="figcap">Reports &amp; Analysis across all projects — tabs above switch to any single project (DE-GST-004 … 001).</div>
+  </div>
+
+  <h3 class="sub">6.3 — Project Report PPTs</h3>
+  <p>Inside every project, the <strong>Project Report PPTs</strong> module builds client-ready decks from live data&nbsp;— no screenshots, no retyping. Five templates cover the common meetings: <strong>Executive Summary</strong> (~9 slides for CEO and client briefings), <strong>Progress Report (Live)</strong> (~12 slides for progress reviews), <strong>Completion &amp; Handover Report</strong> (~11 slides for finished projects), <strong>Site Photo Journey</strong> (~8+ slides, a photo-heavy visual walkthrough) and <strong>Financial &amp; Compliance Snapshot</strong> (~5 slides for finance and auditors).</p>
+  <div class="fig">
+    <div class="frame"><img src="guide-assets/ug-ppt.png" alt="Project report PPT studio"></div>
+    <div class="figcap">The report studio: upload media on the left, pick a template and options on the right, then generate.</div>
+  </div>
+  <p>The media panel takes the project logo (it appears on the PPT cover), site images with a common caption, and documents. Then choose the as-of date, the prepared-by name, the photo limit and an optional subtitle, and press <strong>Generate &amp; download PPT</strong>. The deck is assembled in your browser from live project data — nothing is stored on the server.</p>
+
+  <!-- Chapter 7 -->
+  <div class="chapter-header">
+    <div class="section-tag">Chapter 7</div>
+    <div class="section-title">Good habits &amp; quick fixes</div>
+    <div class="divider"></div>
+  </div>
+  <p>Three small habits make daily use pleasant. The <strong>moon icon</strong> in the top bar toggles dark mode on every door — handy for night shifts and battery life. <strong>Shiv AI</strong> answers plain-language questions about the live project data, so instead of hunting through modules you can simply ask. And because <strong>every action is audit-logged</strong>, you never have to remember who approved what — the trail remembers.</p>
+  <table>
+    <tr><th style="width:38%">Situation</th><th>What to do</th></tr>
+    <tr><td>Nothing seems to open after login</td><td>Hard-refresh (Ctrl+Shift+R) or sign out and back in — sessions expire after 12 hours</td></tr>
+    <tr><td>Forgot a password</td><td>The admin resets it in Admin Panel → Team Accounts; everyone can also change their own in Settings</td></tr>
+    <tr><td>Account locked</td><td>Five wrong attempts lock it — retry later or have the admin reset the password</td></tr>
+    <tr><td>Vendor cannot sign in</td><td>Check Admin Panel → Vendor Access: the vendor&rsquo;s app login may be revoked</td></tr>
+    <tr><td>Numbers look wrong or empty</td><td>Check the project selector in the top bar — every screen shows the selected project&rsquo;s data only</td></tr>
+    <tr><td>Need the manager&rsquo;s attention</td><td>Use Task Broadcast&nbsp;— office broadcasts reach the engineer and operator apps instantly</td></tr>
+  </table>
+  <div class="card tip" style="margin-top:6px;">
+    <div class="ct">Where everything lives — quick reference</div>
+    Daily site operations (workbook, tasks, materials, gate log, labor hazri, machinery, petty cash) and procurement (vendor directory, rate contracts, GRN, invoices, payments) sit in the project sidebar after you enter a project. Account and access control lives in <strong>/?portal=admin</strong>, money-only reporting in <strong>/?portal=analyst</strong>, vendor deliveries in <strong>/?portal=vendor</strong>, and client-ready decks in the <strong>Project Report PPTs</strong> module of each project. When in doubt: sign in at <strong>/</strong>, enter your project, and start from the dashboard.
+  </div>
+
+</div>
+
+<!-- ================= ENDING ================= -->
+<div class="ending">
+  <div class="big">Run the site, not the paperwork.</div>
+  <div class="sub">Two doors to remember: / for your team and /?portal=admin for the CEO. Vendors, analysts and every field role have their own — share the door, not the password.</div>
+  <div class="doors">
+    <span class="dchip">/ — main sign-in</span>
+    <span class="dchip">/?portal=admin — Admin Panel</span>
+    <span class="dchip">/?portal=analyst — Reports</span>
+    <span class="dchip">/?portal=vendor — Vendor App</span>
+    <span class="dchip">/?login=site-engineer</span>
+    <span class="dchip">/?login=manager</span>
+    <span class="dchip">/?login=operator</span>
+    <span class="dchip">/?login=finance</span>
+    <span class="dchip">/?login=auditor</span>
+  </div>
+  <div class="foot">DE-CPM · USER GUIDE · DEMO BUILD · NON-COMMERCIAL LICENSE</div>
+</div>
+
+</body>
+</html>

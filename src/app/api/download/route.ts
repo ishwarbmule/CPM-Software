@@ -1,0 +1,94 @@
+import { NextRequest } from "next/server";
+import { createReadStream, existsSync, readdirSync, statSync } from "fs";
+import path from "path";
+import { Readable } from "stream";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const DOWNLOAD_DIR = path.join(process.cwd(), "download");
+
+const MIME: Record<string, string> = {
+  ".pdf": "application/pdf",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ".mp4": "video/mp4",
+  ".zip": "application/zip",
+};
+
+const EXT_LABELS: Record<string, string> = {
+  ".pdf": "User guide (document)",
+  ".pptx": "Presentation (PowerPoint)",
+  ".mp4": "Demo video",
+  ".zip": "Screenshots pack",
+};
+
+const DESCRIPTIONS: Record<string, string> = {
+  "DE-CPM-User-Guide.pdf":
+    "15-page illustrated manual — every door, every role, the material-to-money pipeline and quick fixes.",
+  "DE-CPM-Presentation.pptx":
+    "19-slide visual walkthrough with real screenshots of every portal and team app.",
+  "DE-CPM-Demo-Video.mp4":
+    "1:41 demo: sign in, project gate, materials, vendor dispatch, admin and reports.",
+  "DE-CPM-Screenshots.zip":
+    "All 19 full-resolution app screenshots used in the guide and deck.",
+};
+
+function isServeable(name: string) {
+  const ext = path.extname(name).toLowerCase();
+  if (!MIME[ext]) return false;
+  if (name !== path.basename(name) || name.includes("..") || name.includes("/")) return false;
+  return existsSync(path.join(DOWNLOAD_DIR, name));
+}
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const file = searchParams.get("file");
+
+  // ---- manifest ----
+  if (!file) {
+    let items: Array<Record<string, string | number>> = [];
+    if (existsSync(DOWNLOAD_DIR)) {
+      items = readdirSync(DOWNLOAD_DIR)
+        .filter((n) => isServeable(n))
+        .map((n) => {
+          const st = statSync(path.join(DOWNLOAD_DIR, n));
+          return {
+            name: n,
+            size: st.size,
+            sizeLabel: formatSize(st.size),
+            type: EXT_LABELS[path.extname(n).toLowerCase()] ?? "Download",
+            description: DESCRIPTIONS[n] ?? "",
+            modified: st.mtime.toISOString(),
+          };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return Response.json({ ok: true, items });
+  }
+
+  // ---- file download ----
+  if (!isServeable(file)) {
+    return Response.json({ ok: false, error: "File not found or not downloadable" }, { status: 404 });
+  }
+
+  const filePath = path.join(DOWNLOAD_DIR, file);
+  const size = statSync(filePath).size;
+  const nodeStream = createReadStream(filePath);
+  const webStream = Readable.toWeb(nodeStream) as unknown as ReadableStream;
+
+  return new Response(webStream, {
+    status: 200,
+    headers: {
+      "Content-Type": MIME[path.extname(file).toLowerCase()],
+      "Content-Length": String(size),
+      "Content-Disposition": `attachment; filename="${file}"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+function formatSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${bytes} B`;
+}
