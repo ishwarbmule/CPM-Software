@@ -13,6 +13,7 @@ const MIME: Record<string, string> = {
   ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   ".mp4": "video/mp4",
   ".zip": "application/zip",
+  ".html": "text/html; charset=utf-8",
 };
 
 const EXT_LABELS: Record<string, string> = {
@@ -20,6 +21,7 @@ const EXT_LABELS: Record<string, string> = {
   ".pptx": "Presentation (PowerPoint)",
   ".mp4": "Demo video",
   ".zip": "Screenshots pack",
+  ".html": "User guide (web page)",
 };
 
 const DESCRIPTIONS: Record<string, string> = {
@@ -31,6 +33,8 @@ const DESCRIPTIONS: Record<string, string> = {
     "1:41 demo: sign in, project gate, materials, vendor dispatch, admin and reports.",
   "DE-CPM-Screenshots.zip":
     "All 19 full-resolution app screenshots used in the guide and deck.",
+  "DE-CPM-User-Guide.html":
+    "The same illustrated guide as a single web page — open in any browser.",
 };
 
 function isServeable(name: string) {
