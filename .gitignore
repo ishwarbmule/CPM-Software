@@ -80,3 +80,6 @@ tool-results/
 dev.log
 *.db-journal
 /public/uploads
+
+# web-served deliverables (generated artifacts)
+/public/download

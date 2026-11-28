@@ -26,13 +26,13 @@ const EXT_LABELS: Record<string, string> = {
 
 const DESCRIPTIONS: Record<string, string> = {
   "DE-CPM-User-Guide.pdf":
-    "15-page illustrated manual — every door, every role, the material-to-money pipeline and quick fixes.",
+    "16-page illustrated manual — every door, every role, the material-to-money pipeline and quick fixes.",
   "DE-CPM-Presentation.pptx":
-    "19-slide visual walkthrough with real screenshots of every portal and team app.",
+    "15-slide visual walkthrough with real screenshots of every portal and team app.",
   "DE-CPM-Demo-Video.mp4":
-    "1:41 demo: sign in, project gate, materials, vendor dispatch, admin and reports.",
+    "~1:15 video tour: portal map, sign in, project gate, dashboard, approvals, material flow, vendor, admin, analyst, PPT studio.",
   "DE-CPM-Screenshots.zip":
-    "All 19 full-resolution app screenshots used in the guide and deck.",
+    "All 20 full-resolution app screenshots used in the guide and deck.",
   "DE-CPM-User-Guide.html":
     "The same illustrated guide as a single web page — open in any browser.",
 };
