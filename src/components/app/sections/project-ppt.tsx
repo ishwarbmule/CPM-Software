@@ -28,6 +28,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { type SectionProps } from "./workbench";
 
 type MediaRow = {
@@ -69,6 +70,7 @@ const FINANCIAL_ROLES = ["CEO", "FINANCE", "AUDITOR", "MANAGER"];
  * Right = report studio (template gallery + options + generate & download).
  */
 export function ProjectPptSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const role = session.user?.role ?? "";
   const canUpload = CAN_UPLOAD_ROLES.includes(role);
   const canDelete = CAN_DELETE_ROLES.includes(role);
@@ -102,7 +104,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
       setMedia(d.media);
     } catch (e) {
       setMedia([]);
-      toast.error(e instanceof ApiCallError ? e.message : "Could not load project media");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not load project media"));
     }
   }, [projectId]);
 
@@ -134,10 +136,10 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
         method: "POST",
         body: JSON.stringify({ kind: "LOGO", name: file.name.replace(/\.[^.]+$/, "") || "Project logo", url: up.url, mimeType: up.mimeType, sizeBytes: up.sizeBytes }),
       });
-      toast.success("Logo saved — it will appear on PPT covers");
+      toast.success(t("Logo saved — it will appear on PPT covers"));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not upload the logo");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not upload the logo"));
     } finally {
       setLogoBusy(false);
     }
@@ -167,9 +169,9 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
         }
       }
       if (skipped.length > 0) {
-        toast.warning(`Uploaded ${sitePicks.length - skipped.length}/${sitePicks.length} images. Skipped: ${skipped.join(", ")}`);
+        toast.warning(`${t("Uploaded")} ${sitePicks.length - skipped.length}/${sitePicks.length} ${t("images")}. ${t("Skipped")}: ${skipped.join(", ")}`);
       } else {
-        toast.success(`${sitePicks.length} site image${sitePicks.length === 1 ? "" : "s"} added`);
+        toast.success(`${sitePicks.length} ${sitePicks.length === 1 ? t("site image added") : t("site images added")}`);
       }
       for (const pick of sitePicks) URL.revokeObjectURL(pick.preview);
       setSitePicks([]);
@@ -197,9 +199,9 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
         }
       }
       if (skipped.length > 0) {
-        toast.warning(`Uploaded ${docFiles.length - skipped.length}/${docFiles.length} files. Skipped: ${skipped.join(", ")}`);
+        toast.warning(`${t("Uploaded")} ${docFiles.length - skipped.length}/${docFiles.length} ${t("files")}. ${t("Skipped")}: ${skipped.join(", ")}`);
       } else {
-        toast.success(`${docFiles.length} document${docFiles.length === 1 ? "" : "s"} added`);
+        toast.success(`${docFiles.length} ${docFiles.length === 1 ? t("document added") : t("documents added")}`);
       }
       setDocFiles([]);
       load();
@@ -209,14 +211,14 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
   }
 
   async function removeMedia(m: MediaRow) {
-    if (!window.confirm(`Remove "${m.name}" from this project?`)) return;
+    if (!window.confirm(`${t("Remove")} "${m.name}" ${t("from this project?")}`)) return;
     setMediaBusy(m.id);
     try {
       await api(`/api/projects/${projectId}/media/${m.id}`, { method: "DELETE" });
-      toast.success("Removed");
+      toast.success(t("Removed"));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not remove the item");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not remove the item"));
     } finally {
       setMediaBusy(null);
     }
@@ -264,9 +266,9 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-      toast.success("PPT downloaded — check your downloads");
+      toast.success(t("PPT downloaded — check your downloads"));
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not build the PPT. Try again.");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not build the PPT. Try again."));
     } finally {
       setGenerating(false);
     }
@@ -281,9 +283,9 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
           <Presentation className="h-4 w-4" />
         </div>
         <div>
-          <h2 className="text-base font-bold text-foreground">Project Report PPTs</h2>
+          <h2 className="text-base font-bold text-foreground">{t("Project Report PPTs")}</h2>
           <p className="text-xs text-muted-foreground">
-            Studio decks from live project data — progress, photos, deliveries and finance.
+            {t("Studio decks from live project data — progress, photos, deliveries and finance.")}
           </p>
         </div>
       </div>
@@ -295,7 +297,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
             <div className="px-4 py-3 border-b border-border bg-muted/60">
               <p className="text-[13px] font-semibold text-foreground/80 flex items-center gap-2">
                 <Images className="h-4 w-4 text-primary" />
-                Project media
+                {t("Project media")}
                 {media && (
                   <span className="rounded-full bg-muted text-muted-foreground text-[11px] font-medium px-2 py-0.5">
                     {media.length}
@@ -306,14 +308,14 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
             <div className="p-4 space-y-4">
               {!canUpload ? (
                 <p className="text-sm text-muted-foreground">
-                  Media uploads are limited to CEO, Manager, Finance and the site team. You can still generate reports.
+                  {t("Media uploads are limited to CEO, Manager, Finance and the site team. You can still generate reports.")}
                 </p>
               ) : (
                 <>
                   {/* Logo */}
                   <div className="space-y-1.5">
                     <p className="text-xs font-medium text-foreground/80 flex items-center gap-1.5">
-                      <Building2 className="h-3.5 w-3.5" /> Logo
+                      <Building2 className="h-3.5 w-3.5" /> {t("Logo")}
                     </p>
                     <div className="flex items-center gap-2.5">
                       {currentLogo ? (
@@ -342,13 +344,13 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                       </label>
                       {logoBusy && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                     </div>
-                    <p className="text-[11px] text-muted-foreground/80">Shown on the PPT cover. Uploading a new one replaces the old logo.</p>
+                    <p className="text-[11px] text-muted-foreground/80">{t("Shown on the PPT cover. Uploading a new one replaces the old logo.")}</p>
                   </div>
 
                   {/* Site images */}
                   <div className="space-y-1.5 border-t border-border pt-3">
                     <p className="text-xs font-medium text-foreground/80 flex items-center gap-1.5">
-                      <Images className="h-3.5 w-3.5" /> Site images
+                      <Images className="h-3.5 w-3.5" /> {t("Site images")}
                     </p>
                     <Input
                       type="file"
@@ -364,7 +366,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                     <Input
                       value={siteCaption}
                       onChange={(e) => setSiteCaption(e.target.value)}
-                      placeholder="Common caption, e.g. Tower A slab casting (optional)"
+                      placeholder={t("Common caption, e.g. Tower A slab casting (optional)")}
                       className="text-xs"
                       maxLength={200}
                     />
@@ -389,14 +391,14 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                       disabled={siteBusy || sitePicks.length === 0}
                     >
                       {siteBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                      {siteBusy ? "Uploading..." : `Upload ${sitePicks.length || ""} image${sitePicks.length === 1 ? "" : "s"}`}
+                      {siteBusy ? t("Uploading...") : `${t("Upload")} ${sitePicks.length || ""} ${sitePicks.length === 1 ? t("image") : t("images")}`}
                     </Button>
                   </div>
 
                   {/* Documents */}
                   <div className="space-y-1.5 border-t border-border pt-3">
                     <p className="text-xs font-medium text-foreground/80 flex items-center gap-1.5">
-                      <FileText className="h-3.5 w-3.5" /> Documents
+                      <FileText className="h-3.5 w-3.5" /> {t("Documents")}
                     </p>
                     <Input
                       type="file"
@@ -425,7 +427,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                       disabled={docBusy || docFiles.length === 0}
                     >
                       {docBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                      {docBusy ? "Uploading..." : `Upload ${docFiles.length || ""} document${docFiles.length === 1 ? "" : "s"}`}
+                      {docBusy ? t("Uploading...") : `${t("Upload")} ${docFiles.length || ""} ${docFiles.length === 1 ? t("document") : t("documents")}`}
                     </Button>
                   </div>
                 </>
@@ -434,7 +436,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
               {/* Media list */}
               <div className="border-t border-border pt-3 space-y-3">
                 <p className="text-xs font-medium text-foreground/80">
-                  Library — {counts.LOGO} logo · {counts.IMAGE} images · {counts.DOCUMENT} documents
+                  {t("Library")} — {counts.LOGO} {t("logo")} · {counts.IMAGE} {t("images")} · {counts.DOCUMENT} {t("documents")}
                 </p>
                 {media === null ? (
                   <Skeleton className="h-28 rounded-lg" />
@@ -442,7 +444,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                   <div className="py-6 text-center">
                     <Images className="h-7 w-7 text-muted-foreground/50 mx-auto mb-2" />
                     <p className="text-xs text-muted-foreground">
-                      No media yet. Add the logo and site images here — reports pick them up automatically.
+                      {t("No media yet. Add the logo and site images here — reports pick them up automatically.")}
                     </p>
                   </div>
                 ) : (
@@ -470,7 +472,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                                   onClick={() => removeMedia(m)}
                                   disabled={mediaBusy === m.id}
                                   className="absolute top-1 right-1 hidden group-hover:flex h-6 w-6 items-center justify-center rounded bg-background/90 border border-border text-muted-foreground hover:text-destructive"
-                                  title="Remove"
+                                  title={t("Remove")}
                                 >
                                   {mediaBusy === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                                 </button>
@@ -496,7 +498,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                                   onClick={() => removeMedia(m)}
                                   disabled={mediaBusy === m.id}
                                   className="ml-auto text-muted-foreground hover:text-destructive shrink-0"
-                                  title="Remove"
+                                  title={t("Remove")}
                                 >
                                   {mediaBusy === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                                 </button>
@@ -514,8 +516,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
           <div className="rounded-xl border border-border bg-muted/40 p-3 flex gap-2.5">
             <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Reports pull the project logo, site images from engineers &amp; visitors, progress entries and delivery records.
-              Upload missing media on the left.
+              {t("Reports pull the project logo, site images from engineers & visitors, progress entries and delivery records. Upload missing media on the left.")}
             </p>
           </div>
         </div>
@@ -525,7 +526,7 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
           <div className="px-4 py-3 border-b border-border bg-muted/60">
             <p className="text-[13px] font-semibold text-foreground/80 flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              Report studio
+              {t("Report studio")}
             </p>
           </div>
           <div className="p-4 space-y-5">
@@ -547,13 +548,13 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                   >
                     <div className="flex items-center gap-2 mb-1.5">
                       <Icon className={`h-4 w-4 ${selected ? "text-primary" : "text-muted-foreground"}`} />
-                      <p className="text-sm font-semibold text-foreground">{t.name}</p>
+                      <p className="text-sm font-semibold text-foreground">{t(t.name)}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{t.tagline}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{t(t.tagline)}</p>
                     <div className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground/80">
-                      <span>{t.slideEstimate}</span>
+                      <span>{t(t.slideEstimate)}</span>
                       <span>·</span>
-                      <span className="truncate">{t.forWhom}</span>
+                      <span className="truncate">{t(t.forWhom)}</span>
                     </div>
                   </button>
                 );
@@ -563,32 +564,32 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
             {/* options */}
             <div className="grid sm:grid-cols-2 gap-3 border-t border-border pt-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground/80">As-of date</label>
+                <label className="text-xs font-medium text-foreground/80">{t("As-of date")}</label>
                 <Input type="date" value={asOfDate} onChange={(e) => setAsOfDate(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground/80">Prepared by</label>
-                <Input value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder="Your name" />
+                <label className="text-xs font-medium text-foreground/80">{t("Prepared by")}</label>
+                <Input value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder={t("Your name")} />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground/80">Photo limit</label>
+                <label className="text-xs font-medium text-foreground/80">{t("Photo limit")}</label>
                 <Select value={maxPhotos} onValueChange={setMaxPhotos}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="12">12 photos</SelectItem>
-                    <SelectItem value="18">18 photos</SelectItem>
-                    <SelectItem value="30">30 photos</SelectItem>
+                    <SelectItem value="12">12 {t("photos")}</SelectItem>
+                    <SelectItem value="18">18 {t("photos")}</SelectItem>
+                    <SelectItem value="30">30 {t("photos")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground/80">Subtitle (optional)</label>
+                <label className="text-xs font-medium text-foreground/80">{t("Subtitle (optional)")}</label>
                 <Input
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
-                  placeholder="e.g. Monthly review — February"
+                  placeholder={t("e.g. Monthly review — February")}
                   maxLength={140}
                 />
               </div>
@@ -600,10 +601,10 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
               className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold"
             >
               {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              {generating ? "Building slides..." : "Generate & download PPT"}
+              {generating ? t("Building slides...") : t("Generate & download PPT")}
             </Button>
             <p className="text-[11px] text-muted-foreground/80 -mt-2">
-              The deck is assembled in your browser from live project data — nothing is stored on the server.
+              {t("The deck is assembled in your browser from live project data — nothing is stored on the server.")}
             </p>
           </div>
         </div>

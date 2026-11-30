@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/app/shell";
 import { Building2, CalendarRange, Scale } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { isManagerOf, type SectionProps } from "./workbench";
 
 type PnlRow = {
@@ -60,6 +61,7 @@ function Card({ label, value, hint, tone = "neutral" }: { label: string; value: 
 
 /** SECTION: Project P&L. Report-like single view: scope card on the left, revenue vs expense report on the right. */
 export function PnlSection({ session, projectId, taxType }: SectionProps) {
+  const t = useT();
   const [pnl, setPnl] = useState<PnlResponse | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -68,14 +70,14 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
       .then(setPnl)
       .catch(() => {
         setFailed(true);
-        toast.error("Could not load the profit & loss report");
+        toast.error(t("Could not load the profit & loss report"));
       });
   }, [projectId]);
 
   if (isManagerOf(session)) {
     return (
       <p className="text-sm text-muted-foreground bg-card rounded-xl border border-border px-4 py-6 text-center">
-        The finance module is not part of the manager permission set.
+        {t("The finance module is not part of the manager permission set.")}
       </p>
     );
   }
@@ -83,7 +85,7 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
   if (failed && !pnl) {
     return (
       <div className="bg-card rounded-xl border border-border px-4 py-8 text-center text-sm text-muted-foreground">
-        The P&amp;L could not be loaded. Try refreshing the page.
+        {t("The P&L could not be loaded. Try refreshing the page.")}
       </div>
     );
   }
@@ -111,7 +113,7 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
         <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
           <p className="text-[13px] font-semibold text-foreground flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-blue-800" />
-            Scope &amp; basis
+            {t("Scope & basis")}
           </p>
         </div>
         <div className="p-4 space-y-3">
@@ -120,8 +122,8 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
               <Building2 className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="font-semibold text-foreground truncate">{row ? row.name : "No figures yet"}</p>
-              <p className="text-xs text-muted-foreground">{row ? row.code : "Record daybook entries and raise client invoices to build the P&L"}</p>
+              <p className="font-semibold text-foreground truncate">{row ? row.name : t("No figures yet")}</p>
+              <p className="text-xs text-muted-foreground">{row ? row.code : t("Record daybook entries and raise client invoices to build the P&L")}</p>
             </div>
           </div>
           {row && <div className="pt-1"><StatusBadge status={row.status} /></div>}
@@ -129,23 +131,23 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
           <dl className="text-sm divide-y divide-border/60 border-t border-border/60">
             {row && (
               <div className="py-2.5 flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Contract value</dt>
+                <dt className="text-muted-foreground">{t("Contract value")}</dt>
                 <dd className="font-medium tabular-nums text-foreground">{money(row.contractValue)}</dd>
               </div>
             )}
             <div className="py-2.5 flex items-center justify-between gap-2">
-              <dt className="text-muted-foreground">Revenue basis</dt>
+              <dt className="text-muted-foreground">{t("Revenue basis")}</dt>
               <dd className="font-medium text-foreground text-right">
-                {isGst ? "Billed value, excluding tax" : "Gross receipts from clients"}
+                {isGst ? t("Billed value, excluding tax") : t("Gross receipts from clients")}
               </dd>
             </div>
             <div className="py-2.5 flex items-center justify-between gap-2">
-              <dt className="text-muted-foreground">Period</dt>
-              <dd className="font-medium text-foreground">All recorded entries to date</dd>
+              <dt className="text-muted-foreground">{t("Period")}</dt>
+              <dd className="font-medium text-foreground">{t("All recorded entries to date")}</dd>
             </div>
             {isGst && (
               <div className="py-2.5 flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Tax collected</dt>
+                <dt className="text-muted-foreground">{t("Tax collected")}</dt>
                 <dd className="font-medium tabular-nums text-foreground">{money(row?.gstCollected ?? pnl.totals.gstCollected)}</dd>
               </div>
             )}
@@ -153,7 +155,7 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
 
           <p className="text-[11px] text-muted-foreground/70 flex items-start gap-1.5">
             <CalendarRange className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-            Figures roll up live from daybook entries and client invoices for this project. No close-of-period adjustments are applied here.
+            {t("Figures roll up live from daybook entries and client invoices for this project. No close-of-period adjustments are applied here.")}
           </p>
         </div>
       </div>
@@ -162,15 +164,15 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
       <div className="space-y-5 min-w-0">
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           <Card
-            label={isGst ? "Revenue (billed, ex-tax)" : "Revenue (gross, received)"}
+            label={isGst ? t("Revenue (billed, ex-tax)") : t("Revenue (gross, received)")}
             value={compactMoney(row?.revenue ?? 0)}
           />
-          <Card label="Total expenses" value={compactMoney(row?.expenses ?? 0)} />
+          <Card label={t("Total expenses")} value={compactMoney(row?.expenses ?? 0)} />
           <Card
-            label={(row?.profit ?? 0) >= 0 ? "Net profit" : "Net loss"}
+            label={(row?.profit ?? 0) >= 0 ? t("Net profit") : t("Net loss")}
             value={compactMoney(row?.profit ?? 0)}
             tone={(row?.profit ?? 0) >= 0 ? "positive" : "negative"}
-            hint={`Margin ${marginLabel(row?.revenue ?? 0, row?.profit ?? 0)}`}
+            hint={`${t("Margin")} ${marginLabel(row?.revenue ?? 0, row?.profit ?? 0)}`}
           />
         </div>
 
@@ -178,21 +180,21 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
           <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
             <p className="text-[13px] font-semibold text-foreground flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
-              Expense breakdown by head
+              {t("Expense breakdown by head")}
             </p>
           </div>
           {!row || breakdown.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-              No expenses recorded for this project yet. Daybook outflows appear here grouped by head.
+              {t("No expenses recorded for this project yet. Daybook outflows appear here grouped by head.")}
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm tabular-nums">
                 <thead className="bg-muted/50 text-muted-foreground">
                   <tr>
-                    <th className="text-left font-medium px-4 py-2.5">Head</th>
-                    <th className="text-right font-medium px-4 py-2.5">Amount</th>
-                    <th className="text-right font-medium px-4 py-2.5 hidden sm:table-cell">Share of expenses</th>
+                    <th className="text-left font-medium px-4 py-2.5">{t("Head")}</th>
+                    <th className="text-right font-medium px-4 py-2.5">{t("Amount")}</th>
+                    <th className="text-right font-medium px-4 py-2.5 hidden sm:table-cell">{t("Share of expenses")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
@@ -200,7 +202,7 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
                     const share = row.expenses > 0 ? (amount / row.expenses) * 100 : 0;
                     return (
                       <tr key={cat} className="hover:bg-muted">
-                        <td className="px-4 py-2.5 font-medium text-foreground">{CAT_LABELS[cat] ?? cat}</td>
+                        <td className="px-4 py-2.5 font-medium text-foreground">{t(CAT_LABELS[cat] ?? cat)}</td>
                         <td className="px-4 py-2.5 text-right">{money(amount)}</td>
                         <td className="px-4 py-2.5 text-right hidden sm:table-cell">
                           <span className="inline-flex items-center gap-2 justify-end">
@@ -214,7 +216,7 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
                 </tbody>
                 <tfoot>
                   <tr className="bg-muted/50 border-t border-border font-semibold">
-                    <td className="px-4 py-2.5 text-muted-foreground">Total expenses</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">{t("Total expenses")}</td>
                     <td className="px-4 py-2.5 text-right">{money(row.expenses)}</td>
                     <td className="px-4 py-2.5 text-right hidden sm:table-cell">100%</td>
                   </tr>
@@ -227,8 +229,8 @@ export function PnlSection({ session, projectId, taxType }: SectionProps) {
         <p className="text-xs text-muted-foreground/70 flex items-start gap-1.5">
           <Scale className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           {isGst
-            ? "Revenue counts billed values excluding tax; tax collected on client invoices is tracked separately for filing."
-            : "Gross accounting: revenue counts every rupee received from the client; expenses are the daybook outflows for this project."}
+            ? t("Revenue counts billed values excluding tax; tax collected on client invoices is tracked separately for filing.")
+            : t("Gross accounting: revenue counts every rupee received from the client; expenses are the daybook outflows for this project.")}
         </p>
       </div>
     </div>

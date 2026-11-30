@@ -21,6 +21,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import type { SectionProps } from "./workbench";
 
 type DeadlineType = "MILESTONE" | "INVOICE" | "EMI" | "DOCUMENT";
@@ -114,9 +115,9 @@ function deadlineChipLabel(type: DeadlineType): string {
   return type.charAt(0) + type.slice(1).toLowerCase();
 }
 
-function daysLeftBadge(date: string) {
+function daysLeftBadge(date: string, t: (en: string) => string) {
   const d = Math.ceil((new Date(date).getTime() - Date.now()) / 86400000);
-  const label = d <= 0 ? "Today" : d === 1 ? "Tomorrow" : `${d}d left`;
+  const label = d <= 0 ? t("Today") : d === 1 ? t("Tomorrow") : t("${n}d left").replace("${n}", String(d));
   const cls =
     d <= 1
       ? "bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30"
@@ -170,6 +171,7 @@ export function DashboardSection({ projectId }: SectionProps) {
   const [dashError, setDashError] = useState<string | null>(null); // projectId of the last failed fetch
   const [reloadKey, setReloadKey] = useState(0);
   const [approvals, setApprovals] = useState<ApprovalRow[] | null>(null);
+  const t = useT();
 
   // Command-center payload for the open project. setState stays inside promise callbacks (never in the effect body).
   useEffect(() => {
@@ -184,7 +186,7 @@ export function DashboardSection({ projectId }: SectionProps) {
       .catch(() => {
         if (alive) {
           setDashError(projectId);
-          toast.error("Could not load the dashboard");
+          toast.error(t("Could not load the dashboard"));
         }
       });
     return () => {
@@ -217,12 +219,12 @@ export function DashboardSection({ projectId }: SectionProps) {
       return (
         <div className="bg-card rounded-xl border border-dashed border-border p-10 text-center">
           <AlertTriangle className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-          <p className="text-sm text-muted-foreground mb-4">The command center could not be loaded.</p>
+          <p className="text-sm text-muted-foreground mb-4">{t("The command center could not be loaded.")}</p>
           <button
             onClick={retry}
             className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-muted"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Retry
+            <RefreshCw className="h-3.5 w-3.5" /> {t("Retry")}
           </button>
         </div>
       );
@@ -257,10 +259,10 @@ export function DashboardSection({ projectId }: SectionProps) {
   const recentApprovals = [...pending, ...decided.slice(0, Math.max(0, 6 - pending.length))];
 
   const activityRows: Array<{ label: string; value: string }> = [];
-  if (typeof k.workersToday === "number") activityRows.push({ label: "Workers on site today", value: String(k.workersToday) });
-  if (typeof k.hoursToday === "number") activityRows.push({ label: "Machine hours logged today", value: `${k.hoursToday} h` });
-  if (typeof k.varianceFlags === "number") activityRows.push({ label: "Fuel variance flags today", value: String(k.varianceFlags) });
-  if (typeof k.requestsPending === "number") activityRows.push({ label: "Material requests pending", value: String(k.requestsPending) });
+  if (typeof k.workersToday === "number") activityRows.push({ label: t("Workers on site today"), value: String(k.workersToday) });
+  if (typeof k.hoursToday === "number") activityRows.push({ label: t("Machine hours logged today"), value: `${k.hoursToday} h` });
+  if (typeof k.varianceFlags === "number") activityRows.push({ label: t("Fuel variance flags today"), value: String(k.varianceFlags) });
+  if (typeof k.requestsPending === "number") activityRows.push({ label: t("Material requests pending"), value: String(k.requestsPending) });
 
   return (
     <div className="space-y-4">
@@ -268,11 +270,11 @@ export function DashboardSection({ projectId }: SectionProps) {
       <section aria-label="Key numbers" className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         {showMoney ? (
           <>
-            <KpiTile label="Contract value" value={compactMoney(k.portfolioValue)} icon={<Landmark className="h-4 w-4" />} />
-            <KpiTile label="Spent (last 7 days)" value={compactMoney(k.outflow7)} icon={<TrendingDown className="h-4 w-4" />} tone="text-red-700 dark:text-red-300" />
-            <KpiTile label="Received (last 7 days)" value={compactMoney(k.inflow7)} icon={<TrendingUp className="h-4 w-4" />} tone="text-emerald-700 dark:text-emerald-300" />
+            <KpiTile label={t("Contract value")} value={compactMoney(k.portfolioValue)} icon={<Landmark className="h-4 w-4" />} />
+            <KpiTile label={t("Spent (last 7 days)")} value={compactMoney(k.outflow7)} icon={<TrendingDown className="h-4 w-4" />} tone="text-red-700 dark:text-red-300" />
+            <KpiTile label={t("Received (last 7 days)")} value={compactMoney(k.inflow7)} icon={<TrendingUp className="h-4 w-4" />} tone="text-emerald-700 dark:text-emerald-300" />
             <KpiTile
-              label="Pending approvals"
+              label={t("Pending approvals")}
               value={String(k.pendingApprovals ?? 0)}
               icon={<ClipboardCheck className="h-4 w-4" />}
               tone={(k.pendingApprovals ?? 0) > 0 ? "text-amber-700 dark:text-amber-300" : "text-foreground"}
@@ -280,15 +282,15 @@ export function DashboardSection({ projectId }: SectionProps) {
           </>
         ) : (
           <>
-            <KpiTile label="Workers on site today" value={String(k.workersToday ?? 0)} icon={<Users className="h-4 w-4" />} />
-            <KpiTile label="Machine hours today" value={`${k.hoursToday ?? 0} h`} icon={<Clock className="h-4 w-4" />} />
+            <KpiTile label={t("Workers on site today")} value={String(k.workersToday ?? 0)} icon={<Users className="h-4 w-4" />} />
+            <KpiTile label={t("Machine hours today")} value={`${k.hoursToday ?? 0} h`} icon={<Clock className="h-4 w-4" />} />
             <KpiTile
-              label="Fuel flags today"
+              label={t("Fuel flags today")}
               value={String(k.varianceFlags ?? 0)}
               icon={<Flame className="h-4 w-4" />}
               tone={(k.varianceFlags ?? 0) > 0 ? "text-red-700 dark:text-red-300" : "text-foreground"}
             />
-            <KpiTile label="Pending approvals" value={String(k.pendingApprovals ?? 0)} icon={<ClipboardCheck className="h-4 w-4" />} />
+            <KpiTile label={t("Pending approvals")} value={String(k.pendingApprovals ?? 0)} icon={<ClipboardCheck className="h-4 w-4" />} />
           </>
         )}
       </section>
@@ -296,22 +298,22 @@ export function DashboardSection({ projectId }: SectionProps) {
       {/* Cash flow + machine status */}
       <section aria-label="Cash and machines" className="grid gap-4 lg:grid-cols-3 items-start">
         {showMoney && cf && (
-          <CardShell title="Cash position" icon={<Wallet className="h-4 w-4 text-blue-700 dark:text-blue-300" />} className="lg:col-span-2">
+          <CardShell title={t("Cash position")} icon={<Wallet className="h-4 w-4 text-blue-700 dark:text-blue-300" />} className="lg:col-span-2">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-lg border border-border px-3 py-2.5">
-                <p className="text-xs text-muted-foreground">Bank balance</p>
+                <p className="text-xs text-muted-foreground">{t("Bank balance")}</p>
                 <p className="mt-1 text-base font-bold tabular-nums text-foreground">{compactMoney(cf.bankBalance)}</p>
               </div>
               <div className="rounded-lg border border-border px-3 py-2.5">
-                <p className="text-xs text-muted-foreground">Receivables</p>
+                <p className="text-xs text-muted-foreground">{t("Receivables")}</p>
                 <p className="mt-1 text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{compactMoney(cf.receivables)}</p>
               </div>
               <div className="rounded-lg border border-border px-3 py-2.5">
-                <p className="text-xs text-muted-foreground">Payables</p>
+                <p className="text-xs text-muted-foreground">{t("Payables")}</p>
                 <p className="mt-1 text-base font-bold tabular-nums text-red-700 dark:text-red-300">{compactMoney(cf.payables)}</p>
               </div>
               <div className="rounded-lg border border-border px-3 py-2.5">
-                <p className="text-xs text-muted-foreground">Free cash</p>
+                <p className="text-xs text-muted-foreground">{t("Free cash")}</p>
                 <p className={`mt-1 text-base font-bold tabular-nums ${cf.freeCash < 0 ? "text-red-700 dark:text-red-300" : "text-foreground"}`}>
                   {compactMoney(cf.freeCash)}
                 </p>
@@ -320,36 +322,36 @@ export function DashboardSection({ projectId }: SectionProps) {
           </CardShell>
         )}
         <CardShell
-          title="Machine status"
+          title={t("Machine status")}
           icon={<Tractor className="h-4 w-4 text-blue-700 dark:text-blue-300" />}
           className={showMoney && cf ? "" : "lg:col-span-3"}
         >
           {ms ? (
             <div className="flex flex-wrap gap-2">
-              <CountChip label="Running" count={ms.running} cls="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30" />
-              <CountChip label="Idle" count={ms.idle} cls="bg-muted/50 text-muted-foreground border-border" />
-              <CountChip label="Maintenance" count={ms.maintenance} cls="bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/30" />
+              <CountChip label={t("Running")} count={ms.running} cls="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30" />
+              <CountChip label={t("Idle")} count={ms.idle} cls="bg-muted/50 text-muted-foreground border-border" />
+              <CountChip label={t("Maintenance")} count={ms.maintenance} cls="bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/30" />
               {ms.inTransit != null && ms.inTransit > 0 && (
-                <CountChip label="In transit" count={ms.inTransit} cls="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30" />
+                <CountChip label={t("In transit")} count={ms.inTransit} cls="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30" />
               )}
               <CountChip
                 icon={<Flame className="h-3.5 w-3.5" />}
-                label="Fuel flags (7d)"
+                label={t("Fuel flags (7d)")}
                 count={ms.varianceFlags}
                 cls={ms.varianceFlags > 0 ? "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30" : "bg-muted/50 text-muted-foreground border-border"}
               />
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No machine data yet.</p>
+            <p className="text-sm text-muted-foreground">{t("No machine data yet.")}</p>
           )}
         </CardShell>
       </section>
 
       {/* Deadlines + today's site activity */}
       <section aria-label="Deadlines and site activity" className="grid gap-4 lg:grid-cols-3 items-start">
-        <CardShell title="Upcoming deadlines (30 days)" icon={<CalendarClock className="h-4 w-4 text-blue-700 dark:text-blue-300" />} className="lg:col-span-2">
+        <CardShell title={t("Upcoming deadlines (30 days)")} icon={<CalendarClock className="h-4 w-4 text-blue-700 dark:text-blue-300" />} className="lg:col-span-2">
           {deadlines.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-6">No deadlines in the next 30 days</p>
+            <p className="text-sm text-muted-foreground text-center py-6">{t("No deadlines in the next 30 days")}</p>
           ) : (
             <div className="divide-y divide-border/60 -mx-4">
               {deadlines.map((d) => (
@@ -358,13 +360,13 @@ export function DashboardSection({ projectId }: SectionProps) {
                     <span
                       className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide shrink-0 ${DEADLINE_CHIP[d.type]}`}
                     >
-                      {deadlineChipLabel(d.type)}
+                      {t(deadlineChipLabel(d.type))}
                     </span>
                     <p className="text-sm font-medium text-foreground truncate">{d.label}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <p className="text-xs text-muted-foreground tabular-nums">{fmtDate(d.date)}</p>
-                    {daysLeftBadge(d.date)}
+                    {daysLeftBadge(d.date, t)}
                   </div>
                 </div>
               ))}
@@ -372,9 +374,9 @@ export function DashboardSection({ projectId }: SectionProps) {
           )}
         </CardShell>
 
-        <CardShell title="Today at the site" icon={<Activity className="h-4 w-4 text-blue-700 dark:text-blue-300" />}>
+        <CardShell title={t("Today at the site")} icon={<Activity className="h-4 w-4 text-blue-700 dark:text-blue-300" />}>
           {activityRows.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-6">No site activity recorded yet today.</p>
+            <p className="text-sm text-muted-foreground text-center py-6">{t("No site activity recorded yet today.")}</p>
           ) : (
             <ul className="divide-y divide-border/60 -mx-4">
               {activityRows.map((row) => (
@@ -389,10 +391,10 @@ export function DashboardSection({ projectId }: SectionProps) {
       </section>
 
       {/* Recent approvals */}
-      <CardShell title="Recent approvals" icon={<ListChecks className="h-4 w-4 text-blue-700 dark:text-blue-300" />}>
+      <CardShell title={t("Recent approvals")} icon={<ListChecks className="h-4 w-4 text-blue-700 dark:text-blue-300" />}>
         {recentApprovals.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
-            No approval activity for this project yet. Material, fuel and refill requests land here once raised.
+            {t("No approval activity for this project yet. Material, fuel and refill requests land here once raised.")}
           </p>
         ) : (
           <ul className="divide-y divide-border/60 -mx-4">
@@ -401,7 +403,7 @@ export function DashboardSection({ projectId }: SectionProps) {
                 <span
                   className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide shrink-0 mt-0.5 ${typeChip(r.type)}`}
                 >
-                  {typeLabel(r.type)}
+                  {t(typeLabel(r.type))}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
@@ -412,10 +414,10 @@ export function DashboardSection({ projectId }: SectionProps) {
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-2">
                     <span>
-                      By <span className="font-medium text-foreground">{r.requestedBy}</span>
+                      {t("By")} <span className="font-medium text-foreground">{r.requestedBy}</span>
                     </span>
                     <span className="text-muted-foreground/50">&bull;</span>
-                    <span>{r.projectName ?? "Firm level"}</span>
+                    <span>{r.projectName ?? t("Firm level")}</span>
                     <span className="text-muted-foreground/50">&bull;</span>
                     <span>{fmtDateTime(r.requestedAt)}</span>
                   </p>

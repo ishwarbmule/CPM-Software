@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { AlertTriangle, CalendarClock, FolderOpen } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, isAuditorOf, type SectionProps } from "./workbench";
 
 type VaultDoc = {
@@ -63,13 +64,14 @@ function expiryInfo(iso: string | null): ExpiryInfo {
   const d = daysUntil(iso);
   if (d < 0) return { tone: "red", label: "Expired", days: d };
   if (d <= 30) return { tone: "red", label: "Expiring soon", days: d };
-  if (d <= 90) return { tone: "amber", label: `Expiring in ${d}d`, days: d };
+  if (d <= 90) return { tone: "amber", label: "Expiring in {n}d", days: d };
   return { tone: "ok", label: fmtDate(iso), days: d };
 }
 
 /** SECTION: Document Vault for the active project. Left = upload into a PRD folder, right = the 7 folder
  *  cards plus the document list of the selected folder (version, size, expiry highlighting, uploaded date). */
 export function DocumentVaultSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
   const [docs, setDocs] = useState<DocsResponse["documents"] | null>(null);
   const [activeFolder, setActiveFolder] = useState<string>(FOLDERS[0]);
@@ -87,7 +89,7 @@ export function DocumentVaultSection({ session, projectId }: SectionProps) {
       setDocs(d.documents);
     } catch (e) {
       setDocs([]);
-      toast.error(e instanceof ApiCallError ? e.message : "Could not load the document vault");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not load the document vault"));
     }
   }, [projectId]);
 
@@ -138,14 +140,14 @@ export function DocumentVaultSection({ session, projectId }: SectionProps) {
           ...(expiryDate ? { expiryDate: new Date(`${expiryDate}T00:00:00`).toISOString() } : {}),
         }),
       });
-      toast.success("Document uploaded to the vault");
+      toast.success(t("Document uploaded to the vault"));
       setName("");
       setExpiryDate("");
       setFile(null);
       setActiveFolder(folder);
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not upload the document");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not upload the document"));
     } finally {
       setBusy(false);
     }
@@ -167,30 +169,30 @@ export function DocumentVaultSection({ session, projectId }: SectionProps) {
           <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
           <p>
             <span className="font-medium">
-              {expiringStats.expiring30} document{expiringStats.expiring30 === 1 ? "" : "s"} expiring within 30 days.
+              {t("{n} documents expiring within 30 days.").replace("{n}", String(expiringStats.expiring30))}
             </span>
-            {expiringStats.expired > 0 && <span className="font-medium text-red-700 dark:text-red-300"> {expiringStats.expired} already expired.</span>}{" "}
-            Renew insurance, NOCs and compliance papers before they lapse.
+            {expiringStats.expired > 0 && <span className="font-medium text-red-700 dark:text-red-300"> {t("{n} already expired.").replace("{n}", String(expiringStats.expired))}</span>}{" "}
+            {t("Renew insurance, NOCs and compliance papers before they lapse.")}
           </p>
         </div>
       )}
 
       <Workbench
-        formTitle={readOnly ? "Upload document (read-only)" : "Upload document"}
-        historyTitle={activeFolder}
+        formTitle={readOnly ? t("Upload document (read-only)") : t("Upload document")}
+        historyTitle={t(activeFolder)}
         historyCount={inFolder.length}
         form={
           readOnly ? (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Auditor view: documents are uploaded by the CEO, Manager or Finance team.
+              {t("Auditor view: documents are uploaded by the CEO, Manager or Finance team.")}
             </p>
           ) : (
             <div className="space-y-4">
-              <Field label="Document name" hint="A clear name makes the vault searchable later.">
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Insurance Policy 2025" />
+              <Field label={t("Document name")} hint={t("A clear name makes the vault searchable later.")}>
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("e.g. Insurance Policy 2025")} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Folder">
+                <Field label={t("Folder")}>
                   <Select value={folder} onValueChange={setFolder}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -198,17 +200,17 @@ export function DocumentVaultSection({ session, projectId }: SectionProps) {
                     <SelectContent>
                       {FOLDERS.map((f) => (
                         <SelectItem key={f} value={f}>
-                          {f}
+                          {t(f)}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field label="Expiry date (optional)">
+                <Field label={t("Expiry date (optional)")}>
                   <Input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
                 </Field>
               </div>
-              <Field label="File" hint="Photos (JPEG/PNG/WebP/HEIC), PDF, audio (WebM/WAV/M4A) or MP4, up to 8 MB.">
+              <Field label={t("File")} hint={t("Photos (JPEG/PNG/WebP/HEIC), PDF, audio (WebM/WAV/M4A) or MP4, up to 8 MB.")}>
                 <input
                   type="file"
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -217,7 +219,7 @@ export function DocumentVaultSection({ session, projectId }: SectionProps) {
                 />
               </Field>
               <Button onClick={submit} disabled={busy || !formValid} className="w-full h-11 bg-blue-800 hover:bg-blue-900">
-                {busy ? "Uploading..." : "Upload to vault"}
+                {busy ? t("Uploading...") : t("Upload to vault")}
               </Button>
             </div>
           )
@@ -238,18 +240,18 @@ export function DocumentVaultSection({ session, projectId }: SectionProps) {
                       active ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card hover:border-border hover:bg-muted"
                     }`}
                   >
-                    <p className={`text-[11px] font-semibold leading-snug line-clamp-2 ${active ? "text-white" : "text-foreground"}`}>{f}</p>
+                    <p className={`text-[11px] font-semibold leading-snug line-clamp-2 ${active ? "text-white" : "text-foreground"}`}>{t(f)}</p>
                     <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
                       <span
                         className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                           active ? "bg-blue-900/60 text-blue-50" : "bg-muted text-muted-foreground"
                         }`}
                       >
-                        {folderStats.counts.get(f) ?? 0} doc{(folderStats.counts.get(f) ?? 0) === 1 ? "" : "s"}
+                        {t("{n} docs").replace("{n}", String(folderStats.counts.get(f) ?? 0))}
                       </span>
                       {warn > 0 && (
                         <span className="inline-flex items-center rounded-md bg-red-500/15 border border-red-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 dark:text-red-300">
-                          {warn} exp ≤30d
+                          {t("{n} exp \u226430d").replace("{n}", String(warn))}
                         </span>
                       )}
                     </div>
@@ -262,9 +264,9 @@ export function DocumentVaultSection({ session, projectId }: SectionProps) {
             {inFolder.length === 0 ? (
               <div className="border border-dashed border-border rounded-lg p-8 text-center">
                 <FolderOpen className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground">No documents in {activeFolder} yet.</p>
+                <p className="text-sm text-muted-foreground">{t("No documents in {x} yet.").replace("{x}", t(activeFolder))}</p>
                 {!readOnly && docs.length === 0 && (
-                  <p className="text-xs text-muted-foreground/70 mt-1">Upload contracts, NOCs, insurance papers and site photographs to build the vault.</p>
+                  <p className="text-xs text-muted-foreground/70 mt-1">{t("Upload contracts, NOCs, insurance papers and site photographs to build the vault.")}</p>
                 )}
               </div>
             ) : (
@@ -296,25 +298,25 @@ export function DocumentVaultSection({ session, projectId }: SectionProps) {
                           <span>{fmtSize(d.sizeBytes)}</span>
                           {d.mimeType && <span className="text-muted-foreground/70">{d.mimeType.split("/")[1] ?? d.mimeType}</span>}
                           <span className="text-muted-foreground/50">&bull;</span>
-                          <span>Uploaded {fmtDate(d.createdAt)}</span>
+                          <span>{t("Uploaded")} {fmtDate(d.createdAt)}</span>
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
                         {!info ? (
                           <span className="text-[11px] text-muted-foreground/70 inline-flex items-center gap-1">
-                            <CalendarClock className="h-3 w-3" /> No expiry
+                            <CalendarClock className="h-3 w-3" /> {t("No expiry")}
                           </span>
                         ) : info.tone === "red" ? (
                           <span className="inline-flex flex-col items-end">
                             <span className="inline-block rounded-full bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30 px-2 py-0.5 text-[11px] font-semibold">
-                              {info.label}
+                              {t(info.label)}
                             </span>
                             <span className="text-[11px] text-muted-foreground/70 mt-0.5">{fmtDate(d.expiryDate)}</span>
                           </span>
                         ) : info.tone === "amber" ? (
                           <span className="inline-flex flex-col items-end">
                             <span className="inline-block rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 px-2 py-0.5 text-[11px] font-semibold">
-                              {info.label}
+                              {t("Expiring in {n}d").replace("{n}", String(info.days))}
                             </span>
                             <span className="text-[11px] text-muted-foreground/70 mt-0.5">{fmtDate(d.expiryDate)}</span>
                           </span>

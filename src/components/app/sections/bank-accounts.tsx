@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Landmark, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type BankAccountRow = {
@@ -45,6 +46,7 @@ function maskAccountNumber(no: string): string {
 
 /** SECTION: Bank accounts (firm level). Left = add account, right = account register + totals. */
 export function BankAccountsSection({ session }: SectionProps) {
+  const t = useT();
   const [data, setData] = useState<AccountsResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,7 +66,7 @@ export function BankAccountsSection({ session }: SectionProps) {
       setData(d);
       setLoadError(null);
     } catch (e) {
-      setLoadError(e instanceof ApiCallError ? e.message : "Could not load bank accounts");
+      setLoadError(e instanceof ApiCallError ? e.message : t("Could not load bank accounts"));
     }
   }, []);
 
@@ -85,7 +87,7 @@ export function BankAccountsSection({ session }: SectionProps) {
           openingBalance: Number(openingBalance || 0),
         }),
       });
-      toast.success("Bank account added");
+      toast.success(t("Bank account added"));
       setBankName("");
       setAccountNumber("");
       setIfsc("");
@@ -93,7 +95,7 @@ export function BankAccountsSection({ session }: SectionProps) {
       setOpeningBalance("0");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not save the account");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not save the account"));
     } finally {
       setBusy(false);
     }
@@ -103,7 +105,7 @@ export function BankAccountsSection({ session }: SectionProps) {
     return (
       <div className="bg-card rounded-xl border border-border p-10 text-center max-w-lg mx-auto">
         <Landmark className="h-9 w-9 text-muted-foreground/50 mx-auto mb-3" />
-        <p className="text-sm font-medium text-foreground">Banking is restricted</p>
+        <p className="text-sm font-medium text-foreground">{t("Banking is restricted")}</p>
         <p className="text-sm text-muted-foreground mt-1">{loadError}</p>
       </div>
     );
@@ -126,28 +128,28 @@ export function BankAccountsSection({ session }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="Add bank account"
-      historyTitle="Bank account register"
+      formTitle={t("Add bank account")}
+      historyTitle={t("Bank account register")}
       historyCount={accounts.length}
       form={
         canAdd ? (
           <div className="space-y-4">
-            <Field label="Bank name">
+            <Field label={t("Bank name")}>
               <Input
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
-                placeholder="e.g. State Bank of India"
+                placeholder={t("e.g. State Bank of India")}
               />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Account number">
+              <Field label={t("Account number")}>
                 <Input
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
                   placeholder="1234567890"
                 />
               </Field>
-              <Field label="IFSC code">
+              <Field label={t("IFSC code")}>
                 <Input
                   value={ifsc}
                   onChange={(e) => setIfsc(e.target.value.toUpperCase())}
@@ -156,7 +158,7 @@ export function BankAccountsSection({ session }: SectionProps) {
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Account type">
+              <Field label={t("Account type")}>
                 <Select value={accountType} onValueChange={setAccountType}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -164,13 +166,13 @@ export function BankAccountsSection({ session }: SectionProps) {
                   <SelectContent>
                     {Object.entries(ACCOUNT_TYPE_LABELS).map(([k, v]) => (
                       <SelectItem key={k} value={k}>
-                        {v}
+                        {t(v)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Opening balance (Rs)">
+              <Field label={t("Opening balance (Rs)")}>
                 <Input
                   type="number"
                   value={openingBalance}
@@ -180,20 +182,19 @@ export function BankAccountsSection({ session }: SectionProps) {
               </Field>
             </div>
             <p className="text-xs text-muted-foreground">
-              The account starts at its opening balance. Overdraft and cash-credit accounts can carry
-              negative balances as funds are drawn.
+              {t("The account starts at its opening balance. Overdraft and cash-credit accounts can carry negative balances as funds are drawn.")}
             </p>
             <Button
               onClick={save}
               disabled={busy || !formValid}
               className="w-full h-11 bg-blue-800 hover:bg-blue-900"
             >
-              {busy ? "Saving..." : "Save account"}
+              {busy ? t("Saving...") : t("Save account")}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Bank accounts are added by the CEO or Finance.
+            {t("Bank accounts are added by the CEO or Finance.")}
           </p>
         )
       }
@@ -201,13 +202,13 @@ export function BankAccountsSection({ session }: SectionProps) {
         <div className="p-4 space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="rounded-lg border border-border px-3 py-2.5">
-              <p className="text-xs text-muted-foreground">Total balance (all accounts)</p>
+              <p className="text-xs text-muted-foreground">{t("Total balance (all accounts)")}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
                 {compactMoney(data.totalBalance)}
               </p>
             </div>
             <div className="rounded-lg border border-border px-3 py-2.5">
-              <p className="text-xs text-muted-foreground">Accounts</p>
+              <p className="text-xs text-muted-foreground">{t("Accounts")}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-foreground">{accounts.length}</p>
             </div>
             <div
@@ -216,7 +217,7 @@ export function BankAccountsSection({ session }: SectionProps) {
               }`}
             >
               <p className="text-xs text-muted-foreground">
-                {hasOverdraft ? "Overdraft utilised" : "OD/CC utilization"}
+                {hasOverdraft ? t("Overdraft utilised") : t("OD/CC utilization")}
               </p>
               <p
                 className={`mt-1 text-lg font-bold tabular-nums ${
@@ -225,7 +226,7 @@ export function BankAccountsSection({ session }: SectionProps) {
               >
                 {hasOverdraft ? compactMoney(Math.abs(odUtilised)) : compactMoney(0)}
               </p>
-              {!hasOverdraft && <p className="text-[11px] text-muted-foreground/70 mt-0.5">No negative balances</p>}
+              {!hasOverdraft && <p className="text-[11px] text-muted-foreground/70 mt-0.5">{t("No negative balances")}</p>}
             </div>
           </div>
 
@@ -233,12 +234,12 @@ export function BankAccountsSection({ session }: SectionProps) {
             <table className="w-full text-sm tabular-nums">
               <thead className="bg-muted/50 text-muted-foreground">
                 <tr>
-                  <th className="text-left font-medium px-3 py-2">Bank</th>
-                  <th className="text-left font-medium px-3 py-2">Account number</th>
-                  <th className="text-left font-medium px-3 py-2 hidden sm:table-cell">IFSC</th>
-                  <th className="text-left font-medium px-3 py-2">Type</th>
-                  <th className="text-right font-medium px-3 py-2">Opening</th>
-                  <th className="text-right font-medium px-3 py-2">Current balance</th>
+                  <th className="text-left font-medium px-3 py-2">{t("Bank")}</th>
+                  <th className="text-left font-medium px-3 py-2">{t("Account number")}</th>
+                  <th className="text-left font-medium px-3 py-2 hidden sm:table-cell">{t("IFSC")}</th>
+                  <th className="text-left font-medium px-3 py-2">{t("Type")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("Opening")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("Current balance")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -246,7 +247,7 @@ export function BankAccountsSection({ session }: SectionProps) {
                   <tr>
                     <td colSpan={6} className="text-center px-3 py-8 text-muted-foreground">
                       <Wallet className="h-7 w-7 text-muted-foreground/50 mx-auto mb-2" />
-                      No bank accounts yet. Add the firm&apos;s current account to start tracking balances.
+                      {t("No bank accounts yet. Add the firm's current account to start tracking balances.")}
                     </td>
                   </tr>
                 )}
@@ -261,7 +262,7 @@ export function BankAccountsSection({ session }: SectionProps) {
                     <td className="px-3 py-2.5 text-muted-foreground hidden sm:table-cell">{a.ifsc}</td>
                     <td className="px-3 py-2.5">
                       <Badge variant="outline" className="bg-muted/50 text-foreground">
-                        {ACCOUNT_TYPE_LABELS[a.accountType] ?? a.accountType}
+                        {t(ACCOUNT_TYPE_LABELS[a.accountType] ?? a.accountType)}
                       </Badge>
                     </td>
                     <td className="px-3 py-2.5 text-right text-muted-foreground">{compactMoney(a.openingBalance)}</td>
@@ -278,8 +279,7 @@ export function BankAccountsSection({ session }: SectionProps) {
             </table>
           </div>
           <p className="text-xs text-muted-foreground/70">
-            Account numbers are masked for safety. Balances update from daybook inflows and outflows
-            recorded against each account.
+            {t("Account numbers are masked for safety. Balances update from daybook inflows and outflows recorded against each account.")}
           </p>
         </div>
       }

@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/app/shell";
 import { Camera, Package, Users, Image as ImageIcon, Wallet, MapPin, CircleDot, CheckCircle2, ClipboardList, Play, ChevronDown, ChevronRight, Clock, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { ReceiveMaterialDialog, type ReceiveDialogRequest } from "@/components/app/material/receive-dialog";
+import { useT } from "@/lib/i18n";
 
 type ProjectLite = { id: string; name: string; progress: number };
 type TaskRow = { id: string; title: string; priority: string; deadline: string | null; projectName: string; status: string; photoProofRequired: boolean; isMine: boolean; assignments: Array<{ id: string; userId: string; name: string; status: string; proofPhotoUrl: string | null }> };
@@ -54,26 +55,27 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
   const [dialog, setDialog] = useState<"material" | "attendance" | "photo" | "petty" | "verify" | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const t = useT();
 
   const load = useCallback(async () => {
     try {
-      const [p, t, v, m] = await Promise.all([
+      const [p, tsk, v, m] = await Promise.all([
         api<{ projects: ProjectLite[] }>("/api/projects"),
         api<{ tasks: TaskRow[] }>("/api/tasks"),
         api<{ verifications: VerificationRow[] }>("/api/verifications"),
         api<{ materials: MaterialMaster[]; labor: LaborCategory[] }>("/api/masters"),
       ]);
       setProjects(p.projects);
-      setTasks(t.tasks.filter((x) => x.isMine));
+      setTasks(tsk.tasks.filter((x) => x.isMine));
       setVerifications(v.verifications.filter((x) => x.assignedToId === userId));
       setMaterials(m.materials);
       setLaborCats(m.labor);
     } catch {
-      toast.error("Could not load your work");
+      toast.error(t("Could not load your work"));
     } finally {
       setLoaded(true);
     }
-  }, [userId]);
+  }, [userId, t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -95,11 +97,11 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
   }
 
   const actions: Array<{ key: typeof dialog; label: string; sub: string; icon: React.ReactNode; badge?: number }> = [
-    { key: "material", label: "Material request", sub: "Quantity only", icon: <Package className="h-6 w-6" /> },
-    { key: "attendance", label: "Labor attendance", sub: "Photo required", icon: <Users className="h-6 w-6" /> },
-    { key: "photo", label: "Progress photos", sub: "Auto GPS", icon: <ImageIcon className="h-6 w-6" /> },
-    { key: "petty", label: "Petty cash log", sub: "Category + amount", icon: <Wallet className="h-6 w-6" /> },
-    { key: "verify", label: "Verification response", sub: "Photo + data", icon: <CheckCircle2 className="h-6 w-6" />, badge: openVerifications.length },
+    { key: "material", label: t("Material request"), sub: t("Quantity only"), icon: <Package className="h-6 w-6" /> },
+    { key: "attendance", label: t("Labor attendance"), sub: t("Photo required"), icon: <Users className="h-6 w-6" /> },
+    { key: "photo", label: t("Progress photos"), sub: t("Auto GPS"), icon: <ImageIcon className="h-6 w-6" /> },
+    { key: "petty", label: t("Petty cash log"), sub: t("Category + amount"), icon: <Wallet className="h-6 w-6" /> },
+    { key: "verify", label: t("Verification response"), sub: t("Photo + data"), icon: <CheckCircle2 className="h-6 w-6" />, badge: openVerifications.length },
   ];
 
   return (
@@ -109,11 +111,11 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
 
       {/* Tasks */}
       <section aria-label="My tasks today">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">My tasks today ({myTasks.length})</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("My tasks today")} ({myTasks.length})</h2>
         <div className="space-y-3 max-w-2xl">
           {myTasks.length === 0 && (
             <div className="bg-card rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-              <ClipboardList className="h-6 w-6 text-muted-foreground/50 mx-auto mb-2" /> No open tasks. New assignments appear here with a notification.
+              <ClipboardList className="h-6 w-6 text-muted-foreground/50 mx-auto mb-2" /> {t("No open tasks. New assignments appear here with a notification.")}
             </div>
           )}
           {myTasks.map((t) => {
@@ -130,7 +132,7 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
 
       {/* Quick actions */}
       <section aria-label="Field actions">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Field actions</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("Field actions")}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {actions.map((a) => (
             <button
@@ -149,13 +151,13 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
         </div>
         <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
           <MapPin className="h-3.5 w-3.5" />
-          {location ? `Location sharing on: ${location.lat.toFixed(4)}, ${location.lng.toFixed(4)} (attached to photos and attendance)` : "Location not shared. Enable browser location for GPS stamps."}
+          {location ? `${t("Location sharing on")}: ${location.lat.toFixed(4)}, ${location.lng.toFixed(4)} ${t("(attached to photos and attendance)")}` : t("Location not shared. Enable browser location for GPS stamps.")}
         </p>
       </section>
 
       {/* My requests */}
       <section aria-label="My requests">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">My recent requests</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("My recent requests")}</h2>
         <MyRequests onRefreshKey={dialog} />
       </section>
 
@@ -164,17 +166,17 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
 
       {/* Verification responses */}
       <section aria-label="Verification requests for me">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Verification requests ({openVerifications.length} open)</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("Verification requests")} ({openVerifications.length} {t("open")})</h2>
         <div className="bg-card rounded-lg border border-border divide-y divide-border/60 max-w-2xl max-h-60 overflow-y-auto">
-          {verifications.length === 0 && <p className="px-4 py-6 text-sm text-muted-foreground text-center">Nothing to verify right now.</p>}
+          {verifications.length === 0 && <p className="px-4 py-6 text-sm text-muted-foreground text-center">{t("Nothing to verify right now.")}</p>}
           {verifications.map((v) => (
             <div key={v.id} className="px-4 py-3 flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">{v.question}</p>
-                <p className="text-xs text-muted-foreground">{v.projectName} - asked by {v.requestedBy}</p>
+                <p className="text-xs text-muted-foreground">{v.projectName} - {t("asked by")} {v.requestedBy}</p>
               </div>
               {v.status === "OPEN" && (
-                <Button size="sm" variant="outline" onClick={() => setDialog("verify")}>Respond</Button>
+                <Button size="sm" variant="outline" onClick={() => setDialog("verify")}>{t("Respond")}</Button>
               )}
               <StatusBadge status={v.status} />
             </div>
@@ -204,6 +206,7 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
 }
 
 function TaskCard({ task, assignmentId, onDone }: { task: TaskRow; assignmentId?: string; onDone: () => void }) {
+  const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const priorityTone: Record<string, string> = { CRITICAL: "text-red-700 dark:text-red-300", HIGH: "text-amber-700 dark:text-amber-300", NORMAL: "text-muted-foreground", LOW: "text-muted-foreground" };
@@ -215,10 +218,10 @@ function TaskCard({ task, assignmentId, onDone }: { task: TaskRow; assignmentId?
       let proofUrl: string | undefined;
       if (file) proofUrl = (await uploadFile(file)).url;
       await api("/api/tasks/complete", { method: "POST", body: JSON.stringify({ assignmentId, proofPhotoUrl: proofUrl }) });
-      toast.success("Task marked complete");
+      toast.success(t("Task marked complete"));
       onDone();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not complete the task");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not complete the task"));
     } finally { setBusy(false); }
   }
 
@@ -229,7 +232,7 @@ function TaskCard({ task, assignmentId, onDone }: { task: TaskRow; assignmentId?
           <p className="font-medium text-foreground text-sm">{task.title}</p>
           <p className="text-xs text-muted-foreground mt-0.5">
             {task.projectName}
-            {task.deadline ? ` - due ${new Date(task.deadline).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} ${new Date(task.deadline).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}` : ""}
+            {task.deadline ? ` - ${t("due")} ${new Date(task.deadline).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} ${new Date(task.deadline).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}` : ""}
           </p>
         </div>
         <span className={`text-xs font-semibold uppercase shrink-0 ${priorityTone[task.priority] ?? ""}`}>{task.priority}</span>
@@ -238,12 +241,12 @@ function TaskCard({ task, assignmentId, onDone }: { task: TaskRow; assignmentId?
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input ref={fileRef} type="file" accept="image/*" capture="environment" className="text-xs text-muted-foreground file:mr-2 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-muted file:text-foreground file:text-xs" aria-label="Proof photo" />
           <Button size="sm" onClick={complete} disabled={busy} className="bg-blue-800 hover:bg-blue-900 gap-1">
-            <Camera className="h-3.5 w-3.5" /> {task.photoProofRequired ? "Complete with photo" : "Mark complete"}
+            <Camera className="h-3.5 w-3.5" /> {task.photoProofRequired ? t("Complete with photo") : t("Mark complete")}
           </Button>
-          {task.photoProofRequired && <span className="text-[11px] text-amber-700 dark:text-amber-300">Photo proof is mandatory</span>}
+          {task.photoProofRequired && <span className="text-[11px] text-amber-700 dark:text-amber-300">{t("Photo proof is mandatory")}</span>}
         </div>
       )}
-      {task.status === "COMPLETED" && <p className="mt-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Completed</p>}
+      {task.status === "COMPLETED" && <p className="mt-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> {t("Completed")}</p>}
     </div>
   );
 }
@@ -259,6 +262,7 @@ function MaterialDialog({ projects, materials, onClose }: { projects: ProjectLit
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const t = useT();
 
   const materialName = material === "__other" ? custom : material;
   const selected = materials.find((m) => m.name === materialName);
@@ -273,34 +277,34 @@ function MaterialDialog({ projects, materials, onClose }: { projects: ProjectLit
       });
       setDone(true);
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not submit the request");
+      setError(e instanceof ApiCallError ? e.message : t("Could not submit the request"));
     } finally { setBusy(false); }
   }
 
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><Package className="h-5 w-5 text-blue-700 dark:text-blue-300" /> Material request</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Package className="h-5 w-5 text-blue-700 dark:text-blue-300" /> {t("Material request")}</DialogTitle></DialogHeader>
         {done ? (
           <div className="space-y-3 text-sm">
             <p className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-3 py-2">
-              Request submitted. It goes for approval; you will be notified of the decision. Stock arrivals are announced separately.
+              {t("Request submitted. It goes for approval; you will be notified of the decision. Stock arrivals are announced separately.")}
             </p>
-            <Button onClick={onClose}>Done</Button>
+            <Button onClick={onClose}>{t("Done")}</Button>
           </div>
         ) : (
           <div className="grid gap-3 text-sm">
             <div className="space-y-1.5">
-              <Label>Project</Label>
+              <Label>{t("Project")}</Label>
               <Select value={projectId} onValueChange={setProjectId}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Material</Label>
+              <Label>{t("Material")}</Label>
               <Select value={material} onValueChange={(v) => { setMaterial(v); const m = materials.find((x) => x.name === v); if (v !== "__other" && m) setUnit(m.primaryUom); }}>
-                <SelectTrigger><SelectValue placeholder="Select material" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={t("Select material")} /></SelectTrigger>
                 <SelectContent>
                   {Array.from(new Set(materials.map((m) => m.category))).map((cat) => (
                     <div key={cat}>
@@ -308,30 +312,30 @@ function MaterialDialog({ projects, materials, onClose }: { projects: ProjectLit
                       {materials.filter((m) => m.category === cat).map((m) => <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>)}
                     </div>
                   ))}
-                  <SelectItem value="__other">Other (type below)</SelectItem>
+                  <SelectItem value="__other">{t("Other (type below)")}</SelectItem>
                 </SelectContent>
               </Select>
-              {material === "__other" && <Input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Material name" />}
+              {material === "__other" && <Input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t("Material name")} />}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5"><Label>Quantity</Label><Input type="number" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="0" /></div>
-              <div className="space-y-1.5"><Label>Unit</Label><Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={selected?.primaryUom ?? "Nos"} /></div>
+              <div className="space-y-1.5"><Label>{t("Quantity")}</Label><Input type="number" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="0" /></div>
+              <div className="space-y-1.5"><Label>{t("Unit")}</Label><Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={selected?.primaryUom ?? "Nos"} /></div>
             </div>
             <div className="space-y-1.5">
-              <Label>Urgency</Label>
+              <Label>{t("Urgency")}</Label>
               <Select value={urgency} onValueChange={setUrgency}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="NORMAL">Normal</SelectItem>
-                  <SelectItem value="URGENT">Urgent</SelectItem>
-                  <SelectItem value="CRITICAL">Critical - work is stopping</SelectItem>
+                  <SelectItem value="NORMAL">{t("Normal")}</SelectItem>
+                  <SelectItem value="URGENT">{t("Urgent")}</SelectItem>
+                  <SelectItem value="CRITICAL">{t("Critical - work is stopping")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5"><Label>Remark (optional)</Label><Input value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="For which activity" /></div>
-            <p className="text-[11px] text-muted-foreground/70">Requests carry quantity only. Rates and costs are never shown to field roles.</p>
+            <div className="space-y-1.5"><Label>{t("Remark (optional)")}</Label><Input value={remark} onChange={(e) => setRemark(e.target.value)} placeholder={t("For which activity")} /></div>
+            <p className="text-[11px] text-muted-foreground/70">{t("Requests carry quantity only. Rates and costs are never shown to field roles.")}</p>
             {error && <p role="alert" className="rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 px-3 py-2">{error}</p>}
-            <Button onClick={submit} disabled={busy || !projectId || !materialName || !qty} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? "Submitting..." : "Submit request"}</Button>
+            <Button onClick={submit} disabled={busy || !projectId || !materialName || !qty} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? t("Submitting...") : t("Submit request")}</Button>
           </div>
         )}
       </DialogContent>
@@ -349,13 +353,14 @@ function AttendanceDialog({ projects, laborCats, location, onClose }: { projects
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   async function submit() {
     setError(null);
-    if (!photo) { setError("Group photo is required. Tap the camera box to attach today's attendance photo."); return; }
+    if (!photo) { setError(t("Group photo is required. Tap the camera box to attach today's attendance photo.")); return; }
     setBusy(true);
     try {
       const up = await uploadFile(photo);
@@ -373,41 +378,41 @@ function AttendanceDialog({ projects, laborCats, location, onClose }: { projects
       });
       setDone(true);
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not save attendance");
+      setError(e instanceof ApiCallError ? e.message : t("Could not save attendance"));
     } finally { setBusy(false); }
   }
 
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><Users className="h-5 w-5 text-blue-700 dark:text-blue-300" /> Labor attendance</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Users className="h-5 w-5 text-blue-700 dark:text-blue-300" /> {t("Labor attendance")}</DialogTitle></DialogHeader>
         {done ? (
           <div className="space-y-3 text-sm">
             <p className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-3 py-2">
-              Attendance saved with photo proof. Total workers: {total}.
+              {t("Attendance saved with photo proof. Total workers:")} {total}.
             </p>
-            <Button onClick={onClose}>Done</Button>
+            <Button onClick={onClose}>{t("Done")}</Button>
           </div>
         ) : (
           <div className="grid gap-3 text-sm">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Project</Label>
+                <Label>{t("Project")}</Label>
                 <Select value={projectId} onValueChange={setProjectId}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Shift</Label>
+                <Label>{t("Shift")}</Label>
                 <Select value={shift} onValueChange={setShift}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="DAY">Day</SelectItem><SelectItem value="NIGHT">Night</SelectItem></SelectContent>
+                  <SelectContent><SelectItem value="DAY">{t("Day")}</SelectItem><SelectItem value="NIGHT">{t("Night")}</SelectItem></SelectContent>
                 </Select>
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Headcount by category</Label>
+              <Label>{t("Headcount by category")}</Label>
               <div className="border border-border rounded-lg divide-y divide-border/60 max-h-48 overflow-y-auto">
                 {laborCats.map((c) => (
                   <div key={c.id} className="flex items-center justify-between px-3 py-1.5">
@@ -422,10 +427,10 @@ function AttendanceDialog({ projects, laborCats, location, onClose }: { projects
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">Total: <span className="font-semibold tabular-nums">{total}</span> workers</p>
+              <p className="text-xs text-muted-foreground">{t("Total")}: <span className="font-semibold tabular-nums">{total}</span> {t("workers")}</p>
             </div>
             <div className="space-y-1.5">
-              <Label>Group photo (mandatory)</Label>
+              <Label>{t("Group photo (mandatory)")}</Label>
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
@@ -435,7 +440,7 @@ function AttendanceDialog({ projects, laborCats, location, onClose }: { projects
                    
                   <img src={preview} alt="Attendance group preview" className="h-full w-full object-cover" />
                 ) : (
-                  <><Camera className="h-6 w-6" /><span className="text-xs">Take or attach the group photo</span></>
+                  <><Camera className="h-6 w-6" /><span className="text-xs">{t("Take or attach the group photo")}</span></>
                 )}
               </button>
               <input
@@ -444,10 +449,10 @@ function AttendanceDialog({ projects, laborCats, location, onClose }: { projects
                 aria-label="Attendance group photo file"
               />
             </div>
-            <div className="space-y-1.5"><Label>Note (optional)</Label><Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything the office should know" /></div>
+            <div className="space-y-1.5"><Label>{t("Note (optional)")}</Label><Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("Anything the office should know")} /></div>
             {error && <p role="alert" className="rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 px-3 py-2">{error}</p>}
             <Button onClick={submit} disabled={busy || total === 0} className="h-11 bg-blue-800 hover:bg-blue-900">
-              {busy ? "Saving..." : `Submit attendance (${total} workers)`}
+              {busy ? t("Saving...") : `${t("Submit attendance")} (${total} ${t("workers")})`}
             </Button>
           </div>
         )}
@@ -466,10 +471,11 @@ function PhotoDialog({ projects, location, onClose }: { projects: ProjectLite[];
   const [done, setDone] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const t = useT();
 
   async function submit() {
     setError(null);
-    if (!photo) { setError("Take or attach the site photo first."); return; }
+    if (!photo) { setError(t("Take or attach the site photo first.")); return; }
     setBusy(true);
     try {
       const up = await uploadFile(photo);
@@ -479,31 +485,31 @@ function PhotoDialog({ projects, location, onClose }: { projects: ProjectLite[];
       });
       setDone(true);
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not upload the photo");
+      setError(e instanceof ApiCallError ? e.message : t("Could not upload the photo"));
     } finally { setBusy(false); }
   }
 
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-blue-700 dark:text-blue-300" /> Progress photo</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-blue-700 dark:text-blue-300" /> {t("Progress photo")}</DialogTitle></DialogHeader>
         {done ? (
           <div className="space-y-3 text-sm">
             <p className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-3 py-2">Photo saved with GPS and timestamp.</p>
-            <Button onClick={onClose}>Done</Button>
+            <Button onClick={onClose}>{t("Done")}</Button>
           </div>
         ) : (
           <div className="grid gap-3 text-sm">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Project</Label>
+                <Label>{t("Project")}</Label>
                 <Select value={projectId} onValueChange={setProjectId}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Category</Label>
+                <Label>{t("Category")}</Label>
                 <Select value={category} onValueChange={setCategory}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -521,14 +527,14 @@ function PhotoDialog({ projects, location, onClose }: { projects: ProjectLite[];
                  
                 <img src={preview} alt="Site photo preview" className="h-full w-full object-cover" />
               ) : (
-                <span className="flex flex-col items-center gap-2 text-muted-foreground"><Camera className="h-7 w-7" /><span className="text-xs">Take photo of the work</span></span>
+                <span className="flex flex-col items-center gap-2 text-muted-foreground"><Camera className="h-7 w-7" /><span className="text-xs">{t("Take photo of the work")}</span></span>
               )}
             </button>
             <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0] ?? null; setPhoto(f); setPreview(f ? URL.createObjectURL(f) : null); }} aria-label="Site photo file" />
-            <div className="space-y-1.5"><Label>Caption (optional)</Label><Input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="e.g. Block B columns cast" /></div>
-            {location && <p className="text-[11px] text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> GPS will be stamped: {location.lat.toFixed(4)}, {location.lng.toFixed(4)}</p>}
+            <div className="space-y-1.5"><Label>{t("Caption (optional)")}</Label><Input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t("e.g. Block B columns cast")} /></div>
+            {location && <p className="text-[11px] text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t("GPS will be stamped")}: {location.lat.toFixed(4)}, {location.lng.toFixed(4)}</p>}
             {error && <p role="alert" className="rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 px-3 py-2">{error}</p>}
-            <Button onClick={submit} disabled={busy} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? "Uploading..." : "Save photo"}</Button>
+            <Button onClick={submit} disabled={busy} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? t("Uploading...") : t("Save photo")}</Button>
           </div>
         )}
       </DialogContent>
@@ -545,6 +551,7 @@ function PettyDialog({ projects, onClose }: { projects: ProjectLite[]; onClose: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const CATEGORIES = ["Tea & Snacks", "Transport", "Consumables", "Fuel Can", "Repairs", "Stationery", "Labour Tea", "Site Cleaning", "Misc"];
@@ -560,45 +567,45 @@ function PettyDialog({ projects, onClose }: { projects: ProjectLite[]; onClose: 
       });
       setDone(true);
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not save the entry");
+      setError(e instanceof ApiCallError ? e.message : t("Could not save the entry"));
     } finally { setBusy(false); }
   }
 
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><Wallet className="h-5 w-5 text-blue-700 dark:text-blue-300" /> Petty cash expense</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Wallet className="h-5 w-5 text-blue-700 dark:text-blue-300" /> {t("Petty cash expense")}</DialogTitle></DialogHeader>
         {done ? (
           <div className="space-y-3 text-sm">
-            <p className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-3 py-2">Expense logged. It reflects in the project ledger and wallet balance.</p>
-            <Button onClick={onClose}>Done</Button>
+            <p className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-3 py-2">{t("Expense logged. It reflects in the project ledger and wallet balance.")}</p>
+            <Button onClick={onClose}>{t("Done")}</Button>
           </div>
         ) : (
           <div className="grid gap-3 text-sm">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Project</Label>
+                <Label>{t("Project")}</Label>
                 <Select value={projectId} onValueChange={setProjectId}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Category</Label>
+                <Label>{t("Category")}</Label>
                 <Select value={category} onValueChange={setCategory}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                  <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{t(c)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="space-y-1.5"><Label>Amount (₹)</Label><Input type="number" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
-            <div className="space-y-1.5"><Label>What was it for</Label><Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Morning tea for 40 workers" /></div>
+            <div className="space-y-1.5"><Label>{t("Amount (₹)")}</Label><Input type="number" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>{t("What was it for")}</Label><Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("Morning tea for 40 workers")} /></div>
             <div className="space-y-1.5">
-              <Label>Receipt photo (optional)</Label>
+              <Label>{t("Receipt photo (optional)")}</Label>
               <input ref={fileRef} type="file" accept="image/*" capture="environment" className="text-xs text-muted-foreground file:mr-2 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-muted file:text-foreground file:text-xs" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} aria-label="Receipt photo" />
             </div>
             {error && <p role="alert" className="rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 px-3 py-2">{error}</p>}
-            <Button onClick={submit} disabled={busy || !amount || description.length < 3} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? "Saving..." : "Log expense"}</Button>
+            <Button onClick={submit} disabled={busy || !amount || description.length < 3} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? t("Saving...") : t("Log expense")}</Button>
           </div>
         )}
       </DialogContent>
@@ -613,6 +620,7 @@ function VerifyDialog({ userId, verifications, onClose }: { userId: string; veri
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function submit() {
@@ -624,10 +632,10 @@ function VerifyDialog({ userId, verifications, onClose }: { userId: string; veri
         method: "PUT",
         body: JSON.stringify({ requestId, responseText, responsePhotoUrl: photoUrl }),
       });
-      toast.success("Response sent");
+      toast.success(t("Response sent"));
       onClose();
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not send the response");
+      setError(e instanceof ApiCallError ? e.message : t("Could not send the response"));
     } finally { setBusy(false); }
   }
 
@@ -635,9 +643,9 @@ function VerifyDialog({ userId, verifications, onClose }: { userId: string; veri
     return (
       <Dialog open onOpenChange={(v) => !v && onClose()}>
         <DialogContent className="sm:max-w-sm">
-          <DialogHeader><DialogTitle>Verification response</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">No open verification requests for you right now.</p>
-          <Button onClick={onClose} variant="outline">Close</Button>
+          <DialogHeader><DialogTitle>{t("Verification response")}</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">{t("No open verification requests for you right now.")}</p>
+          <Button onClick={onClose} variant="outline">{t("Close")}</Button>
         </DialogContent>
       </Dialog>
     );
@@ -646,22 +654,22 @@ function VerifyDialog({ userId, verifications, onClose }: { userId: string; veri
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><CircleDot className="h-5 w-5 text-blue-700 dark:text-blue-300" /> Verification response</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><CircleDot className="h-5 w-5 text-blue-700 dark:text-blue-300" /> {t("Verification response")}</DialogTitle></DialogHeader>
         <div className="grid gap-3 text-sm">
           <div className="space-y-1.5">
-            <Label>Request</Label>
+            <Label>{t("Request")}</Label>
             <Select value={requestId} onValueChange={setRequestId}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{mine.map((v) => <SelectItem key={v.id} value={v.id}>{v.question.slice(0, 60)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5"><Label>Your answer</Label><Textarea rows={3} value={responseText} onChange={(e) => setResponseText(e.target.value)} placeholder="What you saw at site, quantities, condition" /></div>
+          <div className="space-y-1.5"><Label>{t("Your answer")}</Label><Textarea rows={3} value={responseText} onChange={(e) => setResponseText(e.target.value)} placeholder={t("What you saw at site, quantities, condition")} /></div>
           <div className="space-y-1.5">
-            <Label>Proof photo</Label>
+            <Label>{t("Proof photo")}</Label>
             <input ref={fileRef} type="file" accept="image/*" capture="environment" className="text-xs text-muted-foreground file:mr-2 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-muted file:text-foreground file:text-xs" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} aria-label="Verification photo" />
           </div>
           {error && <p role="alert" className="rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 px-3 py-2">{error}</p>}
-          <Button onClick={submit} disabled={busy || responseText.length < 2} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? "Sending..." : "Send response"}</Button>
+          <Button onClick={submit} disabled={busy || responseText.length < 2} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? t("Sending...") : t("Send response")}</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -669,6 +677,7 @@ function VerifyDialog({ userId, verifications, onClose }: { userId: string; veri
 }
 
 function MyRequests({ onRefreshKey }: { onRefreshKey: string | null }) {
+  const t = useT();
   const [rows, setRows] = useState<Array<{ id: string; materialName: string; qty: number; unit: string; urgency: string; status: string; createdAt: string }> | null>(null);
   useEffect(() => {
     api<{ requests: typeof rows }>("/api/requests/material").then((d) => setRows(d.requests)).catch(() => {});
@@ -676,7 +685,7 @@ function MyRequests({ onRefreshKey }: { onRefreshKey: string | null }) {
   if (!rows) return <Skeleton className="h-20 rounded-lg max-w-2xl" />;
   return (
     <div className="bg-card rounded-lg border border-border divide-y divide-border/60 max-w-2xl max-h-60 overflow-y-auto">
-      {rows.length === 0 && <p className="px-4 py-6 text-sm text-muted-foreground text-center">No requests yet. Raise one from Material request.</p>}
+      {rows.length === 0 && <p className="px-4 py-6 text-sm text-muted-foreground text-center">{t("No requests yet. Raise one from Material request.")}</p>}
       {rows.slice(0, 10).map((r) => (
         <div key={r.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
           <div><p className="text-foreground">{r.materialName} - {r.qty} {r.unit}</p><p className="text-xs text-muted-foreground">{fmtDateTime(r.createdAt)}</p></div>
@@ -718,15 +727,16 @@ function TeamTasksSection() {
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [showDone, setShowDone] = useState(false);
+  const t = useT();
 
   const load = useCallback(async () => {
     try {
       const d = await api<{ tasks: BTask[] }>("/api/broadcast-tasks?mine=1");
       setTasks(d.tasks);
     } catch {
-      toast.error("Could not load your tasks");
+      toast.error(t("Could not load your tasks"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -737,12 +747,12 @@ function TeamTasksSection() {
         method: "PATCH",
         body: JSON.stringify(completionNote ? { status, completionNote } : { status }),
       });
-      toast.success(status === "IN_PROGRESS" ? "Task started" : "Task completed. The office has been notified.");
+      toast.success(status === "IN_PROGRESS" ? t("Task started") : t("Task completed. The office has been notified."));
       setNoteFor(null);
       setNote("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not update the task");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not update the task"));
     } finally {
       setBusyId(null);
     }
@@ -755,58 +765,58 @@ function TeamTasksSection() {
 
   return (
     <section aria-label="Team tasks assigned to me">
-      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Team tasks from the office ({active.length})</h2>
+      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("Team tasks from the office")} ({active.length})</h2>
       <div className="space-y-3 max-w-2xl">
         {active.length === 0 && (
           <div className="bg-card rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            <ClipboardList className="h-6 w-6 text-muted-foreground/50 mx-auto mb-2" /> Nothing assigned right now. Broadcasts from the office appear here.
+            <ClipboardList className="h-6 w-6 text-muted-foreground/50 mx-auto mb-2" /> {t("Nothing assigned right now. Broadcasts from the office appear here.")}
           </div>
         )}
-        {active.map((t) => (
-          <div key={t.id} className="bg-card rounded-lg border border-border p-4">
+        {active.map((task) => (
+          <div key={task.id} className="bg-card rounded-lg border border-border p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-medium text-foreground text-sm">{t.title}</p>
+                <p className="font-medium text-foreground text-sm">{task.title}</p>
                 <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-muted-foreground">
-                  <span>{t.project.name}</span>
-                  {t.assigneeId === null ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-700 dark:text-sky-300 px-2 py-0.5"><Users className="h-3 w-3" /> Whole team</span>
-                  ) : t.assignee ? (
-                    <span className="rounded-full bg-muted border border-border text-foreground px-2 py-0.5">{t.assignee.name}</span>
+                  <span>{task.project.name}</span>
+                  {task.assigneeId === null ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-700 dark:text-sky-300 px-2 py-0.5"><Users className="h-3 w-3" /> {t("Whole team")}</span>
+                  ) : task.assignee ? (
+                    <span className="rounded-full bg-muted border border-border text-foreground px-2 py-0.5">{task.assignee.name}</span>
                   ) : null}
-                  {t.dueDate && (
-                    <span className={isOverdue(t.dueDate) ? "text-red-700 dark:text-red-300 font-semibold" : ""}>
-                      Due {fmtDueDate(t.dueDate)}{isOverdue(t.dueDate) ? " - overdue" : ""}
+                  {task.dueDate && (
+                    <span className={isOverdue(task.dueDate) ? "text-red-700 dark:text-red-300 font-semibold" : ""}>
+                      {t("Due")} {fmtDueDate(task.dueDate)}{isOverdue(task.dueDate) ? ` - ${t("overdue")}` : ""}
                     </span>
                   )}
-                  <span>by {t.createdBy.name}</span>
+                  <span>by {task.createdBy.name}</span>
                 </div>
               </div>
-              <StatusBadge status={t.priority} />
+              <StatusBadge status={task.priority} />
             </div>
-            {t.description && <p className="text-sm text-foreground mt-2">{t.description}</p>}
-            {t.status === "IN_PROGRESS" && <p className="text-xs text-sky-700 dark:text-sky-300 mt-2">You started this task.</p>}
+            {task.description && <p className="text-sm text-foreground mt-2">{task.description}</p>}
+            {task.status === "IN_PROGRESS" && <p className="text-xs text-sky-700 dark:text-sky-300 mt-2">{t("You started this task.")}</p>}
             <div className="mt-3 space-y-2">
               <div className="flex flex-wrap gap-2">
-                {t.status === "OPEN" && (
-                  <Button onClick={() => patchStatus(t.id, "IN_PROGRESS")} disabled={busyId === t.id} className="h-11 gap-1.5 bg-blue-800 hover:bg-blue-900">
-                    <Play className="h-4 w-4" /> Start
+                {task.status === "OPEN" && (
+                  <Button onClick={() => patchStatus(task.id, "IN_PROGRESS")} disabled={busyId === task.id} className="h-11 gap-1.5 bg-blue-800 hover:bg-blue-900">
+                    <Play className="h-4 w-4" /> {t("Start")}
                   </Button>
                 )}
                 <Button
                   variant="outline"
-                  onClick={() => { setNoteFor(noteFor === t.id ? null : t.id); setNote(""); }}
-                  disabled={busyId === t.id}
+                  onClick={() => { setNoteFor(noteFor === task.id ? null : task.id); setNote(""); }}
+                  disabled={busyId === task.id}
                   className="h-11 gap-1.5 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
                 >
-                  <CheckCircle2 className="h-4 w-4" /> Complete
+                  <CheckCircle2 className="h-4 w-4" /> {t("Complete")}
                 </Button>
               </div>
-              {noteFor === t.id && (
+              {noteFor === task.id && (
                 <div className="space-y-2">
-                  <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Completion note (optional) - what was done" aria-label={`Completion note for ${t.title}`} />
-                  <Button onClick={() => patchStatus(t.id, "COMPLETED", note.trim() || undefined)} disabled={busyId === t.id} className="h-11 gap-1.5 bg-emerald-600 hover:bg-emerald-700">
-                    <CheckCircle2 className="h-4 w-4" /> {busyId === t.id ? "Saving..." : "Confirm complete"}
+                  <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("Completion note (optional) - what was done")} aria-label={`Completion note for ${task.title}`} />
+                  <Button onClick={() => patchStatus(task.id, "COMPLETED", note.trim() || undefined)} disabled={busyId === task.id} className="h-11 gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                    <CheckCircle2 className="h-4 w-4" /> {busyId === task.id ? t("Saving...") : t("Confirm complete")}
                   </Button>
                 </div>
               )}
@@ -823,19 +833,19 @@ function TeamTasksSection() {
               aria-expanded={showDone}
             >
               <ChevronDown className={`h-4 w-4 transition-transform ${showDone ? "rotate-180" : ""}`} />
-              Completed ({done.length})
+              {t("Completed")} ({done.length})
             </button>
             {showDone && (
               <div className="bg-muted/50 rounded-lg border border-border divide-y divide-border/60">
-                {done.map((t) => (
-                  <div key={t.id} className="px-4 py-3">
+                {done.map((task) => (
+                  <div key={task.id} className="px-4 py-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm text-foreground line-through decoration-border">{t.title}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{t.project.name}{t.completedAt ? ` - done ${fmtDateTime(t.completedAt)}` : ""}</p>
-                        {t.completionNote && <p className="text-xs text-muted-foreground mt-1">Note: {t.completionNote}</p>}
+                        <p className="text-sm text-foreground line-through decoration-border">{task.title}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{task.project.name}{task.completedAt ? ` - ${t("done")} ${fmtDateTime(task.completedAt)}` : ""}</p>
+                        {task.completionNote && <p className="text-xs text-muted-foreground mt-1">{t("Note")}: {task.completionNote}</p>}
                       </div>
-                      <StatusBadge status={t.status} />
+                      <StatusBadge status={task.status} />
                     </div>
                   </div>
                 ))}
@@ -861,6 +871,7 @@ function WorkbookSection({ projects }: { projects: ProjectLite[] }) {
   const [remarks, setRemarks] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   const load = useCallback(async () => {
     try {
@@ -868,9 +879,9 @@ function WorkbookSection({ projects }: { projects: ProjectLite[] }) {
       setEntries(d.entries);
       setTotals(d.totals);
     } catch {
-      toast.error("Could not load your workbook");
+      toast.error(t("Could not load your workbook"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -878,10 +889,10 @@ function WorkbookSection({ projects }: { projects: ProjectLite[] }) {
 
   async function submit() {
     setError(null);
-    if (!effectiveProjectId) { setError("You are not assigned to a project yet, so work cannot be logged."); return; }
-    if (workDone.trim().length < 3) { setError("Describe the work you did (at least 3 characters)."); return; }
+    if (!effectiveProjectId) { setError(t("You are not assigned to a project yet, so work cannot be logged.")); return; }
+    if (workDone.trim().length < 3) { setError(t("Describe the work you did (at least 3 characters).")); return; }
     const h = Number(hours);
-    if (!hours || Number.isNaN(h) || h < 0.5 || h > 24) { setError("Hours must be between 0.5 and 24."); return; }
+    if (!hours || Number.isNaN(h) || h < 0.5 || h > 24) { setError(t("Hours must be between 0.5 and 24.")); return; }
     setBusy(true);
     try {
       await api("/api/daily-workbook", {
@@ -896,13 +907,13 @@ function WorkbookSection({ projects }: { projects: ProjectLite[] }) {
           remarks: remarks.trim() || undefined,
         }),
       });
-      toast.success("Workbook entry saved");
+      toast.success(t("Workbook entry saved"));
       setWorkDone("");
       setLocation("");
       setRemarks("");
       load();
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not save the entry");
+      setError(e instanceof ApiCallError ? e.message : t("Could not save the entry"));
     } finally {
       setBusy(false);
     }
@@ -928,70 +939,70 @@ function WorkbookSection({ projects }: { projects: ProjectLite[] }) {
 
   return (
     <section aria-label="My daily workbook">
-      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">My workbook</h2>
+      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("My workbook")}</h2>
 
       <div className="flex flex-wrap gap-3 mb-4 max-w-2xl">
         <div className="bg-card rounded-lg border border-border px-4 py-3 min-w-[130px]">
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" /> Today&apos;s hours</p>
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" /> {t("Today's hours")}</p>
           <p className="text-xl font-bold tabular-nums text-foreground mt-0.5">{totals ? totals.todayHours : "-"} h</p>
         </div>
         <div className="bg-card rounded-lg border border-border px-4 py-3 min-w-[130px]">
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Logged so far</p>
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t("Logged so far")}</p>
           <p className="text-xl font-bold tabular-nums text-foreground mt-0.5">
-            {totals ? totals.hours : "-"} h <span className="text-xs font-medium text-muted-foreground">/ {totals?.days ?? 0} days</span>
+            {totals ? totals.hours : "-"} h <span className="text-xs font-medium text-muted-foreground">/ {totals?.days ?? 0} {t("days")}</span>
           </p>
         </div>
       </div>
 
       <div className="bg-card rounded-lg border border-border p-4 max-w-2xl space-y-3 text-sm">
-        <p className="text-xs text-muted-foreground">Log what work you did and for how long. The office reads this in the project workbook.</p>
+        <p className="text-xs text-muted-foreground">{t("Log what work you did and for how long. The office reads this in the project workbook.")}</p>
         {projects.length === 0 ? (
-          <p className="rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 px-3 py-2">You are not assigned to a project yet. Ask the office to assign you before logging work.</p>
+          <p className="rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 px-3 py-2">{t("You are not assigned to a project yet. Ask the office to assign you before logging work.")}</p>
         ) : (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <Label>Project</Label>
+                <Label>{t("Project")}</Label>
                 <Select value={effectiveProjectId} onValueChange={setProjectId}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Date</Label>
+                <Label>{t("Date")}</Label>
                 <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Work date" />
               </div>
               <div className="space-y-1.5">
-                <Label>Hours worked</Label>
+                <Label>{t("Hours worked")}</Label>
                 <Input type="number" inputMode="decimal" min={0.5} max={24} step={0.5} value={hours} onChange={(e) => setHours(e.target.value)} aria-label="Hours worked" />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Work type</Label>
+              <Label>{t("Work type")}</Label>
               <Select value={workType} onValueChange={setWorkType}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{Object.entries(WORK_TYPE_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
+                <SelectContent>{Object.entries(WORK_TYPE_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{t(v)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>What work did you do</Label>
-              <Textarea rows={3} value={workDone} onChange={(e) => setWorkDone(e.target.value)} placeholder="e.g. Column casting at block B with 2 masons" aria-label="Work done" />
+              <Label>{t("What work did you do")}</Label>
+              <Textarea rows={3} value={workDone} onChange={(e) => setWorkDone(e.target.value)} placeholder={t("e.g. Column casting at block B with 2 masons")} aria-label="Work done" />
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5"><Label>Location (optional)</Label><Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Block B, ground floor" /></div>
-              <div className="space-y-1.5"><Label>Remarks (optional)</Label><Input value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Anything the office should know" /></div>
+              <div className="space-y-1.5"><Label>{t("Location (optional)")}</Label><Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t("Block B, ground floor")} /></div>
+              <div className="space-y-1.5"><Label>{t("Remarks (optional)")}</Label><Input value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={t("Anything the office should know")} /></div>
             </div>
             {error && <p role="alert" className="rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 px-3 py-2">{error}</p>}
-            <Button onClick={submit} disabled={busy} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? "Saving..." : "Save entry"}</Button>
+            <Button onClick={submit} disabled={busy} className="h-11 bg-blue-800 hover:bg-blue-900">{busy ? t("Saving...") : t("Save entry")}</Button>
           </>
         )}
       </div>
 
-      <p className="text-sm font-medium text-foreground mt-4 mb-2">History</p>
+      <p className="text-sm font-medium text-foreground mt-4 mb-2">{t("History")}</p>
       {entries === null ? (
         <Skeleton className="h-20 rounded-lg max-w-2xl" />
       ) : groups.length === 0 ? (
-        <div className="bg-card rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground max-w-2xl">No entries yet. Save your first workbook entry above.</div>
+        <div className="bg-card rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground max-w-2xl">{t("No entries yet. Save your first workbook entry above.")}</div>
       ) : (
         <div className="bg-card rounded-lg border border-border divide-y divide-border/60 max-w-2xl max-h-96 overflow-y-auto">
           {groups.map((g) => (
@@ -1005,8 +1016,8 @@ function WorkbookSection({ projects }: { projects: ProjectLite[] }) {
                   <div key={e.id} className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm text-foreground">{e.workDone}</p>
-                      <p className="text-xs text-muted-foreground">{WORK_TYPE_LABELS[e.workType] ?? e.workType} - {e.project.name}{e.location ? ` - ${e.location}` : ""}</p>
-                      {e.remarks && <p className="text-xs text-muted-foreground italic">Remarks: {e.remarks}</p>}
+                      <p className="text-xs text-muted-foreground">{t(WORK_TYPE_LABELS[e.workType] ?? e.workType)} - {e.project.name}{e.location ? ` - ${e.location}` : ""}</p>
+                      {e.remarks && <p className="text-xs text-muted-foreground italic">{t("Remarks")}: {e.remarks}</p>}
                     </div>
                     <span className="text-xs font-semibold tabular-nums text-muted-foreground shrink-0">{e.hoursWorked} h</span>
                   </div>
@@ -1068,6 +1079,7 @@ function MaterialDeliveriesCard() {
   const [rows, setRows] = useState<DeliveryRow[] | null>(null);
   const [receiveFor, setReceiveFor] = useState<DeliveryRow | null>(null);
   const [showDone, setShowDone] = useState(false);
+  const t = useT();
 
   const load = useCallback(() => {
     api<{ requests: DeliveryRow[] }>("/api/requests/material?scope=deliveries")
@@ -1089,10 +1101,10 @@ function MaterialDeliveriesCard() {
   return (
     <section aria-label="Material deliveries">
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-        <Truck className="h-4 w-4" /> Material deliveries
+        <Truck className="h-4 w-4" /> {t("Material deliveries")}
         {transit.length > 0 && (
           <span className="rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 text-[11px] font-medium px-2 py-0.5">
-            {transit.length} in transit
+            {transit.length} {t("in transit")}
           </span>
         )}
       </h2>
@@ -1101,7 +1113,7 @@ function MaterialDeliveriesCard() {
         <Skeleton className="h-24 rounded-lg max-w-2xl" />
       ) : transit.length === 0 && sent.length === 0 && done.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-card p-5 text-center text-sm text-muted-foreground max-w-2xl">
-          No vendor material deliveries for your sites yet. When the office sends material, the vehicle shows up here.
+          {t("No vendor material deliveries for your sites yet. When the office sends material, the vehicle shows up here.")}
         </div>
       ) : (
         <div className="space-y-3 max-w-2xl">
@@ -1112,18 +1124,18 @@ function MaterialDeliveriesCard() {
                   <p className="text-sm font-semibold text-foreground">
                     {r.materialName} &mdash; <span className="tabular-nums">{r.qty} {r.unit}</span>
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{r.project?.name ?? "Site"} &middot; {r.vendor?.name ?? "Vendor"}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{r.project?.name ?? t("Site")} &middot; {r.vendor?.name ?? t("Vendor")}</p>
                   {r.dispatch && (
                     <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
-                      Vehicle {r.dispatch.vehicleNumber} &middot; Driver {r.dispatch.driverName}
+                      {t("Vehicle")} {r.dispatch.vehicleNumber} &middot; {t("Driver")} {r.dispatch.driverName}
                       {r.dispatch.driverPhone ? ` - ${r.dispatch.driverPhone}` : ""}
-                      {r.dispatch.etaNote ? ` - ETA ${r.dispatch.etaNote}` : ""}
+                      {r.dispatch.etaNote ? ` - ${t("ETA")} ${r.dispatch.etaNote}` : ""}
                     </p>
                   )}
                   {r.dispatch && <DeliveryPhotos dispatch={r.dispatch} />}
                 </div>
                 <Button size="sm" onClick={() => setReceiveFor(r)} className="bg-emerald-700 hover:bg-emerald-800 text-white gap-1 shrink-0">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Receive material
+                  <CheckCircle2 className="h-3.5 w-3.5" /> {t("Receive material")}
                 </Button>
               </div>
             </div>
@@ -1137,8 +1149,8 @@ function MaterialDeliveriesCard() {
                     {r.materialName} &mdash; <span className="tabular-nums">{r.qty} {r.unit}</span>
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {r.project?.name ?? "Site"} &middot; {r.vendor?.name ?? "Vendor"} &middot;{" "}
-                    {r.status === "SENT_TO_VENDOR" ? "waiting for vendor acceptance" : "vendor accepted, vehicle not started"}
+                    {r.project?.name ?? t("Site")} &middot; {r.vendor?.name ?? t("Vendor")} &middot;{" "}
+                    {r.status === "SENT_TO_VENDOR" ? t("waiting for vendor acceptance") : t("vendor accepted, vehicle not started")}
                   </p>
                 </div>
                 <StatusBadge status={r.status === "SENT_TO_VENDOR" ? "PENDING" : "IN_PROGRESS"} />
@@ -1155,7 +1167,7 @@ function MaterialDeliveriesCard() {
                 aria-expanded={showDone}
               >
                 {showDone ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                Received / closed ({done.length})
+                {t("Received / closed")} ({done.length})
               </button>
               {showDone && (
                 <div className="mt-2 space-y-2">
@@ -1166,8 +1178,8 @@ function MaterialDeliveriesCard() {
                       </p>
                       <p className="text-muted-foreground mt-0.5">
                         {r.project?.name ?? "Site"} &middot; {r.vendor?.name ?? "Vendor"} &middot;{" "}
-                        {r.status === "CLOSED" ? "closed & posted to accounts" : "received at site, awaiting office close"}
-                        {!r.receipt?.qtyOk && " (shortage reported)"}
+                        {r.status === "CLOSED" ? t("closed & posted to accounts") : t("received at site, awaiting office close")}
+                        {!r.receipt?.qtyOk && ` ${t("(shortage reported)")}`}
                       </p>
                     </div>
                   ))}

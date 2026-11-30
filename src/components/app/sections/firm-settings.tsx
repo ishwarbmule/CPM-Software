@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Building2, KeyRound, Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type FirmProfile = {
@@ -31,6 +32,7 @@ type FirmProfile = {
  * - Tax treatment is fixed at registration: all ledger records depend on it.
  */
 export function FirmSettingsSection({ session, taxType }: SectionProps) {
+  const t = useT();
   const [firm, setFirm] = useState<FirmProfile | null>(null);
   const [draft, setDraft] = useState<Partial<FirmProfile>>({});
   const [saving, setSaving] = useState(false);
@@ -49,7 +51,7 @@ export function FirmSettingsSection({ session, taxType }: SectionProps) {
         address: d.firm.address ?? "",
       });
     } catch {
-      toast.error("Could not load the firm profile");
+      toast.error(t("Could not load the firm profile"));
     }
   }, []);
 
@@ -69,10 +71,10 @@ export function FirmSettingsSection({ session, taxType }: SectionProps) {
       if (draft.exemptionReference !== undefined) body.exemptionReference = draft.exemptionReference;
       if (draft.address !== undefined) body.address = draft.address;
       await api("/api/firms", { method: "PATCH", body: JSON.stringify(body) });
-      toast.success("Firm details updated");
+      toast.success(t("Firm details updated"));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not save the firm details");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not save the firm details"));
     } finally {
       setSaving(false);
     }
@@ -95,63 +97,63 @@ export function FirmSettingsSection({ session, taxType }: SectionProps) {
 
   return (
     <Workbench
-      formTitle={isCeo ? "Edit firm details" : "Firm profile settings"}
-      historyTitle="Firm at a glance"
+      formTitle={isCeo ? t("Edit firm details") : t("Firm profile settings")}
+      historyTitle={t("Firm at a glance")}
       form={
         <div className="space-y-4">
           {isCeo ? (
             <>
-              <Field label="Firm name">
+              <Field label={t("Firm name")}>
                 <Input value={draft.name ?? ""} onChange={(e) => set("name", e.target.value)} aria-label="Firm name" />
               </Field>
-              <Field label="Tax treatment" hint="Fixed at registration - every ledger record depends on it.">
+              <Field label={t("Tax treatment")} hint={t("Fixed at registration - every ledger record depends on it.")}>
                 <Input
-                  value={isGst ? "GST registered" : "Non-GST (exempt)"}
+                  value={isGst ? t("GST registered") : t("Non-GST (exempt)")}
                   readOnly
                   disabled
                   aria-label="Tax treatment"
                 />
               </Field>
               {isGst ? (
-                <Field label="GSTIN">
+                <Field label={t("GSTIN")}>
                   <Input value={draft.gstin ?? ""} onChange={(e) => set("gstin", e.target.value)} aria-label="GSTIN" />
                 </Field>
               ) : (
                 <>
-                  <Field label="PAN">
+                  <Field label={t("PAN")}>
                     <Input value={draft.pan ?? ""} onChange={(e) => set("pan", e.target.value)} aria-label="PAN" />
                   </Field>
-                  <Field label="Exemption reason">
+                  <Field label={t("Exemption reason")}>
                     <Input value={draft.exemptionReason ?? ""} onChange={(e) => set("exemptionReason", e.target.value)} aria-label="Exemption reason" />
                   </Field>
-                  <Field label="Exemption reference">
+                  <Field label={t("Exemption reference")}>
                     <Input value={draft.exemptionReference ?? ""} onChange={(e) => set("exemptionReference", e.target.value)} aria-label="Exemption reference" />
                   </Field>
                 </>
               )}
-              <Field label="State">
+              <Field label={t("State")}>
                 <Input value={draft.state ?? ""} onChange={(e) => set("state", e.target.value)} aria-label="State" />
               </Field>
-              <Field label="Registered address">
+              <Field label={t("Registered address")}>
                 <Textarea value={draft.address ?? ""} onChange={(e) => set("address", e.target.value)} rows={2} aria-label="Registered address" />
               </Field>
               <Button onClick={saveFirm} disabled={saving || !firmValid} className="w-full h-11 bg-blue-800 hover:bg-blue-900">
-                <Save className="h-4 w-4 mr-2" /> {saving ? "Saving..." : "Save firm details"}
+                <Save className="h-4 w-4 mr-2" /> {saving ? t("Saving...") : t("Save firm details")}
               </Button>
             </>
           ) : (
             <>
-              <Field label="Firm name"><Input value={firm.name} readOnly disabled /></Field>
-              <Field label="Tax treatment">
-                <Input value={isGst ? "GST registered" : "Non-GST (exempt)"} readOnly disabled />
+              <Field label={t("Firm name")}><Input value={firm.name} readOnly disabled /></Field>
+              <Field label={t("Tax treatment")}>
+                <Input value={isGst ? t("GST registered") : t("Non-GST (exempt)")} readOnly disabled />
               </Field>
-              <Field label={isGst ? "GSTIN" : "PAN"}>
+              <Field label={isGst ? t("GSTIN") : t("PAN")}>
                 <Input value={(isGst ? firm.gstin : firm.pan) ?? "-"} readOnly disabled />
               </Field>
-              <Field label="State"><Input value={firm.state ?? "-"} readOnly disabled /></Field>
-              <Field label="Registered address"><Textarea value={firm.address ?? "-"} readOnly disabled rows={2} /></Field>
+              <Field label={t("State")}><Input value={firm.state ?? "-"} readOnly disabled /></Field>
+              <Field label={t("Registered address")}><Textarea value={firm.address ?? "-"} readOnly disabled rows={2} /></Field>
               <p className="text-[11px] text-muted-foreground/70">
-                Only the firm owner (CEO) can edit these details, from the Admin Panel or this page.
+                {t("Only the firm owner (CEO) can edit these details, from the Admin Panel or this page.")}
               </p>
             </>
           )}
@@ -159,8 +161,8 @@ export function FirmSettingsSection({ session, taxType }: SectionProps) {
           <div className="rounded-lg border border-border bg-muted/60 px-3 py-2.5 flex items-start gap-2">
             <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5" />
             <div className="text-xs text-muted-foreground">
-              <p className="font-semibold text-foreground">Session security</p>
-              <p className="mt-0.5">Signed httpOnly cookie, 12 hour expiry, 5-attempt lockout.</p>
+              <p className="font-semibold text-foreground">{t("Session security")}</p>
+              <p className="mt-0.5">{t("Signed httpOnly cookie, 12 hour expiry, 5-attempt lockout.")}</p>
             </div>
           </div>
         </div>
@@ -181,23 +183,23 @@ export function FirmSettingsSection({ session, taxType }: SectionProps) {
                       : "bg-muted text-foreground hover:bg-muted border border-border"
                   }
                 >
-                  {isGst ? "GST Firm" : "Non-GST (exempt)"}
+                  {isGst ? t("GST Firm") : t("Non-GST (exempt)")}
                 </Badge>
               </div>
             </div>
           </div>
 
           <div className="rounded-lg border border-border divide-y divide-border/60">
-            <InfoRow label={isGst ? "GSTIN" : "Tax ID (PAN)"} value={isGst ? (firm.gstin ?? "-") : (firm.pan ?? "-")} />
-            {isGst ? null : <InfoRow label="Exemption reason" value={firm.exemptionReason ?? "-"} />}
-            <InfoRow label="State" value={firm.state ?? "-"} />
-            <InfoRow label="Address" value={firm.address ?? "-"} multiline />
-            <InfoRow label="Member since" value={fmtDate(firm.createdAt)} />
-            <InfoRow label="Scope" value={isGst ? "Registered for monthly tax filings" : "Exempt from registration filings"} />
+            <InfoRow label={isGst ? t("GSTIN") : t("Tax ID (PAN)")} value={isGst ? (firm.gstin ?? "-") : (firm.pan ?? "-")} />
+            {isGst ? null : <InfoRow label={t("Exemption reason")} value={firm.exemptionReason ?? "-"} />}
+            <InfoRow label={t("State")} value={firm.state ?? "-"} />
+            <InfoRow label={t("Address")} value={firm.address ?? "-"} multiline />
+            <InfoRow label={t("Member since")} value={fmtDate(firm.createdAt)} />
+            <InfoRow label={t("Scope")} value={isGst ? t("Registered for monthly tax filings") : t("Exempt from registration filings")} />
           </div>
 
           <p className="text-[11px] text-muted-foreground/70">
-            These details appear on invoices, vouchers and reports generated for this firm.
+            {t("These details appear on invoices, vouchers and reports generated for this firm.")}
           </p>
 
           <ChangePasswordCard />
@@ -209,6 +211,7 @@ export function FirmSettingsSection({ session, taxType }: SectionProps) {
 
 /** Self-service password change - available to every signed-in account. */
 function ChangePasswordCard() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -217,7 +220,7 @@ function ChangePasswordCard() {
 
   async function submit() {
     if (next !== confirm) {
-      toast.error("The new password and its confirmation do not match");
+      toast.error(t("The new password and its confirmation do not match"));
       return;
     }
     setBusy(true);
@@ -226,13 +229,13 @@ function ChangePasswordCard() {
         method: "PATCH",
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       });
-      toast.success("Password changed");
+      toast.success(t("Password changed"));
       setCurrent("");
       setNext("");
       setConfirm("");
       setOpen(false);
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not change the password");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not change the password"));
     } finally {
       setBusy(false);
     }
@@ -249,8 +252,8 @@ function ChangePasswordCard() {
           <KeyRound className="h-4 w-4" />
         </span>
         <span className="min-w-0">
-          <span className="block text-sm font-medium text-foreground">Change my password</span>
-          <span className="block text-xs text-muted-foreground">Update your own sign-in password anytime</span>
+          <span className="block text-sm font-medium text-foreground">{t("Change my password")}</span>
+          <span className="block text-xs text-muted-foreground">{t("Update your own sign-in password anytime")}</span>
         </span>
       </button>
     );
@@ -261,21 +264,21 @@ function ChangePasswordCard() {
   return (
     <div className="rounded-lg border border-border p-4 space-y-3">
       <p className="text-sm font-medium flex items-center gap-2">
-        <KeyRound className="h-4 w-4 text-blue-800" /> Change my password
+        <KeyRound className="h-4 w-4 text-blue-800" /> {t("Change my password")}
       </p>
-      <Field label="Current password">
+      <Field label={t("Current password")}>
         <Input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
       </Field>
-      <Field label="New password" hint="At least 4 characters.">
+      <Field label={t("New password")} hint={t("At least 4 characters.")}>
         <Input type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
       </Field>
-      <Field label="Confirm new password">
+      <Field label={t("Confirm new password")}>
         <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
       </Field>
       <div className="flex justify-end gap-2">
-        <Button variant="outline" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
+        <Button variant="outline" size="sm" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
         <Button size="sm" onClick={submit} disabled={busy || !valid} className="bg-blue-800 hover:bg-blue-900">
-          {busy ? "Changing..." : "Change password"}
+          {busy ? t("Changing...") : t("Change password")}
         </Button>
       </div>
     </div>

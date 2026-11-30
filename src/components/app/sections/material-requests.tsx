@@ -28,6 +28,7 @@ import {
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type PhotoUrls = string[];
@@ -139,10 +140,11 @@ function pipelineIndex(status: string): number {
 }
 
 function PipelineStepper({ status }: { status: string }) {
+  const t = useT();
   if (status === "REJECTED") {
     return (
       <p className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300">
-        <CircleDot className="h-3.5 w-3.5" /> Rejected in approval - no delivery will happen.
+        <CircleDot className="h-3.5 w-3.5" /> {t("Rejected in approval - no delivery will happen.")}
       </p>
     );
   }
@@ -170,7 +172,11 @@ function PipelineStepper({ status }: { status: string }) {
               ) : (
                 <Circle className="h-3 w-3" />
               )}
-              {label}
+              {label ? (
+                <>{t(label)}</>
+              ) : (
+                <>{label}</>
+              )}
             </span>
             {i < PIPELINE_STEPS.length - 1 && (
               <span className={`mx-1 h-px w-3 ${isDone ? "bg-emerald-400" : "bg-border"}`} aria-hidden />
@@ -208,6 +214,7 @@ function PhotoGrid({ urls, label }: { urls: PhotoUrls; label: string }) {
 
 /** SECTION: Material Requests - quantity-only requests with the vendor delivery pipeline. */
 export function MaterialRequestsSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const role = session.user?.role ?? "";
   const canEnter = role === "CEO" || role === "MANAGER";
   const blind = ["SITE_ENGINEER", "SUPERVISOR", "MACHINE_OPERATOR"].includes(role);
@@ -234,7 +241,7 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
       const d = await api<MaterialResponse>(`/api/requests/material?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load material requests");
+      toast.error(t("Could not load material requests"));
     }
   }, [projectId]);
 
@@ -267,7 +274,7 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
         }),
       });
       toast.success(
-        vendorId ? "Request submitted - it goes to the vendor's app on approval" : "Request submitted for approval"
+        vendorId ? t("Request submitted - it goes to the vendor's app on approval") : t("Request submitted for approval")
       );
       setMaterialName("");
       setQty("");
@@ -278,7 +285,7 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
       setVendorId(null);
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not submit the request");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not submit the request"));
     } finally {
       setBusy(false);
     }
@@ -291,10 +298,10 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
         method: "POST",
         body: JSON.stringify({}),
       });
-      toast.success("Posted to Financial & Accounting");
+      toast.success(t("Posted to Financial & Accounting"));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not close the delivery");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not close the delivery"));
     } finally {
       setBusy(false);
     }
@@ -315,21 +322,21 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
   return (
     <>
       <Workbench
-      formTitle="New material request"
-      historyTitle="Request history"
+      formTitle={t("New material request")}
+      historyTitle={t("Request history")}
       historyCount={data.requests.length}
       form={
         canEnter ? (
           <div className="space-y-4">
-            <Field label="Material">
+            <Field label={t("Material")}>
               <Input
                 value={materialName}
                 onChange={(e) => setMaterialName(e.target.value)}
-                placeholder="e.g. Cement OPC 53"
+                placeholder={t("e.g. Cement OPC 53")}
               />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Quantity">
+              <Field label={t("Quantity")}>
                 <Input
                   type="number"
                   value={qty}
@@ -338,16 +345,16 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
                   min="0"
                 />
               </Field>
-              <Field label="Unit">
+              <Field label={t("Unit")}>
                 <Input
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
-                  placeholder="e.g. Bags, Nos, Cum"
+                  placeholder={t("e.g. Bags, Nos, Cum")}
                 />
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Urgency">
+              <Field label={t("Urgency")}>
                 <Select value={urgency} onValueChange={setUrgency}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -355,26 +362,26 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
                   <SelectContent>
                     {URGENCIES.map(([k, label]) => (
                       <SelectItem key={k} value={k}>
-                        {label}
+                        {t(label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Needed by (optional)">
+              <Field label={t("Needed by (optional)")}>
                 <Input type="date" value={neededBy} onChange={(e) => setNeededBy(e.target.value)} />
               </Field>
             </div>
-            <Field label="Assign vendor (optional)">
+            <Field label={t("Assign vendor (optional)")}>
               <Select
                 value={vendorId ?? NO_VENDOR}
                 onValueChange={(v) => setVendorId(v === NO_VENDOR ? null : v)}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="No vendor assigned" />
+                  <SelectValue placeholder={t("No vendor assigned")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_VENDOR}>No vendor (internal purchase)</SelectItem>
+                  <SelectItem value={NO_VENDOR}>{t("No vendor (internal purchase)")}</SelectItem>
                   {vendors.map((v) => (
                     <SelectItem key={v.id} value={v.id}>
                       {v.name} &middot; {v.category}
@@ -383,27 +390,27 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Remark (optional)">
+            <Field label={t("Remark (optional)")}>
               <Textarea
                 value={remark}
                 onChange={(e) => setRemark(e.target.value)}
-                placeholder="For which activity, e.g. slab casting of Tower A"
+                placeholder={t("For which activity, e.g. slab casting of Tower A")}
                 rows={2}
               />
             </Field>
             <p className="text-[11px] text-muted-foreground">
-              Requests carry quantity only - no rates. It goes for approval right after submit.
+              {t("Requests carry quantity only - no rates. It goes for approval right after submit.")}
               {vendorId
-                ? " With a vendor selected, approval sends the request straight to the vendor's app with a notification."
+                ? " " + t("With a vendor selected, approval sends the request straight to the vendor's app with a notification.")
                 : ""}
             </p>
             <Button onClick={submitRequest} disabled={busy || !requestValid} className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground">
-              {busy ? "Submitting..." : "Submit request"}
+              {busy ? t("Submitting...") : t("Submit request")}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Read-only view: material requests are raised by the CEO, Manager or site engineers.
+            {t("Read-only view: material requests are raised by the CEO, Manager or site engineers.")}
           </p>
         )
       }
@@ -411,7 +418,7 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
         data.requests.length === 0 ? (
           <div className="p-10 text-center">
             <Package className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No material requests yet for this project.</p>
+            <p className="text-sm text-muted-foreground">{t("No material requests yet for this project.")}</p>
           </div>
         ) : (
           <>
@@ -434,7 +441,7 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
                         <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-2">
                           {r.requestedBy?.name && (
                             <>
-                              <span>By {r.requestedBy.name}</span>
+                              <span>{t("By")} {r.requestedBy.name}</span>
                               <span className="text-border">&bull;</span>
                             </>
                           )}
@@ -450,11 +457,11 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
                           {r.neededBy && (
                             <>
                               <span className="text-border">&bull;</span>
-                              <span>Needed by {fmtDate(r.neededBy)}</span>
+                              <span>{t("Needed by {x}").replace("{x}", fmtDate(r.neededBy))}</span>
                             </>
                           )}
                         </p>
-                        {r.remark && <p className="text-xs text-foreground/70 mt-0.5">Remark: {r.remark}</p>}
+                        {r.remark && <p className="text-xs text-foreground/70 mt-0.5">{t("Remark:")} {r.remark}</p>}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <StatusBadge status={r.urgency} />
@@ -475,33 +482,33 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
                         {r.dispatch && (
                           <div className="rounded-lg border border-border bg-card p-3 space-y-3">
                             <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                              <Truck className="h-3.5 w-3.5 text-primary" /> Vehicle journey
+                              <Truck className="h-3.5 w-3.5 text-primary" /> {t("Vehicle journey")}
                             </p>
                             <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-                              <p className="text-muted-foreground">Driver: <span className="text-foreground">{r.dispatch.driverName}</span></p>
-                              <p className="text-muted-foreground">Phone: <span className="text-foreground">{r.dispatch.driverPhone ?? "-"}</span></p>
-                              <p className="text-muted-foreground">Vehicle: <span className="text-foreground tabular-nums">{r.dispatch.vehicleNumber}</span></p>
-                              <p className="text-muted-foreground">From: <span className="text-foreground">{r.dispatch.fromLocation ?? "-"}</span></p>
+                              <p className="text-muted-foreground">{t("Driver:")} <span className="text-foreground">{r.dispatch.driverName}</span></p>
+                              <p className="text-muted-foreground">{t("Phone:")} <span className="text-foreground">{r.dispatch.driverPhone ?? "-"}</span></p>
+                              <p className="text-muted-foreground">{t("Vehicle:")} <span className="text-foreground tabular-nums">{r.dispatch.vehicleNumber}</span></p>
+                              <p className="text-muted-foreground">{t("From:")} <span className="text-foreground">{r.dispatch.fromLocation ?? "-"}</span></p>
                               <p className="text-muted-foreground col-span-2">ETA: <span className="text-foreground">{r.dispatch.etaNote ?? "-"}</span></p>
                             </div>
-                            <PhotoGrid label="Vehicle photos" urls={photos(r.dispatch.vehiclePhotos)} />
-                            <PhotoGrid label="Material photos" urls={photos(r.dispatch.materialPhotos)} />
+                            <PhotoGrid label={t("Vehicle photos")} urls={photos(r.dispatch.vehiclePhotos)} />
+                            <PhotoGrid label={t("Material photos")} urls={photos(r.dispatch.materialPhotos)} />
                             {!blind && (
                               <div className="rounded-md bg-muted/60 border border-border p-2.5 space-y-2">
                                 <p className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
-                                  <FileText className="h-3.5 w-3.5" /> Invoice
+                                  <FileText className="h-3.5 w-3.5" /> {t("Invoice")}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                  Number: <span className="text-foreground">{r.dispatch.invoiceNumber ?? "-"}</span>
-                                  &nbsp;&middot;&nbsp; Amount: <span className="text-foreground">{money(r.dispatch.invoiceAmount)}</span>
+                                  {t("Number:")} <span className="text-foreground">{r.dispatch.invoiceNumber ?? "-"}</span>
+                                  &nbsp;&middot;&nbsp; {t("Amount:")} <span className="text-foreground">{money(r.dispatch.invoiceAmount)}</span>
                                 </p>
-                                <PhotoGrid label="Invoice photos" urls={photos(r.dispatch.invoicePhotos)} />
+                                <PhotoGrid label={t("Invoice photos")} urls={photos(r.dispatch.invoicePhotos)} />
                               </div>
                             )}
                             {r.dispatch.notes && (
-                              <p className="text-xs text-muted-foreground">Notes: {r.dispatch.notes}</p>
+                              <p className="text-xs text-muted-foreground">{t("Notes:")} {r.dispatch.notes}</p>
                             )}
-                            <p className="text-[11px] text-muted-foreground/70">Dispatched {fmtDateTime(r.dispatch.dispatchedAt)}</p>
+                            <p className="text-[11px] text-muted-foreground/70">{t("Dispatched")} {fmtDateTime(r.dispatch.dispatchedAt)}</p>
                           </div>
                         )}
 
@@ -509,22 +516,22 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
                         {r.receipt && (
                           <div className="rounded-lg border border-border bg-card p-3 space-y-3">
                             <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                              <BadgeCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> Received at site
+                              <BadgeCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> {t("Received at site")}
                             </p>
                             <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                               <p className="text-muted-foreground">
-                                Received by: <span className="text-foreground">{r.receivedByName ?? "Site team"}</span>
+                                {t("Received by:")} <span className="text-foreground">{r.receivedByName ?? t("Site team")}</span>
                               </p>
                               <p className="text-muted-foreground">
-                                Qty received: <span className="text-foreground tabular-nums">{r.receipt.receivedQty ?? r.qty} {r.unit}</span>
+                                {t("Qty received:")} <span className="text-foreground tabular-nums">{r.receipt.receivedQty ?? r.qty} {r.unit}</span>
                               </p>
                               <p className={`col-span-2 ${r.receipt.qtyOk ? "text-emerald-700 dark:text-emerald-300" : "text-destructive"}`}>
-                                {r.receipt.qtyOk ? "Quantity correct" : `Shortage: ${r.receipt.shortageNote ?? "-"}`}
+                                {r.receipt.qtyOk ? t("Quantity correct") : t("Shortage: {x}").replace("{x}", r.receipt.shortageNote ?? "-")}
                               </p>
                             </div>
-                            <PhotoGrid label="Unloading photos" urls={photos(r.receipt.unloadPhotos)} />
-                            {r.receipt.notes && <p className="text-xs text-muted-foreground">Notes: {r.receipt.notes}</p>}
-                            <p className="text-[11px] text-muted-foreground/70">Received {fmtDateTime(r.receipt.receivedAt)}</p>
+                            <PhotoGrid label={t("Unloading photos")} urls={photos(r.receipt.unloadPhotos)} />
+                            {r.receipt.notes && <p className="text-xs text-muted-foreground">{t("Notes:")} {r.receipt.notes}</p>}
+                            <p className="text-[11px] text-muted-foreground/70">{t("Received")} {fmtDateTime(r.receipt.receivedAt)}</p>
                           </div>
                         )}
 
@@ -537,17 +544,17 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
                               onClick={() => closeRequest(r.id)}
                               className="bg-emerald-700 hover:bg-emerald-800 text-white"
                             >
-                              Final approve &amp; post to accounts
+                              {t("Final approve & post to accounts")}
                             </Button>
                           )}
                           {canReceive && r.status === "IN_TRANSIT" && (
                             <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground" onClick={() => setReceiveFor(r)}>
-                              Receive material
+                              {t("Receive material")}
                             </Button>
                           )}
                           {canEnter && r.status === "APPROVED" && !r.vendorId && (
                             <p className="text-[11px] text-muted-foreground">
-                              No vendor assigned - vendor gets it on approval only if a vendor was selected.
+                              {t("No vendor assigned - vendor gets it on approval only if a vendor was selected.")}
                             </p>
                           )}
                         </div>
@@ -558,7 +565,7 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
               })}
             </ul>
             <p className="px-4 py-2.5 border-t border-border text-xs text-muted-foreground">
-              Click a row for the delivery pipeline, vehicle journey and site receipt. CLOSED means posted to accounts.
+              {t("Click a row for the delivery pipeline, vehicle journey and site receipt. CLOSED means posted to accounts.")}
             </p>
           </>
         )

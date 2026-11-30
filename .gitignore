@@ -86,3 +86,4 @@ dev.log
 
 # cloud credentials (local copy that survives sandbox boots - never commit)
 /.env.cloud
+scripts/i18n-progress.json

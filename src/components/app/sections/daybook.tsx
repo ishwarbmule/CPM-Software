@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, canDecide, isAuditorOf, isManagerOf, type SectionProps } from "./workbench";
 
 type LedgerRow = {
@@ -49,13 +50,14 @@ function TypeChip({ type }: { type: string }) {
       }`}
     >
       {inflow ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-      {inflow ? "INFLOW" : "OUTFLOW"}
+      {t(inflow ? "INFLOW" : "OUTFLOW")}
     </span>
   );
 }
 
 /** SECTION: Daybook. Left = new journal entry, right = this project's daybook history grouped by date. */
 export function DaybookSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
   const canCreate = canDecide(session) && !readOnly;
   const [rows, setRows] = useState<LedgerRow[] | null>(null);
@@ -73,7 +75,7 @@ export function DaybookSection({ session, projectId }: SectionProps) {
       const d = await api<{ entries: LedgerRow[] }>(`/api/ledger?projectId=${projectId}`);
       setRows(d.entries);
     } catch {
-      toast.error("Could not load the daybook");
+      toast.error(t("Could not load the daybook"));
     }
   }, [projectId]);
 
@@ -96,13 +98,13 @@ export function DaybookSection({ session, projectId }: SectionProps) {
           narration: narration.trim() || undefined,
         }),
       });
-      toast.success("Daybook entry saved");
+      toast.success(t("Daybook entry saved"));
       setAccountHead("");
       setAmount("");
       setNarration("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not save the entry");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not save the entry"));
     } finally {
       setBusy(false);
     }
@@ -111,7 +113,7 @@ export function DaybookSection({ session, projectId }: SectionProps) {
   if (isManagerOf(session)) {
     return (
       <p className="text-sm text-muted-foreground bg-card rounded-xl border border-border px-4 py-6 text-center">
-        The finance module is not part of the manager permission set.
+        {t("The finance module is not part of the manager permission set.")}
       </p>
     );
   }
@@ -143,49 +145,49 @@ export function DaybookSection({ session, projectId }: SectionProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3">
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-44">
-          <p className="text-xs text-muted-foreground">Inflows (this project)</p>
+          <p className="text-xs text-muted-foreground">{t("Inflows (this project)")}</p>
           <p className="text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{money(inflowTotal)}</p>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-44">
-          <p className="text-xs text-muted-foreground">Outflows (this project)</p>
+          <p className="text-xs text-muted-foreground">{t("Outflows (this project)")}</p>
           <p className="text-lg font-bold tabular-nums text-red-700 dark:text-red-300">{money(outflowTotal)}</p>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-44">
-          <p className="text-xs text-muted-foreground">Net position</p>
+          <p className="text-xs text-muted-foreground">{t("Net position")}</p>
           <p className={`text-lg font-bold tabular-nums ${inflowTotal - outflowTotal >= 0 ? "text-foreground" : "text-red-700 dark:text-red-300"}`}>
             {money(inflowTotal - outflowTotal)}
           </p>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-32">
-          <p className="text-xs text-muted-foreground">Entries on record</p>
+          <p className="text-xs text-muted-foreground">{t("Entries on record")}</p>
           <p className="text-lg font-bold tabular-nums text-foreground">{rows.length}</p>
         </div>
       </div>
 
       <Workbench
-        formTitle="New journal entry"
-        historyTitle="Daybook history"
+        formTitle={t("New journal entry")}
+        historyTitle={t("Daybook history")}
         historyCount={rows.length}
         form={
           canCreate ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Date">
+                <Field label={t("Date")}>
                   <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
                 </Field>
-                <Field label="Type">
+                <Field label={t("Type")}>
                   <Select value={type} onValueChange={setType}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="OUTFLOW">Outflow (expense)</SelectItem>
-                      <SelectItem value="INFLOW">Inflow (receipt)</SelectItem>
+                      <SelectItem value="OUTFLOW">{t("Outflow (expense)")}</SelectItem>
+                      <SelectItem value="INFLOW">{t("Inflow (receipt)")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
               </div>
-              <Field label="Category">
+              <Field label={t("Category")}>
                 <Select value={category} onValueChange={setCategory}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -193,20 +195,20 @@ export function DaybookSection({ session, projectId }: SectionProps) {
                   <SelectContent>
                     {Object.entries(CAT_LABELS).map(([k, v]) => (
                       <SelectItem key={k} value={k}>
-                        {v}
+                        {t(v)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Account head" hint="e.g. Cement purchase - Bhor Agency">
+              <Field label={t("Account head")} hint={t("e.g. Cement purchase - Bhor Agency")}>
                 <Input
                   value={accountHead}
                   onChange={(e) => setAccountHead(e.target.value)}
-                  placeholder="What is this entry for?"
+                  placeholder={t("What is this entry for?")}
                 />
               </Field>
-              <Field label="Amount (Rs)">
+              <Field label={t("Amount (Rs)")}>
                 <Input
                   type="number"
                   value={amount}
@@ -215,11 +217,11 @@ export function DaybookSection({ session, projectId }: SectionProps) {
                   min="0"
                 />
               </Field>
-              <Field label="Narration (optional)">
+              <Field label={t("Narration (optional)")}>
                 <Input
                   value={narration}
                   onChange={(e) => setNarration(e.target.value)}
-                  placeholder="Short note"
+                  placeholder={t("Short note")}
                 />
               </Field>
               <Button
@@ -227,18 +229,17 @@ export function DaybookSection({ session, projectId }: SectionProps) {
                 disabled={busy || !valid}
                 className="w-full h-11 bg-blue-800 hover:bg-blue-900"
               >
-                {busy ? "Saving..." : "Save entry"}
+                {busy ? t("Saving...") : t("Save entry")}
               </Button>
               <p className="text-[11px] text-muted-foreground/70">
-                The entry is booked against this project. Voucher numbers are auto-generated (RCT- / PAY- series). Financial entries are
-                immutable — mistakes are corrected with reversal entries, never edits or deletes.
+                {t("The entry is booked against this project. Voucher numbers are auto-generated (RCT- / PAY- series). Financial entries are immutable — mistakes are corrected with reversal entries, never edits or deletes.")}
               </p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground py-6 text-center">
               {readOnly
-                ? "Auditor view: daybook entries are recorded by the CEO or Finance."
-                : "Daybook entries are recorded by the CEO or Finance."}
+                ? t("Auditor view: daybook entries are recorded by the CEO or Finance.")
+                : t("Daybook entries are recorded by the CEO or Finance.")}
             </p>
           )
         }
@@ -246,7 +247,7 @@ export function DaybookSection({ session, projectId }: SectionProps) {
           rows.length === 0 ? (
             <div className="p-10 text-center">
               <TrendingUp className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">No daybook entries yet for this project.</p>
+              <p className="text-sm text-muted-foreground">{t("No daybook entries yet for this project.")}</p>
             </div>
           ) : (
             <div className="divide-y divide-border/60">
@@ -287,7 +288,7 @@ export function DaybookSection({ session, projectId }: SectionProps) {
                             </div>
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                               <TypeChip type={r.type} />
-                              <span className="text-xs text-muted-foreground">{CAT_LABELS[r.category] ?? r.category}</span>
+                              <span className="text-xs text-muted-foreground">{t(CAT_LABELS[r.category] ?? r.category)}</span>
                               {r.voucherNo && (
                                 <>
                                   <span className="text-muted-foreground/50">&bull;</span>
@@ -305,14 +306,14 @@ export function DaybookSection({ session, projectId }: SectionProps) {
               })}
               <div className="px-4 py-3 bg-muted/50 border-t border-border flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="font-semibold text-muted-foreground">
-                  Totals — {rows.length} entr{rows.length === 1 ? "y" : "ies"}
+                  {t("Totals")} — {rows.length} {rows.length === 1 ? t("entry") : t("entries")}
                 </span>
                 <span className="tabular-nums">
                   <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{money(inflowTotal)}</span>
-                  <span className="text-muted-foreground/70 mx-1.5">in</span>
+                  <span className="text-muted-foreground/70 mx-1.5">{t("in")}</span>
                   <span className="text-red-700 dark:text-red-300 font-semibold">{money(outflowTotal)}</span>
-                  <span className="text-muted-foreground/70 mx-1.5">out</span>
-                  <span className="font-semibold text-foreground">net {money(inflowTotal - outflowTotal)}</span>
+                  <span className="text-muted-foreground/70 mx-1.5">{t("out")}</span>
+                  <span className="font-semibold text-foreground">{t("net")} {money(inflowTotal - outflowTotal)}</span>
                 </span>
               </div>
             </div>

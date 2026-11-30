@@ -37,8 +37,14 @@ const SHIFT_STYLES: Record<string, string> = {
   NIGHT: "bg-muted text-foreground border border-border",
 };
 
+const SHIFT_LABELS: Record<string, string> = {
+  DAY: "Day",
+  NIGHT: "Night",
+};
+
 /** SECTION: Labor Attendance - daily hazri headcount by labor category. */
 export function LaborAttendanceSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const role = session.user?.role ?? "";
   const canEnter = role === "CEO" || role === "MANAGER";
 
@@ -57,7 +63,7 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
       const d = await api<AttendanceResponse>(`/api/attendance?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load attendance records");
+      toast.error(t("Could not load attendance records"));
     }
   }, [projectId]);
 
@@ -91,12 +97,12 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
           ...(note.trim() ? { note: note.trim() } : {}),
         }),
       });
-      toast.success(`Attendance saved - ${total} workers`);
+      toast.success(t("Attendance saved - {n} workers").replace("{n}", String(total)));
       setCounts({});
       setNote("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not save attendance");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not save attendance"));
     } finally {
       setBusy(false);
     }
@@ -126,32 +132,32 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="Log labor attendance"
-      historyTitle="Attendance history"
+      formTitle={t("Log labor attendance")}
+      historyTitle={t("Attendance history")}
       historyCount={data.records.length}
       form={
         canEnter ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Date">
+              <Field label={t("Date")}>
                 <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </Field>
-              <Field label="Shift">
+              <Field label={t("Shift")}>
                 <Select value={shift} onValueChange={setShift}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="DAY">Day</SelectItem>
-                    <SelectItem value="NIGHT">Night</SelectItem>
+                    <SelectItem value="DAY">{t("Day")}</SelectItem>
+                    <SelectItem value="NIGHT">{t("Night")}</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
             </div>
-            <Field label="Headcount by category">
+            <Field label={t("Headcount by category")}>
               <div className="border border-border rounded-lg divide-y divide-border/60 max-h-44 overflow-y-auto scroll-slim">
                 {categories.length === 0 && (
-                  <p className="px-3 py-2 text-xs text-muted-foreground/70">Loading categories...</p>
+                  <p className="px-3 py-2 text-xs text-muted-foreground/70">{t("Loading categories...")}</p>
                 )}
                 {categories.map((c) => (
                   <div key={c.id} className="flex items-center justify-between px-3 py-1.5">
@@ -172,13 +178,13 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
               </div>
             </Field>
             <p className="text-xs text-muted-foreground">
-              Total: <span className="font-semibold tabular-nums text-foreground">{total}</span> workers
+              {t("Total:")} <span className="font-semibold tabular-nums text-foreground">{total}</span> {t("workers")}
             </p>
-            <Field label="Note (optional)">
+            <Field label={t("Note (optional)")}>
               <Input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Anything the office should know"
+                placeholder={t("Anything the office should know")}
               />
             </Field>
             <Button
@@ -186,12 +192,12 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
               disabled={busy || total === 0}
               className="w-full h-11 bg-blue-800 hover:bg-blue-900"
             >
-              {busy ? "Saving..." : `Submit attendance (${total} workers)`}
+              {busy ? t("Saving...") : t("Submit attendance ({n} workers)").replace("{n}", String(total))}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Read-only view: attendance is logged by the CEO, Manager or the site team from the field app.
+            {t("Read-only view: attendance is logged by the CEO, Manager or the site team from the field app.")}
           </p>
         )
       }
@@ -199,7 +205,7 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
         data.records.length === 0 ? (
           <div className="p-10 text-center">
             <Users className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No attendance records yet for this project.</p>
+            <p className="text-sm text-muted-foreground">{t("No attendance records yet for this project.")}</p>
           </div>
         ) : (
           <div className="px-4 py-3 space-y-4">
@@ -210,7 +216,7 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
                   <div className="flex items-center justify-between gap-2 border-b border-border pb-1.5 mb-2">
                     <p className="text-xs font-semibold text-foreground">{fmtDate(dayKey)}</p>
                     <span className="text-[11px] font-medium text-muted-foreground bg-muted rounded-full px-2 py-0.5 tabular-nums">
-                      {dayTotal} workers
+                      {dayTotal} {t("workers")}
                     </span>
                   </div>
                   <ul className="space-y-2">
@@ -222,19 +228,19 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
                               <span
                                 className={`text-[10px] font-medium rounded-full px-2 py-0.5 ${SHIFT_STYLES[r.shift] ?? "bg-muted text-muted-foreground border border-border"}`}
                               >
-                                {r.shift} shift
+                                {t(SHIFT_LABELS[r.shift] ?? r.shift)} {t("shift")}
                               </span>
                               <span className="text-sm font-semibold text-foreground tabular-nums">
-                                {r.totalWorkers} workers
+                                {r.totalWorkers} {t("workers")}
                               </span>
                             </div>
                             <p className="text-xs text-muted-foreground mt-1">
                               {Object.entries(r.counts)
                                 .filter(([, v]) => v > 0)
                                 .map(([k, v]) => `${k}: ${v}`)
-                                .join(", ") || "no breakdown"}
+                                .join(", ") || t("no breakdown")}
                             </p>
-                            {r.note && <p className="text-xs text-muted-foreground mt-0.5">Note: {r.note}</p>}
+                            {r.note && <p className="text-xs text-muted-foreground mt-0.5">{t("Note:")} {r.note}</p>}
                           </div>
                           {r.groupPhotoUrl ? (
                             <img
@@ -244,7 +250,7 @@ export function LaborAttendanceSection({ session, projectId }: SectionProps) {
                             />
                           ) : (
                             <span className="text-[10px] text-muted-foreground/70 border border-dashed border-border rounded-md px-2 py-1.5 shrink-0">
-                              Office entry
+                              {t("Office entry")}
                             </span>
                           )}
                         </div>

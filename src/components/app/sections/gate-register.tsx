@@ -15,6 +15,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { ArrowDownToLine, ArrowUpFromLine, Truck } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type GatePassRow = {
@@ -45,6 +46,7 @@ const TYPE_STYLES: Record<string, string> = {
 
 /** SECTION: Gate Register - every vehicle movement in and out of site, with weighbridge weights. */
 export function GateRegisterSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const role = session.user?.role ?? "";
   const canEnter = role === "CEO" || role === "FINANCE" || role === "MANAGER";
 
@@ -66,7 +68,7 @@ export function GateRegisterSection({ session, projectId }: SectionProps) {
       const d = await api<GatePassResponse>(`/api/gate-passes?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load gate passes");
+      toast.error(t("Could not load gate passes"));
     }
   }, [projectId]);
 
@@ -104,8 +106,8 @@ export function GateRegisterSection({ session, projectId }: SectionProps) {
       });
       toast.success(
         type === "INWARD"
-          ? `Inward pass ${d.gatePass.passNumber} registered`
-          : `Outward pass ${d.gatePass.passNumber} sent for approval`
+          ? t("Inward pass {x} registered").replace("{x}", d.gatePass.passNumber)
+          : t("Outward pass {x} sent for approval").replace("{x}", d.gatePass.passNumber)
       );
       setType("INWARD");
       setVehicleNumber("");
@@ -117,7 +119,7 @@ export function GateRegisterSection({ session, projectId }: SectionProps) {
       setNetWeight("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not register the gate pass");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not register the gate pass"));
     } finally {
       setBusy(false);
     }
@@ -143,13 +145,13 @@ export function GateRegisterSection({ session, projectId }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="Register gate pass"
-      historyTitle="Gate pass history"
+      formTitle={t("Register gate pass")}
+      historyTitle={t("Gate pass history")}
       historyCount={data.gatePasses.length}
       form={
         canEnter ? (
           <div className="space-y-4">
-            <Field label="Type">
+            <Field label={t("Type")}>
               <Select value={type} onValueChange={setType}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -157,12 +159,12 @@ export function GateRegisterSection({ session, projectId }: SectionProps) {
                 <SelectContent>
                   <SelectItem value="INWARD">
                     <span className="flex items-center gap-1.5">
-                      <ArrowDownToLine className="h-3.5 w-3.5" /> Inward (material receiving)
+                      <ArrowDownToLine className="h-3.5 w-3.5" /> {t("Inward (material receiving)")}
                     </span>
                   </SelectItem>
                   <SelectItem value="OUTWARD">
                     <span className="flex items-center gap-1.5">
-                      <ArrowUpFromLine className="h-3.5 w-3.5" /> Outward (material dispatch)
+                      <ArrowUpFromLine className="h-3.5 w-3.5" /> {t("Outward (material dispatch)")}
                     </span>
                   </SelectItem>
                 </SelectContent>
@@ -170,68 +172,68 @@ export function GateRegisterSection({ session, projectId }: SectionProps) {
             </Field>
             {type === "OUTWARD" && (
               <p className="rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 px-3 py-2 text-xs">
-                Outward passes are created as PENDING APPROVAL. The vehicle can exit only after the admin approves it.
+                {t("Outward passes are created as PENDING APPROVAL. The vehicle can exit only after the admin approves it.")}
               </p>
             )}
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Vehicle number">
+              <Field label={t("Vehicle number")}>
                 <Input
                   value={vehicleNumber}
                   onChange={(e) => setVehicleNumber(e.target.value.toUpperCase())}
                   placeholder="MH12AB1234"
                 />
               </Field>
-              <Field label="Party">
-                <Input value={party} onChange={(e) => setParty(e.target.value)} placeholder="Supplier / transporter" />
+              <Field label={t("Party")}>
+                <Input value={party} onChange={(e) => setParty(e.target.value)} placeholder={t("Supplier / transporter")} />
               </Field>
             </div>
-            <Field label="Material">
+            <Field label={t("Material")}>
               <Input
                 value={material}
                 onChange={(e) => setMaterial(e.target.value)}
-                placeholder="e.g. Cement OPC 53 (bulk)"
+                placeholder={t("e.g. Cement OPC 53 (bulk)")}
               />
             </Field>
             {type === "OUTWARD" && (
-              <Field label="Purpose (outward)">
+              <Field label={t("Purpose (outward)")}>
                 <Input
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  placeholder="e.g. Return of empty bags to vendor"
+                  placeholder={t("e.g. Return of empty bags to vendor")}
                 />
               </Field>
             )}
             <div className="grid grid-cols-3 gap-3">
-              <Field label="Gross (kg)">
+              <Field label={t("Gross (kg)")}>
                 <Input type="number" value={grossWeight} onChange={(e) => setGrossWeight(e.target.value)} placeholder="0" min="0" />
               </Field>
-              <Field label="Tare (kg)">
+              <Field label={t("Tare (kg)")}>
                 <Input type="number" value={tareWeight} onChange={(e) => setTareWeight(e.target.value)} placeholder="0" min="0" />
               </Field>
-              <Field label="Net (kg)">
+              <Field label={t("Net (kg)")}>
                 <Input
                   type="number"
                   value={netWeight}
                   onChange={(e) => setNetWeight(e.target.value)}
-                  placeholder="auto"
+                  placeholder={t("auto")}
                   min="0"
                 />
               </Field>
             </div>
             {computedNet != null && (
-              <p className="text-[11px] text-muted-foreground/70">Net auto-filled: gross &minus; tare from the weighbridge slip.</p>
+              <p className="text-[11px] text-muted-foreground/70">{t("Net auto-filled: gross − tare from the weighbridge slip.")}</p>
             )}
             <Button
               onClick={registerPass}
               disabled={busy || !passValid}
               className="w-full h-11 bg-blue-800 hover:bg-blue-900"
             >
-              {busy ? "Registering..." : type === "INWARD" ? "Register inward pass" : "Send outward pass for approval"}
+              {busy ? t("Registering...") : type === "INWARD" ? t("Register inward pass") : t("Send outward pass for approval")}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Read-only view: gate passes are registered by the CEO, Finance or Manager at the weighbridge.
+            {t("Read-only view: gate passes are registered by the CEO, Finance or Manager at the weighbridge.")}
           </p>
         )
       }
@@ -239,7 +241,7 @@ export function GateRegisterSection({ session, projectId }: SectionProps) {
         data.gatePasses.length === 0 ? (
           <div className="p-10 text-center">
             <Truck className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No gate passes yet. Register the first vehicle at the weighbridge.</p>
+            <p className="text-sm text-muted-foreground">{t("No gate passes yet. Register the first vehicle at the weighbridge.")}</p>
           </div>
         ) : (
           <ul className="divide-y divide-border/60">
@@ -268,15 +270,15 @@ export function GateRegisterSection({ session, projectId }: SectionProps) {
                         {r.purpose ? ` - ${r.purpose}` : ""}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1 tabular-nums flex flex-wrap gap-x-3">
-                        <span>Gross: {r.grossWeight != null ? `${r.grossWeight.toLocaleString("en-IN")} kg` : "-"}</span>
-                        <span>Tare: {r.tareWeight != null ? `${r.tareWeight.toLocaleString("en-IN")} kg` : "-"}</span>
+                        <span>{t("Gross:")} {r.grossWeight != null ? `${r.grossWeight.toLocaleString("en-IN")} kg` : "-"}</span>
+                        <span>{t("Tare:")} {r.tareWeight != null ? `${r.tareWeight.toLocaleString("en-IN")} kg` : "-"}</span>
                         <span className="font-medium text-foreground">
-                          Net: {net != null ? `${net.toLocaleString("en-IN")} kg` : "-"}
+                          {t("Net:")} {net != null ? `${net.toLocaleString("en-IN")} kg` : "-"}
                         </span>
                       </p>
                       {pendingOut && (
                         <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-1">
-                          Pending approval - the vehicle exits only after the admin approves it.
+                          {t("Pending approval - the vehicle exits only after the admin approves it.")}
                         </p>
                       )}
                     </div>

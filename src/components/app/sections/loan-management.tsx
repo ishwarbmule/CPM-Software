@@ -23,6 +23,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { CalendarClock, Landmark } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type LoanEmiRow = {
@@ -84,6 +85,7 @@ function isOverdue(dueDate: string): boolean {
 
 /** SECTION: Loan management (firm level). Left = add loan, right = loan register with EMI schedules. */
 export function LoanManagementSection({ session }: SectionProps) {
+  const t = useT();
   const [data, setData] = useState<LoansResponse | null>(null);
   const [projects, setProjects] = useState<ProjectRef[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -114,7 +116,7 @@ export function LoanManagementSection({ session }: SectionProps) {
       setData(d);
       setLoadError(null);
     } catch (e) {
-      setLoadError(e instanceof ApiCallError ? e.message : "Could not load loans");
+      setLoadError(e instanceof ApiCallError ? e.message : t("Could not load loans"));
     }
   }, []);
 
@@ -151,7 +153,7 @@ export function LoanManagementSection({ session }: SectionProps) {
           notes: notes.trim() || undefined,
         }),
       });
-      toast.success("Loan created with EMI schedule");
+      toast.success(t("Loan created with EMI schedule"));
       setName("");
       setBankName("");
       setSanctionedAmount("");
@@ -163,7 +165,7 @@ export function LoanManagementSection({ session }: SectionProps) {
       setNotes("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not create the loan");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not create the loan"));
     } finally {
       setBusy(false);
     }
@@ -173,7 +175,7 @@ export function LoanManagementSection({ session }: SectionProps) {
     return (
       <div className="bg-card rounded-xl border border-border p-10 text-center max-w-lg mx-auto">
         <Landmark className="h-9 w-9 text-muted-foreground/50 mx-auto mb-3" />
-        <p className="text-sm font-medium text-foreground">Loan management is restricted</p>
+        <p className="text-sm font-medium text-foreground">{t("Loan management is restricted")}</p>
         <p className="text-sm text-muted-foreground mt-1">{loadError}</p>
       </div>
     );
@@ -202,17 +204,17 @@ export function LoanManagementSection({ session }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="Add loan"
-      historyTitle="Loan register"
+      formTitle={t("Add loan")}
+      historyTitle={t("Loan register")}
       historyCount={data.loans.length}
       form={
         canAdd ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Loan name">
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Excavator finance" />
+              <Field label={t("Loan name")}>
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("e.g. Excavator finance")} />
               </Field>
-              <Field label="Loan type">
+              <Field label={t("Loan type")}>
                 <Select value={loanType} onValueChange={setLoanType}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -220,7 +222,7 @@ export function LoanManagementSection({ session }: SectionProps) {
                   <SelectContent>
                     {Object.entries(LOAN_TYPE_LABELS).map(([k, v]) => (
                       <SelectItem key={k} value={k}>
-                        {v}
+                        {t(v)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -228,10 +230,10 @@ export function LoanManagementSection({ session }: SectionProps) {
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Bank name">
-                <Input value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="e.g. HDFC Bank" />
+              <Field label={t("Bank name")}>
+                <Input value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder={t("e.g. HDFC Bank")} />
               </Field>
-              <Field label="Sanctioned amount (Rs)">
+              <Field label={t("Sanctioned amount (Rs)")}>
                 <Input
                   type="number"
                   value={sanctionedAmount}
@@ -242,22 +244,22 @@ export function LoanManagementSection({ session }: SectionProps) {
               </Field>
             </div>
             <Field
-              label="Outstanding (optional)"
-              hint="Leave blank to start repaying the full sanctioned amount."
+              label={t("Outstanding (optional)")}
+              hint={t("Leave blank to start repaying the full sanctioned amount.")}
             >
               <Input
                 type="number"
                 value={outstanding}
                 onChange={(e) => setOutstanding(e.target.value)}
-                placeholder="Defaults to sanctioned amount"
+                placeholder={t("Defaults to sanctioned amount")}
                 min="0"
               />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Interest rate (% p.a.)">
+              <Field label={t("Interest rate (% p.a.)")}>
                 <Input type="number" value={interestRate} onChange={(e) => setInterestRate(e.target.value)} min="0" />
               </Field>
-              <Field label="EMI amount (Rs)">
+              <Field label={t("EMI amount (Rs)")}>
                 <Input
                   type="number"
                   value={emiAmount}
@@ -268,7 +270,7 @@ export function LoanManagementSection({ session }: SectionProps) {
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="EMI due day (1-28)">
+              <Field label={t("EMI due day (1-28)")}>
                 <Input
                   type="number"
                   min={1}
@@ -277,27 +279,27 @@ export function LoanManagementSection({ session }: SectionProps) {
                   onChange={(e) => setEmiDueDay(e.target.value)}
                 />
               </Field>
-              <Field label="Tenure (months)">
+              <Field label={t("Tenure (months)")}>
                 <Input
                   type="number"
                   value={tenureMonths}
                   onChange={(e) => setTenureMonths(e.target.value)}
-                  placeholder="e.g. 60"
+                  placeholder={t("e.g. 60")}
                   min="1"
                 />
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Start date">
+              <Field label={t("Start date")}>
                 <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
               </Field>
-              <Field label="Linked project (optional)">
+              <Field label={t("Linked project (optional)")}>
                 <Select value={linkedProjectId} onValueChange={setLinkedProjectId}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Firm level" />
+                    <SelectValue placeholder={t("Firm level")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="FIRM">Firm level</SelectItem>
+                    <SelectItem value="FIRM">{t("Firm level")}</SelectItem>
                     {projects.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
                         {p.name}
@@ -308,28 +310,27 @@ export function LoanManagementSection({ session }: SectionProps) {
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Collateral">
-                <Input value={collateral} onChange={(e) => setCollateral(e.target.value)} placeholder="e.g. JCB 3DX" />
+              <Field label={t("Collateral")}>
+                <Input value={collateral} onChange={(e) => setCollateral(e.target.value)} placeholder={t("e.g. JCB 3DX")} />
               </Field>
-              <Field label="Notes">
-                <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Short note" />
+              <Field label={t("Notes")}>
+                <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("Short note")} />
               </Field>
             </div>
             <p className="text-xs text-muted-foreground">
-              An EMI schedule is generated automatically: interest on the reducing balance, the last EMI
-              clears whatever remains.
+              {t("An EMI schedule is generated automatically: interest on the reducing balance, the last EMI clears whatever remains.")}
             </p>
             <Button
               onClick={save}
               disabled={busy || !formValid}
               className="w-full h-11 bg-blue-800 hover:bg-blue-900"
             >
-              {busy ? "Creating..." : "Create loan"}
+              {busy ? t("Creating...") : t("Create loan")}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Loans are recorded by the CEO or Finance.
+            {t("Loans are recorded by the CEO or Finance.")}
           </p>
         )
       }
@@ -337,19 +338,19 @@ export function LoanManagementSection({ session }: SectionProps) {
         <div className="p-4 space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="rounded-lg border border-border px-3 py-2.5">
-              <p className="text-xs text-muted-foreground">Total sanctioned</p>
+              <p className="text-xs text-muted-foreground">{t("Total sanctioned")}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
                 {compactMoney(data.totals.sanctioned)}
               </p>
             </div>
             <div className="rounded-lg border border-border px-3 py-2.5">
-              <p className="text-xs text-muted-foreground">Total outstanding</p>
+              <p className="text-xs text-muted-foreground">{t("Total outstanding")}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
                 {compactMoney(data.totals.outstanding)}
               </p>
             </div>
             <div className="rounded-lg border border-border px-3 py-2.5">
-              <p className="text-xs text-muted-foreground">Monthly EMI outflow (active loans)</p>
+              <p className="text-xs text-muted-foreground">{t("Monthly EMI outflow (active loans)")}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
                 {compactMoney(data.totals.monthlyEmi)}
               </p>
@@ -360,23 +361,23 @@ export function LoanManagementSection({ session }: SectionProps) {
             <table className="w-full text-sm tabular-nums">
               <thead className="bg-muted/50 text-muted-foreground">
                 <tr>
-                  <th className="text-left font-medium px-3 py-2">Loan</th>
-                  <th className="text-left font-medium px-3 py-2 hidden md:table-cell">Bank</th>
-                  <th className="text-right font-medium px-3 py-2">Sanctioned</th>
-                  <th className="text-right font-medium px-3 py-2">Outstanding</th>
-                  <th className="text-right font-medium px-3 py-2 hidden sm:table-cell">Rate</th>
-                  <th className="text-right font-medium px-3 py-2">EMI</th>
-                  <th className="text-center font-medium px-3 py-2 hidden sm:table-cell">Due day</th>
-                  <th className="text-right font-medium px-3 py-2 hidden md:table-cell">Tenure</th>
-                  <th className="text-left font-medium px-3 py-2">Status</th>
-                  <th className="text-right font-medium px-3 py-2">Schedule</th>
+                  <th className="text-left font-medium px-3 py-2">{t("Loan")}</th>
+                  <th className="text-left font-medium px-3 py-2 hidden md:table-cell">{t("Bank")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("Sanctioned")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("Outstanding")}</th>
+                  <th className="text-right font-medium px-3 py-2 hidden sm:table-cell">{t("Rate")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("EMI")}</th>
+                  <th className="text-center font-medium px-3 py-2 hidden sm:table-cell">{t("Due day")}</th>
+                  <th className="text-right font-medium px-3 py-2 hidden md:table-cell">{t("Tenure")}</th>
+                  <th className="text-left font-medium px-3 py-2">{t("Status")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("Schedule")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {data.loans.length === 0 && (
                   <tr>
                     <td colSpan={10} className="text-center px-3 py-8 text-muted-foreground">
-                      No loans yet. Record term loans, equipment finance and working-capital limits here.
+                      {t("No loans yet. Record term loans, equipment finance and working-capital limits here.")}
                     </td>
                   </tr>
                 )}
@@ -384,7 +385,7 @@ export function LoanManagementSection({ session }: SectionProps) {
                   <tr key={l.id} className="hover:bg-muted">
                     <td className="px-3 py-2.5">
                       <p className="font-medium text-foreground">{l.name}</p>
-                      <p className="text-xs text-muted-foreground">{LOAN_TYPE_LABELS[l.loanType] ?? l.loanType}</p>
+                      <p className="text-xs text-muted-foreground">{t(LOAN_TYPE_LABELS[l.loanType] ?? l.loanType)}</p>
                     </td>
                     <td className="px-3 py-2.5 text-muted-foreground hidden md:table-cell">{l.bankName}</td>
                     <td className="px-3 py-2.5 text-right">{compactMoney(l.sanctionedAmount)}</td>
@@ -394,7 +395,7 @@ export function LoanManagementSection({ session }: SectionProps) {
                     <td className="px-3 py-2.5 text-right text-muted-foreground hidden sm:table-cell">{l.interestRate}%</td>
                     <td className="px-3 py-2.5 text-right">{compactMoney(l.emiAmount)}</td>
                     <td className="px-3 py-2.5 text-center text-muted-foreground hidden sm:table-cell">{l.emiDueDay}</td>
-                    <td className="px-3 py-2.5 text-right text-muted-foreground hidden md:table-cell">{l.tenureMonths} mo</td>
+                    <td className="px-3 py-2.5 text-right text-muted-foreground hidden md:table-cell">{l.tenureMonths} {t("mo")}</td>
                     <td className="px-3 py-2.5">
                       <StatusBadge status={l.status} />
                     </td>
@@ -407,8 +408,7 @@ export function LoanManagementSection({ session }: SectionProps) {
             </table>
           </div>
           <p className="text-xs text-muted-foreground/70">
-            Each loan carries an auto-generated EMI schedule (reducing-balance interest). Paying an EMI
-            reduces the outstanding by its principal part.
+            {t("Each loan carries an auto-generated EMI schedule (reducing-balance interest). Paying an EMI reduces the outstanding by its principal part.")}
           </p>
         </div>
       }
@@ -425,6 +425,7 @@ function ScheduleDialog({
   canPay: boolean;
   onPaid: () => void;
 }) {
+  const t = useT();
   const [busyId, setBusyId] = useState<string | null>(null);
   const paidCount = loan.emis.filter((e) => e.isPaid).length;
 
@@ -435,10 +436,10 @@ function ScheduleDialog({
         method: "PATCH",
         body: JSON.stringify({ action: "PAY_EMI", emiId }),
       });
-      toast.success(`EMI payment recorded for ${loan.name}`);
+      toast.success(`${t("EMI payment recorded for")} ${loan.name}`);
       onPaid();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not record the EMI payment");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not record the EMI payment"));
     } finally {
       setBusyId(null);
     }
@@ -448,17 +449,17 @@ function ScheduleDialog({
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 gap-1.5">
-          <CalendarClock className="h-3.5 w-3.5" /> View schedule
+          <CalendarClock className="h-3.5 w-3.5" /> {t("View schedule")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>EMI schedule &mdash; {loan.name}</DialogTitle>
+          <DialogTitle>{t("EMI schedule")} &mdash; {loan.name}</DialogTitle>
         </DialogHeader>
         <p className="text-xs text-muted-foreground">
-          {loan.bankName} &middot; {LOAN_TYPE_LABELS[loan.loanType] ?? loan.loanType} &middot;{" "}
-          {compactMoney(loan.sanctionedAmount)} sanctioned &middot; {paidCount}/{loan.tenureMonths} EMIs paid
-          {loan.collateral ? ` \u00B7 Collateral: ${loan.collateral}` : ""}
+          {loan.bankName} &middot; {t(LOAN_TYPE_LABELS[loan.loanType] ?? loan.loanType)} &middot;{" "}
+          {compactMoney(loan.sanctionedAmount)} {t("sanctioned")} &middot; {paidCount}/{loan.tenureMonths} {t("EMIs paid")}
+          {loan.collateral ? ` \u00B7 ${t("Collateral:")} ${loan.collateral}` : ""}
           {loan.notes ? ` \u00B7 ${loan.notes}` : ""}
         </p>
         <div className="bg-card border border-border rounded-lg overflow-hidden">
@@ -466,13 +467,13 @@ function ScheduleDialog({
             <table className="w-full text-sm tabular-nums">
               <thead className="bg-muted/50 text-muted-foreground sticky top-0">
                 <tr>
-                  <th className="text-left font-medium px-3 py-2">EMI</th>
-                  <th className="text-left font-medium px-3 py-2">Due date</th>
-                  <th className="text-right font-medium px-3 py-2">Amount</th>
-                  <th className="text-right font-medium px-3 py-2">Principal</th>
-                  <th className="text-right font-medium px-3 py-2">Interest</th>
-                  <th className="text-left font-medium px-3 py-2">Status</th>
-                  {canPay && <th className="text-right font-medium px-3 py-2">Action</th>}
+                  <th className="text-left font-medium px-3 py-2">{t("EMI")}</th>
+                  <th className="text-left font-medium px-3 py-2">{t("Due date")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("Amount")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("Principal")}</th>
+                  <th className="text-right font-medium px-3 py-2">{t("Interest")}</th>
+                  <th className="text-left font-medium px-3 py-2">{t("Status")}</th>
+                  {canPay && <th className="text-right font-medium px-3 py-2">{t("Action")}</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -493,15 +494,15 @@ function ScheduleDialog({
                       <td className="px-3 py-2">
                         {e.isPaid ? (
                           <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/15">
-                            Paid{e.paidDate ? ` \u00B7 ${fmtDate(e.paidDate)}` : ""}
+                            {t("Paid")}{e.paidDate ? ` \u00B7 ${fmtDate(e.paidDate)}` : ""}
                           </Badge>
                         ) : overdue ? (
                           <Badge className="bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30 hover:bg-red-500/15">
-                            Overdue
+                            {t("Overdue")}
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="bg-muted/50 text-muted-foreground">
-                            Unpaid
+                            {t("Unpaid")}
                           </Badge>
                         )}
                       </td>
@@ -514,7 +515,7 @@ function ScheduleDialog({
                               disabled={busyId === e.id}
                               onClick={() => payEmi(e.id)}
                             >
-                              {busyId === e.id ? "Paying..." : "Pay EMI"}
+                              {busyId === e.id ? t("Paying...") : t("Pay EMI")}
                             </Button>
                           )}
                         </td>
@@ -528,7 +529,7 @@ function ScheduleDialog({
         </div>
         {!canPay && (
           <p className="text-xs text-muted-foreground/70">
-            EMI payments are recorded by the CEO or Finance.
+            {t("EMI payments are recorded by the CEO or Finance.")}
           </p>
         )}
       </DialogContent>

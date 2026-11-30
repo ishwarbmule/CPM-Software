@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Landmark, PiggyBank, Unlock } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Workbench, type SectionProps } from "./workbench";
 
 type InvoiceRow = {
@@ -70,6 +71,7 @@ function StatCard({
  *  left column explains the policy instead of inventing endpoints; the right column lists the retention
  *  ledger derived from bills that carry retention. */
 export function RetentionEmdSection({ projectId }: SectionProps) {
+  const t = useT();
   const [invoices, setInvoices] = useState<InvoiceRow[] | null>(null);
   const [endDate, setEndDate] = useState<string | null>(null);
 
@@ -82,7 +84,7 @@ export function RetentionEmdSection({ projectId }: SectionProps) {
       setInvoices(inv.invoices);
       setEndDate(prj.projects.find((p) => p.id === projectId)?.endDate ?? null);
     } catch {
-      toast.error("Could not load retention data");
+      toast.error(t("Could not load retention data"));
     }
   }, [projectId]);
 
@@ -108,47 +110,45 @@ export function RetentionEmdSection({ projectId }: SectionProps) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3">
-        <StatCard icon={PiggyBank} label="Total retention held" value={compactMoney(held)} sub={`${withRetention.length} bill${withRetention.length === 1 ? "" : "s"} carrying retention`} />
-        <StatCard icon={Unlock} label="Released to date" value={compactMoney(released)} sub="Releases are not tracked in the system yet" />
-        <StatCard icon={Landmark} label="DLP ends" value={dlpEnd ? fmtDate(dlpEnd) : "-"} sub="12 months from project completion" />
+        <StatCard icon={PiggyBank} label={t("Total retention held")} value={compactMoney(held)} sub={t("{n} bills carrying retention").replace("{n}", String(withRetention.length))} />
+        <StatCard icon={Unlock} label={t("Released to date")} value={compactMoney(released)} sub={t("Releases are not tracked in the system yet")} />
+        <StatCard icon={Landmark} label={t("DLP ends")} value={dlpEnd ? fmtDate(dlpEnd) : "-"} sub={t("12 months from project completion")} />
       </div>
 
       <Workbench
-        formTitle="Retention & EMD policy"
-        historyTitle="Retention ledger"
+        formTitle={t("Retention & EMD policy")}
+        historyTitle={t("Retention ledger")}
         historyCount={withRetention.length}
         form={
           <div className="space-y-3 text-sm text-muted-foreground">
             <div className="rounded-lg bg-muted/50 border border-border px-3 py-3 space-y-1.5">
               <p className="text-xs font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
-                <PiggyBank className="h-3.5 w-3.5" /> Retention money
+                <PiggyBank className="h-3.5 w-3.5" /> {t("Retention money")}
               </p>
               <p className="text-xs leading-relaxed">
-                Clients hold back a slice of every running account bill (commonly 5-10%). It stays with them until the
-                defect liability period ends — in this firm that is assumed to be 12 months from project completion.
+                {t("Clients hold back a slice of every running account bill (commonly 5-10%). It stays with them until the defect liability period ends — in this firm that is assumed to be 12 months from project completion.")}
               </p>
               <p className="text-xs leading-relaxed">
                 {dlpEnd ? (
                   <>
-                    This project&apos;s DLP runs to <span className="font-semibold text-foreground">{fmtDate(dlpEnd)}</span>.
-                    Follow up with the client once it ends.
+                    {t("This project's DLP runs to {x}.").replace("{x}", fmtDate(dlpEnd))}{" "}
+                    {t("Follow up with the client once it ends.")}
                   </>
                 ) : (
-                  "Set a completion date on the project to see when retention should come back."
+                  t("Set a completion date on the project to see when retention should come back.")
                 )}
               </p>
             </div>
             <div className="rounded-lg bg-muted/50 border border-border px-3 py-3 space-y-1.5">
               <p className="text-xs font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
-                <Landmark className="h-3.5 w-3.5" /> EMD &amp; security deposits
+                <Landmark className="h-3.5 w-3.5" /> {t("EMD & security deposits")}
               </p>
               <p className="text-xs leading-relaxed">
-                Earnest money deposits and security deposits are tracked via project financials — no separate refund
-                ledger exists in the system yet, so releases are not recorded here.
+                {t("Earnest money deposits and security deposits are tracked via project financials — no separate refund ledger exists in the system yet, so releases are not recorded here.")}
               </p>
             </div>
             <p className="text-[11px] text-muted-foreground/70">
-              Retention is captured at billing time on each RA bill; no manual release entries are recorded by this section.
+              {t("Retention is captured at billing time on each RA bill; no manual release entries are recorded by this section.")}
             </p>
           </div>
         }
@@ -157,7 +157,7 @@ export function RetentionEmdSection({ projectId }: SectionProps) {
             <div className="p-10 text-center">
               <PiggyBank className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                No bills carry retention in this project yet. Retention appears here once clients deduct it at billing.
+                {t("No bills carry retention in this project yet. Retention appears here once clients deduct it at billing.")}
               </p>
             </div>
           ) : (
@@ -165,11 +165,11 @@ export function RetentionEmdSection({ projectId }: SectionProps) {
               <Table className="tabular-nums min-w-[640px]">
                 <TableHeader className="bg-muted/50 sticky top-0 z-10">
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="text-muted-foreground font-medium">Invoice no</TableHead>
-                    <TableHead className="text-muted-foreground font-medium text-right">Retention held</TableHead>
-                    <TableHead className="text-muted-foreground font-medium">Bill date</TableHead>
-                    <TableHead className="text-muted-foreground font-medium">Expected release</TableHead>
-                    <TableHead className="text-muted-foreground font-medium">Status</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Invoice no")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium text-right">{t("Retention held")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Bill date")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Expected release")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Status")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -182,11 +182,11 @@ export function RetentionEmdSection({ projectId }: SectionProps) {
                         <TableCell className="text-right font-medium text-foreground">{money(i.retentionAmount)}</TableCell>
                         <TableCell className="text-muted-foreground whitespace-nowrap">{fmtDate(i.invoiceDate)}</TableCell>
                         <TableCell className="text-muted-foreground whitespace-nowrap">
-                          {dlpEnd ? fmtDate(dlpEnd) : "Completion date not set"}
+                          {dlpEnd ? fmtDate(dlpEnd) : t("Completion date not set")}
                         </TableCell>
                         <TableCell>
                           <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${st.cls}`}>
-                            {st.label}
+                            {t(st.label)}
                           </span>
                         </TableCell>
                       </TableRow>
@@ -199,7 +199,7 @@ export function RetentionEmdSection({ projectId }: SectionProps) {
         }
       />
       <p className="text-xs text-muted-foreground/70">
-        Expected release assumes a 12-month defect liability period from the project&apos;s completion date. Bills past DLP are highlighted — pursue the client for the refund.
+        {t("Expected release assumes a 12-month defect liability period from the project's completion date. Bills past DLP are highlighted — pursue the client for the refund.")}
       </p>
     </div>
   );

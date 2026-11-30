@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { NotebookPen } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type WorkbookEntry = {
@@ -77,13 +78,14 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
   // Lightweight history filters
   const [memberFilter, setMemberFilter] = useState("ALL");
   const [dateFilter, setDateFilter] = useState("");
+  const t = useT();
 
   const load = useCallback(async () => {
     try {
       const d = await api<WorkbookResponse>(`/api/daily-workbook?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load the daily workbook");
+      toast.error(t("Could not load the daily workbook"));
     }
   }, [projectId]);
 
@@ -117,13 +119,13 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
           ...(isAdminSide && logFor !== "SELF" ? { userId: logFor } : {}),
         }),
       });
-      toast.success("Workbook entry added");
+      toast.success(t("Workbook entry added"));
       setWorkDone("");
       setLocation("");
       setRemarks("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not add the workbook entry");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not add the workbook entry"));
     } finally {
       setBusy(false);
     }
@@ -165,17 +167,17 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="New workbook entry"
-      historyTitle="Workbook history"
+      formTitle={t("New workbook entry")}
+      historyTitle={t("Workbook history")}
       historyCount={data.entries.length}
       form={
         isAdminSide ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Date">
+              <Field label={t("Date")}>
                 <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </Field>
-              <Field label="Work type">
+              <Field label={t("Work type")}>
                 <Select value={workType} onValueChange={setWorkType}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -183,29 +185,29 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
                   <SelectContent>
                     {WORK_TYPES.map(([k, label]) => (
                       <SelectItem key={k} value={k}>
-                        {label}
+                        {t(label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Field>
             </div>
-            <Field label="Log for" hint="Pick a team member to log their work on their behalf.">
+            <Field label={t("Log for")} hint={t("Pick a team member to log their work on their behalf.")}>
               <Select value={logFor} onValueChange={setLogFor}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Who did the work?" />
+                  <SelectValue placeholder={t("Who did the work?")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="SELF">Myself ({session.user?.name ?? "me"})</SelectItem>
-                  {team.map((t) => (
-                    <SelectItem key={t.userId} value={t.userId}>
-                      {t.name} - {ROLE_LABELS[t.role] ?? t.role}
+                  <SelectItem value="SELF">{t("Myself")} ({session.user?.name ?? "me"})</SelectItem>
+                  {team.map((m) => (
+                    <SelectItem key={m.userId} value={m.userId}>
+                      {m.name} - {ROLE_LABELS[m.role] ?? m.role}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Hours worked" hint="Between 0.5 and 24 hours.">
+            <Field label={t("Hours worked")} hint={t("Between 0.5 and 24 hours.")}>
               <Input
                 type="number"
                 value={hours}
@@ -215,27 +217,27 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
                 step="0.5"
               />
             </Field>
-            <Field label="Work done">
+            <Field label={t("Work done")}>
               <Textarea
                 value={workDone}
                 onChange={(e) => setWorkDone(e.target.value)}
-                placeholder="e.g. Casting of footing F-12, 3 columns tied and shuttered"
+                placeholder={t("e.g. Casting of footing F-12, 3 columns tied and shuttered")}
                 rows={3}
               />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Location (optional)">
+              <Field label={t("Location (optional)")}>
                 <Input
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Block A, ground floor"
+                  placeholder={t("e.g. Block A, ground floor")}
                 />
               </Field>
-              <Field label="Remarks (optional)">
+              <Field label={t("Remarks (optional)")}>
                 <Input
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}
-                  placeholder="Anything worth noting"
+                  placeholder={t("Anything worth noting")}
                 />
               </Field>
             </div>
@@ -244,12 +246,12 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
               disabled={busy || !entryValid}
               className="w-full h-11 bg-blue-800 hover:bg-blue-900"
             >
-              {busy ? "Saving..." : "Add workbook entry"}
+              {busy ? t("Saving...") : t("Add workbook entry")}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Read-only view: workbook entries are logged by the CEO, Manager or the team member from the field app.
+            {t("Read-only view: workbook entries are logged by the CEO, Manager or the team member from the field app.")}
           </p>
         )
       }
@@ -259,13 +261,13 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
           <div className="flex flex-wrap items-center gap-2">
             <Select value={memberFilter} onValueChange={setMemberFilter}>
               <SelectTrigger size="sm" className="w-[180px] bg-card" aria-label="Filter by member">
-                <SelectValue placeholder="All members" />
+                <SelectValue placeholder={t("All members")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">All members</SelectItem>
-                {team.map((t) => (
-                  <SelectItem key={t.userId} value={t.userId}>
-                    {t.name}
+                <SelectItem value="ALL">{t("All members")}</SelectItem>
+                {team.map((m) => (
+                  <SelectItem key={m.userId} value={m.userId}>
+                    {m.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -287,7 +289,7 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
                   setDateFilter("");
                 }}
               >
-                Clear
+                {t("Clear")}
               </Button>
             )}
           </div>
@@ -303,7 +305,7 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
               ] as Array<[string, string]>
             ).map(([label, value]) => (
               <div key={label} className="rounded-lg border border-border bg-muted/60 px-3 py-2">
-                <p className="text-[11px] text-muted-foreground">{label}</p>
+                <p className="text-[11px] text-muted-foreground">{t(label)}</p>
                 <p className="text-base font-bold tabular-nums text-foreground">{value}</p>
               </div>
             ))}
@@ -313,11 +315,11 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
           {data.entries.length === 0 ? (
             <div className="py-10 text-center">
               <NotebookPen className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">No workbook entries yet for this project.</p>
+              <p className="text-sm text-muted-foreground">{t("No workbook entries yet for this project.")}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="text-sm text-muted-foreground">No entries match the current filters.</p>
+              <p className="text-sm text-muted-foreground">{t("No entries match the current filters.")}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -350,7 +352,7 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
                                   WORK_TYPE_STYLES[e.workType] ?? "bg-muted text-muted-foreground border border-border"
                                 }`}
                               >
-                                {workTypeLabel(e.workType)}
+                                {t(workTypeLabel(e.workType))}
                               </span>
                               <span className="text-[11px] font-semibold text-foreground bg-muted rounded-full px-2 py-0.5 tabular-nums whitespace-nowrap">
                                 {e.hoursWorked} h
@@ -359,8 +361,8 @@ export function DailyWorkbookSection({ session, projectId }: SectionProps) {
                           </div>
                           {(e.location || e.remarks) && (
                             <p className="text-[11px] text-muted-foreground mt-1 flex flex-wrap gap-x-3">
-                              {e.location && <span>Location: {e.location}</span>}
-                              {e.remarks && <span>Remarks: {e.remarks}</span>}
+                              {e.location && <span>{t("Location:")} {e.location}</span>}
+                              {e.remarks && <span>{t("Remarks:")} {e.remarks}</span>}
                             </p>
                           )}
                         </li>

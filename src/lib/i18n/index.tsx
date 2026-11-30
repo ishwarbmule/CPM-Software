@@ -27,6 +27,7 @@ import { LANG_PORTALS } from "./dict-portals";
 import { LANG_ADMIN } from "./dict-admin";
 import { LANG_SECTIONS } from "./dict-sections";
 import { LANG_SECTIONS2 } from "./dict-sections2";
+import { LANG_AUTO } from "./dict-auto";
 
 export type Lang = "en" | "mr" | "hi";
 
@@ -40,8 +41,8 @@ const STORAGE_KEY = "decpm-lang";
 
 /** Merged dictionaries per language (single lookup, no runtime merging cost). */
 const DICTS: Record<Exclude<Lang, "en">, Record<string, string>> = {
-  mr: { ...LANG_COMMON.mr, ...LANG_PORTALS.mr, ...LANG_ADMIN.mr, ...LANG_SECTIONS.mr, ...LANG_SECTIONS2.mr },
-  hi: { ...LANG_COMMON.hi, ...LANG_PORTALS.hi, ...LANG_ADMIN.hi, ...LANG_SECTIONS.hi, ...LANG_SECTIONS2.hi },
+  mr: { ...LANG_COMMON.mr, ...LANG_PORTALS.mr, ...LANG_ADMIN.mr, ...LANG_SECTIONS.mr, ...LANG_SECTIONS2.mr, ...LANG_AUTO.mr },
+  hi: { ...LANG_COMMON.hi, ...LANG_PORTALS.hi, ...LANG_ADMIN.hi, ...LANG_SECTIONS.hi, ...LANG_SECTIONS2.hi, ...LANG_AUTO.hi },
 };
 
 type LangContextValue = {
@@ -59,19 +60,28 @@ const LangContext = createContext<LangContextValue>({
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
+  // Becomes true once the stored choice has been read; the persistence effect
+  // below must NOT run before that (it would wipe the stored value on mount).
+  const [hydrated, setHydrated] = useState(false);
 
-  // Restore the stored choice once on mount.
+  // Restore the stored choice once on mount (deferred: setState in a callback,
+  // not synchronously in the effect body).
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
-      if (saved === "en" || saved === "mr" || saved === "hi") setLangState(saved);
-    } catch {
-      /* private mode - ignore */
-    }
+    const id = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
+        if (saved === "en" || saved === "mr" || saved === "hi") setLangState(saved);
+      } catch {
+        /* private mode - ignore */
+      }
+      setHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
-  // Mirror <html lang> + persist whenever it changes.
+  // Mirror <html lang> + persist only AFTER hydration is complete.
   useEffect(() => {
+    if (!hydrated) return;
     try {
       document.documentElement.lang = lang;
       if (lang === "en") window.localStorage.removeItem(STORAGE_KEY);
@@ -79,7 +89,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
-  }, [lang]);
+  }, [lang, hydrated]);
 
   const setLang = useCallback((l: Lang) => setLangState(l), []);
 

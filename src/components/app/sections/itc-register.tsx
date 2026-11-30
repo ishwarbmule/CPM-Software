@@ -5,6 +5,7 @@ import { api, compactMoney, fmtDate, money } from "@/lib/client";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { isManagerOf, type SectionProps } from "./workbench";
 
 type ItcSummary = { taxType: "GST" | "NON_GST"; gst?: { inputTax: number } };
@@ -42,6 +43,7 @@ const ITC_STATUS_CLASSES: Record<string, string> = {
 
 /** SECTION: ITC Register (GST-registered firms only). Single view: credit reconciliation across vendor invoices. */
 export function ItcRegisterSection({ session }: SectionProps) {
+  const t = useT();
   const [rows, setRows] = useState<VendorInvoiceRow[] | null>(null);
   const [inputTaxRecorded, setInputTaxRecorded] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
@@ -51,7 +53,7 @@ export function ItcRegisterSection({ session }: SectionProps) {
       .then((d) => setRows(d.vendorInvoices))
       .catch(() => {
         setFailed(true);
-        toast.error("Could not load vendor invoices");
+        toast.error(t("Could not load vendor invoices"));
       });
     api<ItcSummary>("/api/tax/summary")
       .then((d) => setInputTaxRecorded(d.gst?.inputTax ?? null))
@@ -61,7 +63,7 @@ export function ItcRegisterSection({ session }: SectionProps) {
   if (isManagerOf(session)) {
     return (
       <p className="text-sm text-muted-foreground bg-card rounded-xl border border-border px-4 py-6 text-center">
-        The tax module is not part of the manager permission set.
+        {t("The tax module is not part of the manager permission set.")}
       </p>
     );
   }
@@ -69,7 +71,7 @@ export function ItcRegisterSection({ session }: SectionProps) {
   if (failed && !rows) {
     return (
       <div className="bg-card rounded-xl border border-border px-4 py-8 text-center text-sm text-muted-foreground">
-        Vendor invoices could not be loaded. Try refreshing the page.
+        {t("Vendor invoices could not be loaded. Try refreshing the page.")}
       </div>
     );
   }
@@ -90,23 +92,23 @@ export function ItcRegisterSection({ session }: SectionProps) {
     <div className="space-y-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card rounded-xl border border-border shadow-sm px-4 py-3">
-          <p className="text-xs text-muted-foreground">Tax credit claimed (all bills except mismatched)</p>
+          <p className="text-xs text-muted-foreground">{t("Tax credit claimed (all bills except mismatched)")}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{compactMoney(totalCredit)}</p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground/70">{eligible.length} of {rows.length} bills eligible</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground/70">{eligible.length} {t("of")} {rows.length} {t("bills eligible")}</p>
         </div>
         <div className="bg-card rounded-xl border border-border shadow-sm px-4 py-3">
-          <p className="text-xs text-muted-foreground">Input tax credit recorded (tax summary)</p>
+          <p className="text-xs text-muted-foreground">{t("Input tax credit recorded (tax summary)")}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{inputTaxRecorded === null ? "-" : compactMoney(inputTaxRecorded)}</p>
         </div>
         <div className="bg-card rounded-xl border border-border shadow-sm px-4 py-3">
-          <p className="text-xs text-muted-foreground">Vendor invoices</p>
+          <p className="text-xs text-muted-foreground">{t("Vendor invoices")}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{rows.length}</p>
         </div>
         <div className={`rounded-xl border px-4 py-3 shadow-sm ${flagged.length > 0 ? "bg-red-500/10 border-red-500/30" : "bg-card border-border"}`}>
-          <p className="text-xs text-muted-foreground">Flagged for review</p>
+          <p className="text-xs text-muted-foreground">{t("Flagged for review")}</p>
           <p className={`mt-1 text-xl font-bold tabular-nums ${flagged.length > 0 ? "text-red-700 dark:text-red-300" : "text-foreground"}`}>{flagged.length}</p>
           <p className="mt-0.5 text-[11px] text-muted-foreground/70">
-            {flagged.length > 0 ? "Hold credit on mismatched bills until resolved" : "Nothing waiting"}
+            {flagged.length > 0 ? t("Hold credit on mismatched bills until resolved") : t("Nothing waiting")}
           </p>
         </div>
       </div>
@@ -115,7 +117,7 @@ export function ItcRegisterSection({ session }: SectionProps) {
         <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
           <p className="text-[13px] font-semibold text-foreground flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
-            Vendor bills register
+            {t("Vendor bills register")}
             <span className="rounded-full bg-muted text-muted-foreground text-[11px] font-medium px-2 py-0.5">{rows.length}</span>
           </p>
         </div>
@@ -123,19 +125,19 @@ export function ItcRegisterSection({ session }: SectionProps) {
           <table className="w-full text-sm tabular-nums">
             <thead className="bg-muted/50 text-muted-foreground sticky top-0">
               <tr>
-                <th className="text-left font-medium px-4 py-2.5">Invoice</th>
-                <th className="text-left font-medium px-4 py-2.5">Vendor</th>
-                <th className="text-left font-medium px-4 py-2.5 hidden sm:table-cell">Project</th>
-                <th className="text-right font-medium px-4 py-2.5">Base amount</th>
-                <th className="text-right font-medium px-4 py-2.5">Tax credit (eligible)</th>
-                <th className="text-left font-medium px-4 py-2.5">Status</th>
+                <th className="text-left font-medium px-4 py-2.5">{t("Invoice")}</th>
+                <th className="text-left font-medium px-4 py-2.5">{t("Vendor")}</th>
+                <th className="text-left font-medium px-4 py-2.5 hidden sm:table-cell">{t("Project")}</th>
+                <th className="text-right font-medium px-4 py-2.5">{t("Base amount")}</th>
+                <th className="text-right font-medium px-4 py-2.5">{t("Tax credit (eligible)")}</th>
+                <th className="text-left font-medium px-4 py-2.5">{t("Status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={6} className="text-center px-4 py-8 text-muted-foreground">
-                    No vendor invoices yet. Vendor bills registered in Procurement appear here for credit reconciliation.
+                    {t("No vendor invoices yet. Vendor bills registered in Procurement appear here for credit reconciliation.")}
                   </td>
                 </tr>
               )}
@@ -151,7 +153,7 @@ export function ItcRegisterSection({ session }: SectionProps) {
                   <td className="px-4 py-3 text-right font-medium">{money(r.gstAmount)}</td>
                   <td className="px-4 py-3">
                     <Badge className={`${ITC_STATUS_CLASSES[r.status] ?? "bg-muted text-muted-foreground border border-border"} hover:bg-inherit`}>
-                      {ITC_STATUS_LABELS[r.status] ?? r.status.replace(/_/g, " ")}
+                      {t(ITC_STATUS_LABELS[r.status] ?? r.status.replace(/_/g, " "))}
                     </Badge>
                     {r.matchNote && r.status === "MISMATCH" && (
                       <p className="text-[11px] text-red-600 dark:text-red-400 mt-1 max-w-[220px]">{r.matchNote}</p>
@@ -163,8 +165,7 @@ export function ItcRegisterSection({ session }: SectionProps) {
           </table>
         </div>
         <p className="px-4 py-2.5 border-t border-border/60 text-xs text-muted-foreground/70">
-          Reconciliation runs automatically when a vendor bill is registered: 2-way (PO vs invoice) or 3-way (PO, GRN, invoice) match within
-          0.5% tolerance. Mismatched bills hold their credit until resolved.
+          {t("Reconciliation runs automatically when a vendor bill is registered: 2-way (PO vs invoice) or 3-way (PO, GRN, invoice) match within 0.5% tolerance. Mismatched bills hold their credit until resolved.")}
         </p>
       </div>
     </div>

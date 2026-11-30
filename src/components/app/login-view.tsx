@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, ApiCallError, ROLE_LABELS, setStoredToken, type Session } from "@/lib/client";
 import { VendorConsole, type VendorInfo } from "@/components/app/vendor-console";
 import { ThemeToggle } from "@/components/app/theme-toggle";
-import { LanguageSwitcher } from "@/lib/i18n";
+import { LanguageSwitcher, useT } from "@/lib/i18n";
 import {
   ArrowLeft,
   ArrowRight,
@@ -183,6 +183,7 @@ export function LoginView({
   portal?: string | null;
   onVendorSignedIn?: (v: VendorInfo) => void;
 }) {
+  const t = useT();
   const focused = useMemo(() => resolvePortal(portal), [portal]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -199,7 +200,7 @@ export function LoginView({
     e.preventDefault();
     setError(null);
     if (!username.trim() || !password.trim()) {
-      setError("Enter both username and password to sign in.");
+      setError(t("Enter both username and password to sign in."));
       return;
     }
     setBusy(true);
@@ -212,7 +213,7 @@ export function LoginView({
       const me = await api<Session>("/api/auth/me");
       onSignedIn(me);
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not sign in. Check your connection and retry.");
+      setError(e instanceof ApiCallError ? e.message : t("Could not sign in. Check your connection and retry."));
     } finally {
       setBusy(false);
     }
@@ -222,7 +223,7 @@ export function LoginView({
     e.preventDefault();
     setVendorError(null);
     if (!username.trim() || !password.trim()) {
-      setVendorError("Enter both vendor username and password to sign in.");
+      setVendorError(t("Enter both vendor username and password to sign in."));
       return;
     }
     setVendorBusy(true);
@@ -239,7 +240,7 @@ export function LoginView({
         | null;
       if (!res.ok || !data || !("vendor" in data)) {
         const e = data as { error?: { message?: string } } | null;
-        throw new Error(e?.error?.message ?? "Invalid vendor username or password");
+        throw new Error(e?.error?.message ?? t("Invalid vendor username or password"));
       }
       try {
         window.localStorage.setItem("decpm_vendor_token", data.token);
@@ -252,7 +253,7 @@ export function LoginView({
         setVendorSession(data.vendor);
       }
     } catch (e) {
-      setVendorError(e instanceof Error ? e.message : "Could not sign in to the Vendor App. Retry.");
+      setVendorError(e instanceof Error ? e.message : t("Could not sign in to the Vendor App. Retry."));
     } finally {
       setVendorBusy(false);
     }
@@ -281,20 +282,20 @@ export function LoginView({
                 <Icon className="h-6 w-6" />
               </div>
               <div>
-                <p className="font-semibold text-lg tracking-tight">{focused.title}</p>
-                <p className="text-xs text-white/60">{focused.tagline}</p>
+                <p className="font-semibold text-lg tracking-tight">{t(focused.title)}</p>
+                <p className="text-xs text-white/60">{t(focused.tagline)}</p>
               </div>
             </div>
             <div className="max-w-xl space-y-6">
-              <h1 className="text-4xl font-bold leading-tight tracking-tight">{focused.blurb}</h1>
+              <h1 className="text-4xl font-bold leading-tight tracking-tight">{t(focused.blurb)}</h1>
               {focused.role && (
                 <p className="text-sm text-white/60 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2">
-                  <Lock className="h-3.5 w-3.5" /> This URL only accepts {ROLE_LABELS[focused.role] ?? focused.role} accounts.
+                  <Lock className="h-3.5 w-3.5" /> {t("This URL only accepts")} {ROLE_LABELS[focused.role] ?? focused.role} {t("accounts.")}
                 </p>
               )}
             </div>
             <a href="/" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors">
-              <ArrowLeft className="h-4 w-4" /> All DE-CPM logins
+              <ArrowLeft className="h-4 w-4" /> {t("All DE-CPM logins")}
             </a>
           </div>
 
@@ -309,30 +310,30 @@ export function LoginView({
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-semibold">{focused.title}</p>
-                  <p className="text-xs text-muted-foreground">{focused.tagline}</p>
+                  <p className="font-semibold">{t(focused.title)}</p>
+                  <p className="text-xs text-muted-foreground">{t(focused.tagline)}</p>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <h2 className="text-2xl font-semibold tracking-tight">
-                  {focused.kind === "vendor" ? "Vendor sign in" : `${focused.title} sign in`}
+                  {focused.kind === "vendor" ? t("Vendor sign in") : `${t(focused.title)} ${t("sign in")}`}
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {focused.kind === "analyst"
-                    ? "Enter the analyst credentials issued by the firm owner."
+                    ? t("Enter the analyst credentials issued by the firm owner.")
                     : focused.kind === "admin"
-                      ? "Owner credentials only - this is the separate admin panel."
+                      ? t("Owner credentials only - this is the separate admin panel.")
                       : focused.kind === "vendor"
-                        ? "Vendor partners see only their delivery requests - no firm data, no pricing."
-                        : `Only ${ROLE_LABELS[focused.role!] ?? focused.role} accounts can sign in here.`}
+                        ? t("Vendor partners see only their delivery requests - no firm data, no pricing.")
+                        : `${t("Only")} ${ROLE_LABELS[focused.role!] ?? focused.role} ${t("accounts can sign in here.")}`}
                 </p>
               </div>
 
               {focused.kind === "vendor" ? (
                 <form onSubmit={submitVendor} className="space-y-4" noValidate>
                   <div className="space-y-2">
-                    <Label htmlFor="vendor-username">Vendor username</Label>
+                    <Label htmlFor="vendor-username">{t("Vendor username")}</Label>
                     <Input
                       id="vendor-username"
                       name="username"
@@ -340,12 +341,12 @@ export function LoginView({
                       className="h-12"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="e.g. sharma"
+                      placeholder={t("e.g. sharma")}
                       aria-invalid={!!vendorError}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vendor-password">Vendor password</Label>
+                    <Label htmlFor="vendor-password">{t("Vendor password")}</Label>
                     <Input
                       id="vendor-password"
                       name="password"
@@ -354,7 +355,7 @@ export function LoginView({
                       className="h-12"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Vendor portal password"
+                      placeholder={t("Vendor portal password")}
                       aria-invalid={!!vendorError}
                     />
                   </div>
@@ -364,14 +365,14 @@ export function LoginView({
                     </p>
                   )}
                   <Button type="submit" className="w-full h-12 bg-blue-800 hover:bg-blue-900 text-white" disabled={vendorBusy}>
-                    {vendorBusy ? "Signing in..." : "Open Vendor App"}
+                    {vendorBusy ? t("Signing in...") : t("Open Vendor App")}
                     {!vendorBusy && <Truck className="ml-2 h-4 w-4" />}
                   </Button>
                 </form>
               ) : (
                 <form onSubmit={(e) => submit(e, focused.role)} className="space-y-4" noValidate>
                   <div className="space-y-2">
-                    <Label htmlFor="username">Username</Label>
+                    <Label htmlFor="username">{t("Username")}</Label>
                     <Input
                       id="username"
                       name="username"
@@ -379,12 +380,12 @@ export function LoginView({
                       className="h-12"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder={focused.kind === "analyst" ? "CPM Analyst" : "e.g. ishwar"}
+                      placeholder={focused.kind === "analyst" ? "CPM Analyst" : t("e.g. ishwar")}
                       aria-invalid={!!error}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
+                    <Label htmlFor="password">{t("Password")}</Label>
                     <Input
                       id="password"
                       name="password"
@@ -393,7 +394,7 @@ export function LoginView({
                       className="h-12"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Password"
+                      placeholder={t("Password")}
                       aria-invalid={!!error}
                     />
                   </div>
@@ -403,7 +404,7 @@ export function LoginView({
                     </p>
                   )}
                   <Button type="submit" className="w-full h-12 bg-blue-800 hover:bg-blue-900 text-white" disabled={busy}>
-                    {busy ? "Signing in..." : "Sign in"}
+                    {busy ? t("Signing in...") : t("Sign in")}
                     {!busy && <ArrowRight className="ml-2 h-4 w-4" />}
                   </Button>
                 </form>
@@ -412,7 +413,7 @@ export function LoginView({
               {demo.length > 0 && (
                 <div className="rounded-lg border border-border divide-y divide-border">
                   <div className="px-4 py-2.5 text-xs font-medium text-muted-foreground flex items-center gap-2">
-                    <ShieldCheck className="h-3.5 w-3.5" /> Demo credentials for this portal
+                    <ShieldCheck className="h-3.5 w-3.5" /> {t("Demo credentials for this portal")}
                   </div>
                   {demo.map((d) => (
                     <button
@@ -436,7 +437,7 @@ export function LoginView({
               )}
 
               <a href="/" className="block text-center text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline lg:hidden">
-                All DE-CPM logins
+                {t("All DE-CPM logins")}
               </a>
             </div>
           </div>
@@ -457,19 +458,18 @@ export function LoginView({
             </div>
             <div>
               <p className="font-semibold text-lg tracking-tight">DE-CPM</p>
-              <p className="text-xs text-white/60">Construction Project Management</p>
+              <p className="text-xs text-white/60">{t("Construction Project Management")}</p>
             </div>
           </div>
           <div className="max-w-xl space-y-8">
             <h1 className="text-4xl font-bold leading-tight tracking-tight">
-              One system for the site, the ledger and the file.
+              {t("One system for the site, the ledger and the file.")}
             </h1>
             <p className="text-white/70 leading-relaxed">
-              Projects, BOQ, labor hazri, machine hours, diesel, petty cash, approvals, billing and
-              compliance. Two firms, complete isolation, role-specific views.
+              {t("Projects, BOQ, labor hazri, machine hours, diesel, petty cash, approvals, billing and compliance. Two firms, complete isolation, role-specific views.")}
             </p>
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-white/80 uppercase tracking-wider">Separate logins</p>
+              <p className="text-sm font-semibold text-white/80 uppercase tracking-wider">{t("Separate logins")}</p>
               <div className="grid grid-cols-2 gap-2">
                 {[...Object.values(SPECIAL_PORTALS), ...ROLE_PORTALS].map((p) => {
                   const PIcon = p.icon;
@@ -481,8 +481,8 @@ export function LoginView({
                     >
                       <PIcon className="h-4 w-4 text-white/70 group-hover:text-white shrink-0" />
                       <span className="min-w-0">
-                        <span className="block text-sm font-medium text-white truncate">{p.title}</span>
-                        <span className="block text-[11px] text-white/50 truncate">{p.tagline}</span>
+                        <span className="block text-sm font-medium text-white truncate">{t(p.title)}</span>
+                        <span className="block text-[11px] text-white/50 truncate">{t(p.tagline)}</span>
                       </span>
                     </a>
                   );
@@ -490,7 +490,7 @@ export function LoginView({
               </div>
             </div>
           </div>
-          <p className="text-xs text-white/40">Demo prototype with fictional data. Passwords choose the firm.</p>
+          <p className="text-xs text-white/40">{t("Demo prototype with fictional data. Passwords choose the firm.")}</p>
         </div>
 
         <div className="flex flex-col justify-center px-6 py-12 sm:px-12 bg-card lg:border-l border-border relative">
@@ -505,21 +505,21 @@ export function LoginView({
               </div>
               <div>
                 <p className="font-semibold">DE-CPM</p>
-                <p className="text-xs text-muted-foreground">Construction Project Management</p>
+                <p className="text-xs text-muted-foreground">{t("Construction Project Management")}</p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-semibold tracking-tight">Sign in</h2>
-              <p className="text-sm text-muted-foreground">Your password decides which firm you enter.</p>
+              <h2 className="text-2xl font-semibold tracking-tight">{t("Sign in")}</h2>
+              <p className="text-sm text-muted-foreground">{t("Your password decides which firm you enter.")}</p>
             </div>
 
             <Tabs defaultValue="team">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="team">Team login</TabsTrigger>
+                <TabsTrigger value="team">{t("Team login")}</TabsTrigger>
                 <TabsTrigger value="vendor">
                   <span className="inline-flex items-center gap-1.5">
-                    <Truck className="h-3.5 w-3.5" /> Vendor partner login
+                    <Truck className="h-3.5 w-3.5" /> {t("Vendor partner login")}
                   </span>
                 </TabsTrigger>
               </TabsList>
@@ -527,7 +527,7 @@ export function LoginView({
               <TabsContent value="team">
                 <form onSubmit={(e) => submit(e)} className="space-y-4 pt-4" noValidate>
                   <div className="space-y-2">
-                    <Label htmlFor="username">Username</Label>
+                    <Label htmlFor="username">{t("Username")}</Label>
                     <Input
                       id="username"
                       name="username"
@@ -535,12 +535,12 @@ export function LoginView({
                       className="h-12"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="e.g. ishwar"
+                      placeholder={t("e.g. ishwar")}
                       aria-invalid={!!error}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
+                    <Label htmlFor="password">{t("Password")}</Label>
                     <Input
                       id="password"
                       name="password"
@@ -549,10 +549,10 @@ export function LoginView({
                       className="h-12"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Firm password"
+                      placeholder={t("Firm password")}
                       aria-invalid={!!error}
                     />
-                    <p className="text-xs text-muted-foreground">1234 opens the GST firm, 0987 opens the Non-GST firm.</p>
+                    <p className="text-xs text-muted-foreground">{t("1234 opens the GST firm, 0987 opens the Non-GST firm.")}</p>
                   </div>
                   {error && (
                     <p role="alert" className="text-sm rounded-lg border border-destructive/30 bg-destructive/10 text-destructive px-3 py-2">
@@ -560,7 +560,7 @@ export function LoginView({
                     </p>
                   )}
                   <Button type="submit" className="w-full h-12 bg-blue-800 hover:bg-blue-900 text-white" disabled={busy}>
-                    {busy ? "Signing in..." : "Sign in"}
+                    {busy ? t("Signing in...") : t("Sign in")}
                     {!busy && <ArrowRight className="ml-2 h-4 w-4" />}
                   </Button>
                 </form>
@@ -569,7 +569,7 @@ export function LoginView({
               <TabsContent value="vendor">
                 <form onSubmit={submitVendor} className="space-y-4 pt-4" noValidate>
                   <div className="space-y-2">
-                    <Label htmlFor="vendor-username">Vendor username</Label>
+                    <Label htmlFor="vendor-username">{t("Vendor username")}</Label>
                     <Input
                       id="vendor-username"
                       name="username"
@@ -577,12 +577,12 @@ export function LoginView({
                       className="h-12"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="e.g. sharma"
+                      placeholder={t("e.g. sharma")}
                       aria-invalid={!!vendorError}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vendor-password">Vendor password</Label>
+                    <Label htmlFor="vendor-password">{t("Vendor password")}</Label>
                     <Input
                       id="vendor-password"
                       name="password"
@@ -591,11 +591,11 @@ export function LoginView({
                       className="h-12"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Vendor portal password"
+                      placeholder={t("Vendor portal password")}
                       aria-invalid={!!vendorError}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Vendor partners see only their delivery requests - no firm data, no pricing.
+                      {t("Vendor partners see only their delivery requests - no firm data, no pricing.")}
                     </p>
                   </div>
                   {vendorError && (
@@ -604,7 +604,7 @@ export function LoginView({
                     </p>
                   )}
                   <Button type="submit" className="w-full h-12 bg-blue-800 hover:bg-blue-900 text-white" disabled={vendorBusy}>
-                    {vendorBusy ? "Signing in..." : "Open Vendor App"}
+                    {vendorBusy ? t("Signing in...") : t("Open Vendor App")}
                     {!vendorBusy && <Truck className="ml-2 h-4 w-4" />}
                   </Button>
                 </form>
@@ -619,9 +619,9 @@ export function LoginView({
                 aria-expanded={showDemo}
               >
                 <span className="flex items-center gap-2 text-muted-foreground">
-                  <ShieldCheck className="h-4 w-4" /> Demo accounts
+                  <ShieldCheck className="h-4 w-4" /> {t("Demo accounts")}
                 </span>
-                <span className="text-xs text-muted-foreground/70">{showDemo ? "Hide" : "Show"}</span>
+                <span className="text-xs text-muted-foreground/70">{showDemo ? t("Hide") : t("Show")}</span>
               </button>
               {showDemo && (
                 <div className="p-3 space-y-1">
@@ -649,14 +649,14 @@ export function LoginView({
             </div>
 
             <div className="lg:hidden rounded-lg border border-border divide-y divide-border">
-              <p className="px-4 py-2.5 text-xs font-medium text-muted-foreground">Separate logins for every team</p>
+              <p className="px-4 py-2.5 text-xs font-medium text-muted-foreground">{t("Separate logins for every team")}</p>
               {[...Object.values(SPECIAL_PORTALS), ...ROLE_PORTALS].map((p) => {
                 const PIcon = p.icon;
                 return (
                   <a key={p.key} href={portalUrl(p)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-muted">
                     <PIcon className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-medium">{p.title}</span>
-                    <span className="ml-auto text-xs text-muted-foreground">{p.tagline}</span>
+                    <span className="font-medium">{t(p.title)}</span>
+                    <span className="ml-auto text-xs text-muted-foreground">{t(p.tagline)}</span>
                   </a>
                 );
               })}
@@ -670,14 +670,15 @@ export function LoginView({
 }
 
 function LoginFooter() {
+  const t = useT();
   return (
     <footer className="border-t border-border bg-card px-6 py-3 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
       <span className="flex items-center gap-3">
-        <span>DE-CPM prototype. Every action is audit-logged.</span>
+        <span>{t("DE-CPM prototype. Every action is audit-logged.")}</span>
         <DownloadsDialog />
       </span>
       <span className="flex items-center gap-1">
-        <Lock className="h-3 w-3" /> Passwords are hashed; sessions are signed and expire in 12 hours.
+        <Lock className="h-3 w-3" /> {t("Passwords are hashed; sessions are signed and expire in 12 hours.")}
       </span>
     </footer>
   );
@@ -706,6 +707,7 @@ function iconFor(name: string): LucideIcon {
 }
 
 function DownloadsDialog() {
+  const t = useT();
   const [items, setItems] = useState<DownloadItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -719,7 +721,7 @@ function DownloadsDialog() {
       if (!res.ok || !json.ok) throw new Error("Could not list downloads");
       setItems(json.items as DownloadItem[]);
     } catch {
-      setError("Could not load the download list. Please try again.");
+      setError(t("Could not load the download list. Please try again."));
     }
   };
 
@@ -742,17 +744,17 @@ function DownloadsDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Download guides and media</DialogTitle>
+          <DialogTitle>{t("Download guides and media")}</DialogTitle>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-y-auto -mx-1 px-1">
           {error ? (
             <p className="text-sm text-destructive py-4">{error}</p>
           ) : items === null ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading downloads…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Loading downloads…")}
             </div>
           ) : items.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4">No downloads are available right now.</p>
+            <p className="text-sm text-muted-foreground py-4">{t("No downloads are available right now.")}</p>
           ) : (
             <ul className="space-y-2 py-1">
               {items.map((it) => {
@@ -781,7 +783,7 @@ function DownloadsDialog() {
                       aria-label={`Download ${it.name}`}
                     >
                       <Button size="sm" className="gap-1">
-                        <Download className="h-3.5 w-3.5" /> Get
+                        <Download className="h-3.5 w-3.5" /> {t("Get")}
                       </Button>
                     </a>
                   </li>
@@ -791,7 +793,7 @@ function DownloadsDialog() {
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          The user guide covers every portal and team app; the presentation and video mirror it with screenshots.
+          {t("The user guide covers every portal and team app; the presentation and video mirror it with screenshots.")}
         </p>
       </DialogContent>
     </Dialog>
@@ -799,6 +801,7 @@ function DownloadsDialog() {
 }
 
 function CreateFirmDialog() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -822,7 +825,7 @@ function CreateFirmDialog() {
       await api("/api/firms", { method: "POST", body: JSON.stringify(form) });
       setDone(true);
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not create the firm. Retry.");
+      setError(e instanceof ApiCallError ? e.message : t("Could not create the firm. Retry."));
     } finally {
       setBusy(false);
     }
@@ -835,36 +838,36 @@ function CreateFirmDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button type="button" className="w-full flex items-center gap-2 px-4 py-3 text-sm text-primary hover:bg-muted font-medium">
-          <Plus className="h-4 w-4" /> Create new firm
+          <Plus className="h-4 w-4" /> {t("Create new firm")}
         </button>
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-primary" /> Create new firm
+            <Building2 className="h-5 w-5 text-primary" /> {t("Create new firm")}
           </DialogTitle>
         </DialogHeader>
         {done ? (
           <div className="space-y-3 text-sm">
             <p className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-3 py-2 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300">
-              Firm created. Sign in with the admin username and password you set.
+              {t("Firm created. Sign in with the admin username and password you set.")}
             </p>
-            <Button onClick={() => { setOpen(false); setDone(false); }}>Back to sign in</Button>
+            <Button onClick={() => { setOpen(false); setDone(false); }}>{t("Back to sign in")}</Button>
           </div>
         ) : (
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Firm name</Label>
+                <Label>{t("Firm name")}</Label>
                 <Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Domain Expansion 3" />
               </div>
               <div className="space-y-1.5">
-                <Label>Tax type</Label>
+                <Label>{t("Tax type")}</Label>
                 <Select value={form.taxType} onValueChange={(v) => set("taxType", v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="GST">GST firm</SelectItem>
-                    <SelectItem value="NON_GST">Non-GST firm</SelectItem>
+                    <SelectItem value="GST">{t("GST firm")}</SelectItem>
+                    <SelectItem value="NON_GST">{t("Non-GST firm")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -872,53 +875,53 @@ function CreateFirmDialog() {
             {isGst ? (
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>GSTIN</Label>
+                  <Label>{t("GSTIN")}</Label>
                   <Input value={form.gstin} onChange={(e) => set("gstin", e.target.value)} placeholder="27ABCDE1234F1Z5" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>PAN</Label>
+                  <Label>{t("PAN")}</Label>
                   <Input value={form.pan} onChange={(e) => set("pan", e.target.value)} placeholder="ABCDE1234F" />
                 </div>
               </div>
             ) : (
               <div className="space-y-1.5">
-                <Label>Exemption reason</Label>
+                <Label>{t("Exemption reason")}</Label>
                 <Input
                   value={form.exemptionReason}
                   onChange={(e) => set("exemptionReason", e.target.value)}
-                  placeholder="Why tax is not applicable to this firm"
+                  placeholder={t("Why tax is not applicable to this firm")}
                 />
               </div>
             )}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>State</Label>
-                <Input value={form.state} onChange={(e) => set("state", e.target.value)} placeholder="Maharashtra" />
+                <Label>{t("State")}</Label>
+                <Input value={form.state} onChange={(e) => set("state", e.target.value)} placeholder={t("Maharashtra")} />
               </div>
               <div className="space-y-1.5">
-                <Label>Admin name</Label>
-                <Input value={form.adminName} onChange={(e) => set("adminName", e.target.value)} placeholder="Full name" />
+                <Label>{t("Admin name")}</Label>
+                <Input value={form.adminName} onChange={(e) => set("adminName", e.target.value)} placeholder={t("Full name")} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Admin username</Label>
+                <Label>{t("Admin username")}</Label>
                 <Input value={form.adminUsername} onChange={(e) => set("adminUsername", e.target.value)} placeholder="owner" />
               </div>
               <div className="space-y-1.5">
-                <Label>Admin password</Label>
+                <Label>{t("Admin password")}</Label>
                 <Input
                   type="password"
                   value={form.adminPassword}
                   onChange={(e) => set("adminPassword", e.target.value)}
-                  placeholder="Min 4 characters"
+                  placeholder={t("Min 4 characters")}
                 />
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">The first account becomes the CEO of this firm.</p>
+            <p className="text-xs text-muted-foreground">{t("The first account becomes the CEO of this firm.")}</p>
             {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 text-destructive px-3 py-2">{error}</p>}
             <Button onClick={create} disabled={busy} className="w-full h-11 bg-blue-800 hover:bg-blue-900 text-white">
-              {busy ? "Creating..." : "Create firm"}
+              {busy ? t("Creating...") : t("Create firm")}
             </Button>
           </div>
         )}

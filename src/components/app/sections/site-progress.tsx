@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Camera, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type ProgressEntryRow = {
@@ -49,6 +50,7 @@ function dayKey(d: string): string {
 
 /** SECTION: Site progress. Left = new progress entry (with optional photo), right = dated timeline. */
 export function SiteProgressSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const [data, setData] = useState<ProgressResponse | null>(null);
   const [milestones, setMilestones] = useState<MilestoneRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
       setData(d);
       setLoadError(null);
     } catch (e) {
-      setLoadError(e instanceof ApiCallError ? e.message : "Could not load site progress");
+      setLoadError(e instanceof ApiCallError ? e.message : t("Could not load site progress"));
     }
   }, [projectId]);
 
@@ -95,11 +97,11 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
   async function save() {
     const pct = Number(percent);
     if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
-      toast.error("Percent must be between 0 and 100");
+      toast.error(t("Percent must be between 0 and 100"));
       return;
     }
     if (description.trim().length < 3) {
-      toast.error("Describe the work done (min 3 characters)");
+      toast.error(t("Describe the work done (min 3 characters)"));
       return;
     }
     setBusy(true);
@@ -127,17 +129,17 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
             }),
           });
         } catch {
-          toast.error("Progress saved, but the photo upload failed");
+          toast.error(t("Progress saved, but the photo upload failed"));
         }
       }
-      toast.success("Progress entry logged");
+      toast.success(t("Progress entry logged"));
       setMilestoneId("NONE");
       setPercent("");
       setDescription("");
       setPhoto(null);
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not save the progress entry");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not save the progress entry"));
     } finally {
       setBusy(false);
     }
@@ -147,7 +149,7 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
     return (
       <div className="bg-card rounded-xl border border-border p-10 text-center max-w-lg mx-auto">
         <TrendingUp className="h-9 w-9 text-muted-foreground/50 mx-auto mb-3" />
-        <p className="text-sm font-medium text-foreground">Could not open site progress</p>
+        <p className="text-sm font-medium text-foreground">{t("Could not open site progress")}</p>
         <p className="text-sm text-muted-foreground mt-1">{loadError}</p>
       </div>
     );
@@ -198,32 +200,32 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
             <TrendingUp className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Latest reported progress</p>
+            <p className="text-xs text-muted-foreground">{t("Latest reported progress")}</p>
             <p className="text-lg font-bold tabular-nums text-foreground">{latestPercent}%</p>
           </div>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-40">
-          <p className="text-xs text-muted-foreground">Entries on record (latest 30)</p>
+          <p className="text-xs text-muted-foreground">{t("Entries on record (latest 30)")}</p>
           <p className="text-lg font-bold tabular-nums text-foreground">{data.entries.length}</p>
         </div>
       </div>
 
       <Workbench
-        formTitle="Log progress entry"
-        historyTitle="Progress timeline"
+        formTitle={t("Log progress entry")}
+        historyTitle={t("Progress timeline")}
         historyCount={data.entries.length}
         form={
           canEnter ? (
             <div className="space-y-4">
-              <Field label="Milestone (optional)">
+              <Field label={t("Milestone (optional)")}>
                 <Select value={milestoneId} onValueChange={setMilestoneId} disabled={milestones === null}>
                   <SelectTrigger className="w-full">
                     <SelectValue
-                      placeholder={milestones === null ? "Loading milestones..." : "No specific milestone"}
+                      placeholder={milestones === null ? t("Loading milestones...") : t("No specific milestone")}
                     />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="NONE">No specific milestone</SelectItem>
+                    <SelectItem value="NONE">{t("No specific milestone")}</SelectItem>
                     {(milestones ?? []).map((m) => (
                       <SelectItem key={m.id} value={m.id}>
                         {m.name}
@@ -233,10 +235,10 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
                 </Select>
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Date">
+                <Field label={t("Date")}>
                   <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
                 </Field>
-                <Field label="Percent complete (0-100)">
+                <Field label={t("Percent complete (0-100)")}>
                   <Input
                     type="number"
                     inputMode="numeric"
@@ -244,19 +246,19 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
                     max={100}
                     value={percent}
                     onChange={(e) => setPercent(e.target.value)}
-                    placeholder="e.g. 45"
+                    placeholder={t("e.g. 45")}
                   />
                 </Field>
               </div>
-              <Field label="Work description" hint="What was executed on site today.">
+              <Field label={t("Work description")} hint={t("What was executed on site today.")}>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="e.g. Column casting finished for block B, 3rd floor"
+                  placeholder={t("e.g. Column casting finished for block B, 3rd floor")}
                   rows={3}
                 />
               </Field>
-              <Field label="Site photo (optional)" hint="Geo-stamped proof of physical progress where the device allows.">
+              <Field label={t("Site photo (optional)")} hint={t("Geo-stamped proof of physical progress where the device allows.")}>
                 <Input
                   type="file"
                   accept="image/*"
@@ -269,12 +271,12 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
                 disabled={busy || !formValid}
                 className="w-full h-11 bg-blue-800 hover:bg-blue-900"
               >
-                {busy ? "Saving..." : "Save progress entry"}
+                {busy ? t("Saving...") : t("Save progress entry")}
               </Button>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Progress entries are logged by the CEO, Manager or the site team.
+              {t("Progress entries are logged by the CEO, Manager or the site team.")}
             </p>
           )
         }
@@ -283,7 +285,7 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
             <div className="p-10 text-center">
               <Camera className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                No progress entries yet. Site engineers log percent-complete with a work description from the field.
+                {t("No progress entries yet. Site engineers log percent-complete with a work description from the field.")}
               </p>
             </div>
           ) : (
@@ -305,7 +307,7 @@ export function SiteProgressSection({ session, projectId }: SectionProps) {
                           <div className="min-w-0">
                             <p className="text-sm text-foreground">{e.workDescription}</p>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              {e.milestone?.name ? `${e.milestone.name}` : "General work"}
+                              {e.milestone?.name ? `${e.milestone.name}` : t("General work")}
                             </p>
                           </div>
                         </div>

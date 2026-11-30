@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ArrowRight, ChevronDown, FolderKanban } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, isAuditorOf, type SectionProps } from "./workbench";
 
 type FileHistoryEntry = {
@@ -64,6 +65,7 @@ function stageLabel(n: number): string {
 }
 
 function DaysInStage({ updatedAt }: { updatedAt: string }) {
+  const t = useT();
   const days = Math.floor((Date.now() - new Date(updatedAt).getTime()) / 86400000);
   return (
     <span
@@ -75,7 +77,7 @@ function DaysInStage({ updatedAt }: { updatedAt: string }) {
             : "bg-muted text-muted-foreground border border-border"
       }`}
     >
-      {days <= 0 ? "In stage today" : `${days} day${days === 1 ? "" : "s"} in stage`}
+      {days <= 0 ? t("In stage today") : days === 1 ? t("1 day in stage") : t("{n} days in stage").replace("{n}", String(days))}
     </span>
   );
 }
@@ -89,6 +91,7 @@ function stageChip(file: FileRow): { label: string; cls: string } {
 /** SECTION: Govt File Movement Tracker. Left = add a file, right = the 7-stage movement board.
  *  Stage changes are written through PATCH /api/file-tracker/[id], which appends history entries server-side. */
 export function FileTrackerSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
   const canManage = !readOnly; // CEO / FINANCE / MANAGER move files; auditor is read-only
   const [data, setData] = useState<FilesResponse | null>(null);
@@ -106,7 +109,7 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
       const d = await api<FilesResponse>(`/api/file-tracker?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load the file tracker");
+      toast.error(t("Could not load the file tracker"));
     }
   }, [projectId]);
 
@@ -129,14 +132,14 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
           officerPhone: officerPhone || undefined,
         }),
       });
-      toast.success("File added to the tracker");
+      toast.success(t("File added to the tracker"));
       setTitle("");
       setStage("1");
       setOfficerName("");
       setOfficerPhone("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not add the file");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not add the file"));
     } finally {
       setBusy(false);
     }
@@ -147,10 +150,10 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
     setBusyId(f.id);
     try {
       await api(`/api/file-tracker/${f.id}`, { method: "PATCH", body: JSON.stringify({ stage: target }) });
-      toast.success(`Moved to stage ${target}: ${stageLabel(target)}`);
+      toast.success(t("Moved to stage {n}: {label}").replace("{n}", String(target)).replace("{label}", t(stageLabel(target))));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not move the file");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not move the file"));
     } finally {
       setBusyId(null);
     }
@@ -175,20 +178,20 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
           <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
             <p className="text-[13px] font-semibold text-foreground flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-800" />
-              {readOnly ? "Add file (read-only)" : "Add file to tracker"}
+              {readOnly ? t("Add file (read-only)") : t("Add file to tracker")}
             </p>
           </div>
           <div className="p-4">
             {readOnly ? (
               <p className="text-sm text-muted-foreground py-6 text-center">
-                Auditor view: files are opened by the CEO, Manager or Finance team. You can follow movement on the board.
+                {t("Auditor view: files are opened by the CEO, Manager or Finance team. You can follow movement on the board.")}
               </p>
             ) : (
               <div className="space-y-4">
-                <Field label="File title" hint="e.g. RA Bill 12 - Jal Nigam division">
-                  <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="File / bill reference" />
+                <Field label={t("File title")} hint={t("e.g. RA Bill 12 - Jal Nigam division")}>
+                  <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("File / bill reference")} />
                 </Field>
-                <Field label="Starting stage">
+                <Field label={t("Starting stage")}>
                   <Select value={stage} onValueChange={setStage}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -196,22 +199,22 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
                     <SelectContent>
                       {FILE_STAGES.map((label, idx) => (
                         <SelectItem key={idx + 1} value={String(idx + 1)}>
-                          {idx + 1}. {label}
+                          {idx + 1}. {t(label)}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Officer name">
-                    <Input value={officerName} onChange={(e) => setOfficerName(e.target.value)} placeholder="Handling JE / EE" />
+                  <Field label={t("Officer name")}>
+                    <Input value={officerName} onChange={(e) => setOfficerName(e.target.value)} placeholder={t("Handling JE / EE")} />
                   </Field>
-                  <Field label="Officer phone">
-                    <Input value={officerPhone} onChange={(e) => setOfficerPhone(e.target.value)} placeholder="For follow-up calls" />
+                  <Field label={t("Officer phone")}>
+                    <Input value={officerPhone} onChange={(e) => setOfficerPhone(e.target.value)} placeholder={t("For follow-up calls")} />
                   </Field>
                 </div>
                 <Button onClick={addFile} disabled={busy || !formValid} className="w-full h-11 bg-blue-800 hover:bg-blue-900">
-                  {busy ? "Saving..." : "Add file"}
+                  {busy ? t("Saving...") : t("Add file")}
                 </Button>
               </div>
             )}
@@ -224,17 +227,17 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
         <div className="px-4 py-3 border-b border-border/60 bg-muted/60 flex items-center justify-between gap-2">
           <p className="text-[13px] font-semibold text-foreground flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
-            Movement board
+            {t("Movement board")}
             <span className="rounded-full bg-muted text-muted-foreground text-[11px] font-medium px-2 py-0.5">{files.length}</span>
           </p>
-          <p className="text-xs text-muted-foreground/70 hidden sm:block">Drafted &rarr; Money in Bank</p>
+          <p className="text-xs text-muted-foreground/70 hidden sm:block">{t("Drafted \u2192 Money in Bank")}</p>
         </div>
         <div className="p-3">
           {files.length === 0 ? (
             <div className="p-10 text-center">
               <FolderKanban className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                No government files tracked for this project yet. Open a file when a running account bill is drafted for a department.
+                {t("No government files tracked for this project yet. Open a file when a running account bill is drafted for a department.")}
               </p>
             </div>
           ) : (
@@ -251,7 +254,7 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
                             <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-blue-800 text-white text-[10px] font-bold">
                               {stageNo}
                             </span>
-                            <span className="truncate">{label}</span>
+                            <span className="truncate">{t(label)}</span>
                           </p>
                           <span className="text-xs text-muted-foreground/70 shrink-0">{cards.length}</span>
                         </div>
@@ -262,17 +265,17 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
                               <p className="text-[11px] text-muted-foreground truncate">
                                 {f.officerName ? (
                                   <>
-                                    Officer: <span className="text-foreground">{f.officerName}</span>
+                                    {t("Officer:")} <span className="text-foreground">{f.officerName}</span>
                                     {f.officerPhone ? ` · ${f.officerPhone}` : ""}
                                   </>
                                 ) : (
-                                  "No officer recorded"
+                                  t("No officer recorded")
                                 )}
                               </p>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <DaysInStage updatedAt={f.updatedAt} />
                                 <span className={`inline-block rounded-full px-1.5 py-0.5 text-[10px] border ${stageChip(f).cls}`}>
-                                  {stageChip(f).label}
+                                  {t(stageChip(f).label)}
                                 </span>
                               </div>
                               {canManage && (
@@ -284,12 +287,12 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
                                     disabled={busyId === f.id || f.stage >= 7}
                                     onClick={() => moveStage(f, f.stage + 1)}
                                   >
-                                    Advance <ArrowRight className="h-3 w-3" />
+                                    {t("Advance")} <ArrowRight className="h-3 w-3" />
                                   </Button>
                                   <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                       <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-0.5 text-muted-foreground" disabled={busyId === f.id}>
-                                        Move <ChevronDown className="h-3 w-3" />
+                                        {t("Move")} <ChevronDown className="h-3 w-3" />
                                       </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
@@ -299,7 +302,7 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
                                           disabled={idx2 + 1 === f.stage}
                                           onClick={() => moveStage(f, idx2 + 1)}
                                         >
-                                          {idx2 + 1}. {label2}
+                                          {idx2 + 1}. {t(label2)}
                                         </DropdownMenuItem>
                                       ))}
                                     </DropdownMenuContent>
@@ -308,7 +311,7 @@ export function FileTrackerSection({ session, projectId }: SectionProps) {
                               )}
                             </div>
                           ))}
-                          {cards.length === 0 && <p className="text-[11px] text-muted-foreground/50 text-center py-3">Empty</p>}
+                          {cards.length === 0 && <p className="text-[11px] text-muted-foreground/50 text-center py-3">{t("Empty")}</p>}
                         </div>
                       </div>
                     </div>

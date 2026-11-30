@@ -17,6 +17,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { Check, Hand, X } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, isAuditorOf, type SectionProps } from "./workbench";
 
 type ApprovalRow = {
@@ -60,6 +61,7 @@ function typeLabel(type: string): string {
 
 /** SECTION: the firm's approval engine queue. Left = filters, right = pending cards + optional decided history. */
 export function ApprovalsQueueSection({ session }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
   const [rows, setRows] = useState<ApprovalRow[] | null>(null);
   const [delegation, setDelegation] = useState<Delegation>(null);
@@ -77,7 +79,7 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
       setRows(data.approvals);
       setDelegation(data.delegation);
     } catch {
-      toast.error("Could not load the approvals queue");
+      toast.error(t("Could not load the approvals queue"));
     }
   }, []);
 
@@ -94,7 +96,7 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
       });
       if (decision === "APPROVE") setApproved((s) => new Set(s).add(row.id));
       else setRejected((s) => new Set(s).add(row.id));
-      toast.success(decision === "APPROVE" ? "Request approved" : "Request rejected");
+      toast.success(decision === "APPROVE" ? t("Request approved") : t("Request rejected"));
       setTimeout(() => {
         load();
         setApproved(new Set());
@@ -103,7 +105,7 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
         setComment("");
       }, 900);
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not record the decision");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not record the decision"));
     } finally {
       setBusyId(null);
     }
@@ -129,27 +131,27 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="Queue filters"
-      historyTitle="Approval queue"
+      formTitle={t("Queue filters")}
+      historyTitle={t("Approval queue")}
       historyCount={pending.length}
       form={
         <div className="space-y-4">
           <div className="rounded-lg border border-border bg-muted/60 px-3 py-3 text-center">
-            <p className="text-xs text-muted-foreground">Waiting for a decision</p>
+            <p className="text-xs text-muted-foreground">{t("Waiting for a decision")}</p>
             <p className="mt-1 text-3xl font-bold tabular-nums text-foreground">{pending.length}</p>
-            {typeFilter !== ALL_TYPES && <p className="mt-0.5 text-[11px] text-muted-foreground/70">filtered by {typeLabel(typeFilter)}</p>}
+            {typeFilter !== ALL_TYPES && <p className="mt-0.5 text-[11px] text-muted-foreground/70">{t("filtered by {x}").replace("{x}", t(typeLabel(typeFilter)))}</p>}
           </div>
 
-          <Field label="Request type">
+          <Field label={t("Request type")}>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
               <SelectTrigger className="w-full" aria-label="Filter by request type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL_TYPES}>All request types</SelectItem>
-                {presentTypes.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {typeLabel(t)}
+                <SelectItem value={ALL_TYPES}>{t("All request types")}</SelectItem>
+                {presentTypes.map((ty) => (
+                  <SelectItem key={ty} value={ty}>
+                    {t(typeLabel(ty))}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -158,12 +160,12 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
 
           <label className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-sm text-foreground cursor-pointer hover:bg-muted">
             <Checkbox checked={showDecided} onCheckedChange={(c) => setShowDecided(c === true)} />
-            Show decided requests
+            {t("Show decided requests")}
           </label>
 
           {readOnly ? (
             <p className="rounded-lg bg-muted border border-border text-muted-foreground text-xs px-3 py-2.5">
-              Auditor view: read-only. Decisions are made by the CEO or a delegated manager.
+              {t("Auditor view: read-only. Decisions are made by the CEO or a delegated manager.")}
             </p>
           ) : null}
 
@@ -175,14 +177,15 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
             >
               {delegation ? (
                 <>
-                  <p className="font-semibold">Delegation active</p>
+                  <p className="font-semibold">{t("Delegation active")}</p>
                   <p className="mt-0.5">
-                    You can approve up to {compactMoney(delegation.maxAmount)} until{" "}
-                    {new Date(delegation.expiresAt).toLocaleDateString("en-IN")}. Larger amounts go to the CEO.
+                    {t("You can approve up to {amt} until {date}. Larger amounts go to the CEO.")
+                      .replace("{amt}", compactMoney(delegation.maxAmount))
+                      .replace("{date}", new Date(delegation.expiresAt).toLocaleDateString("en-IN"))}
                   </p>
                 </>
               ) : (
-                <p>No active delegation. Requests are read-only for you; the CEO decides them.</p>
+                <p>{t("No active delegation. Requests are read-only for you; the CEO decides them.")}</p>
               )}
             </div>
           )}
@@ -196,8 +199,8 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
               <div className="py-10 text-center">
                 <Hand className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
                 <p className="text-sm text-muted-foreground">
-                  Nothing waiting{typeFilter !== ALL_TYPES ? " for this request type" : ""}. New material, fuel and refill
-                  requests land here.
+                  {typeFilter !== ALL_TYPES ? t("Nothing waiting for this request type") : t("Nothing waiting")}.{" "}
+                  {t("New material, fuel and refill requests land here.")}
                 </p>
               </div>
             ) : (
@@ -232,10 +235,10 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
           {showDecided && (
             <div className="p-4">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                Decided requests ({decidedRows.length})
+                {t("Decided requests")} ({decidedRows.length})
               </p>
               {decidedRows.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-6">No decided requests yet.</p>
+                <p className="text-sm text-muted-foreground text-center py-6">{t("No decided requests yet.")}</p>
               ) : (
                 <ul className="divide-y divide-border/60 rounded-lg border border-border">
                   {decidedRows.map((r) => (
@@ -243,16 +246,16 @@ export function ApprovalsQueueSection({ session }: SectionProps) {
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-foreground truncate">{r.title}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {typeLabel(r.type)}
-                          {r.amount != null ? ` - ${compactMoney(r.amount)}` : ""} - {r.projectName ?? "Firm level"} - by{" "}
+                          {t(typeLabel(r.type))}
+                          {r.amount != null ? ` - ${compactMoney(r.amount)}` : ""} - {r.projectName ?? t("Firm level")} - {t("by")}{" "}
                           {r.requestedBy} - {fmtDateTime(r.requestedAt)}
                         </p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          Decided by{" "}
-                          <span className="font-medium text-foreground">{r.decidedByName ?? "authorised signer"}</span>
-                          {r.decidedAt ? ` at ${fmtDateTime(r.decidedAt)}` : ""}
+                          {t("Decided by")}{" "}
+                          <span className="font-medium text-foreground">{r.decidedByName ?? t("authorised signer")}</span>
+                          {r.decidedAt ? ` ${t("at {x}").replace("{x}", fmtDateTime(r.decidedAt))}` : ""}
                         </p>
-                        {r.comment && <p className="text-xs text-muted-foreground mt-0.5">Note: {r.comment}</p>}
+                        {r.comment && <p className="text-xs text-muted-foreground mt-0.5">{t("Note:")} {r.comment}</p>}
                       </div>
                       <div className="shrink-0 mt-0.5">
                         <StatusBadge status={r.status} />
@@ -290,6 +293,7 @@ function PendingCard({
   onCommentChange: (v: string) => void;
   onCancelComment: () => void;
 }) {
+  const t = useT();
   const payload = row.payload;
   const urgency = typeof payload.urgency === "string" ? payload.urgency : null;
 
@@ -306,7 +310,7 @@ function PendingCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <span className="inline-block rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-            {typeLabel(row.type)}
+            {t(typeLabel(row.type))}
             {urgency ? ` - ${urgency}` : ""}
           </span>
           <p className="mt-1.5 font-semibold text-foreground">{row.title}</p>
@@ -318,33 +322,33 @@ function PendingCard({
 
       <div className="mt-2 text-xs text-muted-foreground space-y-0.5">
         <p>
-          By <span className="font-medium text-foreground">{row.requestedBy}</span> (
-          {row.requestedByRole.replace(/_/g, " ").toLowerCase()}) - {row.projectName ?? "Firm level"} -{" "}
+          {t("By")} <span className="font-medium text-foreground">{row.requestedBy}</span> (
+          {row.requestedByRole.replace(/_/g, " ").toLowerCase()}) - {row.projectName ?? t("Firm level")} -{" "}
           {fmtDateTime(row.requestedAt)}
         </p>
-        {typeof payload.reason === "string" && payload.reason && <p>Reason: {payload.reason}</p>}
-        {typeof payload.remark === "string" && payload.remark && <p>Remark: {payload.remark}</p>}
-        {typeof payload.machineCode === "string" && payload.machineCode && <p>Machine: {payload.machineCode}</p>}
+        {typeof payload.reason === "string" && payload.reason && <p>{t("Reason:")} {payload.reason}</p>}
+        {typeof payload.remark === "string" && payload.remark && <p>{t("Remark:")} {payload.remark}</p>}
+        {typeof payload.machineCode === "string" && payload.machineCode && <p>{t("Machine:")} {payload.machineCode}</p>}
       </div>
 
       {commentMode ? (
         <div className="mt-4 space-y-2">
           <Label htmlFor={`reject-note-${row.id}`} className="text-xs">
-            Rejection note (goes to the requester)
+            {t("Rejection note (goes to the requester)")}
           </Label>
           <div className="flex flex-wrap gap-2">
             <Input
               id={`reject-note-${row.id}`}
               value={comment}
               onChange={(e) => onCommentChange(e.target.value)}
-              placeholder="Why is this rejected?"
+              placeholder={t("Why is this rejected?")}
               className="h-10 flex-1 min-w-40"
             />
             <Button variant="destructive" onClick={onReject} disabled={busy || !comment.trim()}>
-              <X className="h-4 w-4" /> Reject
+              <X className="h-4 w-4" /> {t("Reject")}
             </Button>
             <Button variant="ghost" onClick={onCancelComment}>
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         </div>
@@ -354,23 +358,23 @@ function PendingCard({
             onClick={onApprove}
             disabled={busy || !row.canDecide}
             className="flex-1 h-11 bg-emerald-600 hover:bg-emerald-700 gap-1.5"
-            title={row.canDecide ? "Approve" : "No authority for this request"}
+            title={row.canDecide ? t("Approve") : t("No authority for this request")}
           >
-            <Check className="h-4 w-4" /> Approve
+            <Check className="h-4 w-4" /> {t("Approve")}
           </Button>
           <Button
             onClick={onReject}
             disabled={busy || !row.canDecide}
             variant="outline"
             className="flex-1 h-11 border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-500/10 gap-1.5"
-            title={row.canDecide ? "Reject" : "No authority for this request"}
+            title={row.canDecide ? t("Reject") : t("No authority for this request")}
           >
-            <X className="h-4 w-4" /> Reject
+            <X className="h-4 w-4" /> {t("Reject")}
           </Button>
         </div>
       )}
       {!row.canDecide && row.status === "PENDING" && (
-        <p className="mt-2 text-[11px] text-muted-foreground/70">Outside your authority. The CEO decides this one.</p>
+        <p className="mt-2 text-[11px] text-muted-foreground/70">{t("Outside your authority. The CEO decides this one.")}</p>
       )}
     </div>
   );

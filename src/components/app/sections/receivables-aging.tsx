@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { StatusBadge } from "@/components/app/shell";
 import { BarChart3, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import type { SectionProps } from "./workbench";
 
 type ReceivableRow = {
@@ -54,6 +55,7 @@ function BucketCard({ label, value, tone }: { label: string; value: string; tone
  *  The /api/finance/receivables endpoint is open to exactly the roles that can open this section
  *  (CEO / FINANCE / AUDITOR per the sidebar permission matrix). */
 export function ReceivablesAgingSection({ projectId }: SectionProps) {
+  const t = useT();
   const [data, setData] = useState<ReceivablesResponse | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -62,7 +64,7 @@ export function ReceivablesAgingSection({ projectId }: SectionProps) {
       const d = await api<ReceivablesResponse>(`/api/finance/receivables?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load receivables");
+      toast.error(t("Could not load receivables"));
     }
   }, [projectId]);
 
@@ -76,7 +78,7 @@ export function ReceivablesAgingSection({ projectId }: SectionProps) {
       const d = await api<ReceivablesResponse>(`/api/finance/receivables?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not refresh receivables");
+      toast.error(t("Could not refresh receivables"));
     } finally {
       setRefreshing(false);
     }
@@ -102,14 +104,14 @@ export function ReceivablesAgingSection({ projectId }: SectionProps) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="rounded-lg border border-border bg-card px-4 py-3 col-span-2 sm:col-span-1">
-          <p className="text-xs text-muted-foreground">Total outstanding</p>
+          <p className="text-xs text-muted-foreground">{t("Total outstanding")}</p>
           <p className={`mt-1 text-lg font-bold tabular-nums ${totalOutstanding > 0 ? "text-red-700 dark:text-red-300" : "text-foreground"}`}>
             {compactMoney(totalOutstanding)}
           </p>
-          <p className="text-[11px] text-muted-foreground/70 mt-0.5">{rows.filter((r) => r.outstanding > 0).length} open bill{rows.filter((r) => r.outstanding > 0).length === 1 ? "" : "s"}</p>
+          <p className="text-[11px] text-muted-foreground/70 mt-0.5">{t("{n} open bills").replace("{n}", String(rows.filter((r) => r.outstanding > 0).length))}</p>
         </div>
         {bucketCards.map((c) => (
-          <BucketCard key={c.label} label={c.label} value={compactMoney(c.value)} tone={c.value > 0 ? c.tone : undefined} />
+          <BucketCard key={c.label} label={t(c.label)} value={compactMoney(c.value)} tone={c.value > 0 ? c.tone : undefined} />
         ))}
       </div>
 
@@ -120,7 +122,7 @@ export function ReceivablesAgingSection({ projectId }: SectionProps) {
             Bills aging
             <span className="rounded-full bg-muted text-muted-foreground text-[11px] font-medium px-2 py-0.5">{rows.length}</span>
           </p>
-          <p className="text-xs text-muted-foreground/70 hidden sm:block">Buckets run from each bill&apos;s due date</p>
+          <p className="text-xs text-muted-foreground/70 hidden sm:block">{t("Buckets run from each bill's due date")}</p>
           <Button
             variant="outline"
             size="sm"
@@ -129,28 +131,28 @@ export function ReceivablesAgingSection({ projectId }: SectionProps) {
             className="h-8 gap-1.5 text-xs shrink-0"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-            {refreshing ? "Refreshing..." : "Refresh"}
+            {refreshing ? t("Refreshing...") : t("Refresh")}
           </Button>
         </div>
         {rows.length === 0 ? (
           <div className="p-10 text-center">
             <BarChart3 className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No client bills in this project yet, so there is nothing to collect.</p>
+            <p className="text-sm text-muted-foreground">{t("No client bills in this project yet, so there is nothing to collect.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <Table className="tabular-nums min-w-[760px]">
               <TableHeader className="bg-muted/50 sticky top-0 z-10">
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="text-muted-foreground font-medium">Invoice</TableHead>
-                  <TableHead className="text-muted-foreground font-medium">Client</TableHead>
-                  <TableHead className="text-muted-foreground font-medium text-right">Amount</TableHead>
-                  <TableHead className="text-muted-foreground font-medium text-right">Received</TableHead>
-                  <TableHead className="text-muted-foreground font-medium text-right">Balance</TableHead>
-                  <TableHead className="text-muted-foreground font-medium">Due date</TableHead>
-                  <TableHead className="text-muted-foreground font-medium text-right">Days overdue</TableHead>
-                  <TableHead className="text-muted-foreground font-medium">Bucket</TableHead>
-                  <TableHead className="text-muted-foreground font-medium">Status</TableHead>
+                  <TableHead className="text-muted-foreground font-medium">{t("Invoice")}</TableHead>
+                  <TableHead className="text-muted-foreground font-medium">{t("Client")}</TableHead>
+                  <TableHead className="text-muted-foreground font-medium text-right">{t("Amount")}</TableHead>
+                  <TableHead className="text-muted-foreground font-medium text-right">{t("Received")}</TableHead>
+                  <TableHead className="text-muted-foreground font-medium text-right">{t("Balance")}</TableHead>
+                  <TableHead className="text-muted-foreground font-medium">{t("Due date")}</TableHead>
+                  <TableHead className="text-muted-foreground font-medium text-right">{t("Days overdue")}</TableHead>
+                  <TableHead className="text-muted-foreground font-medium">{t("Bucket")}</TableHead>
+                  <TableHead className="text-muted-foreground font-medium">{t("Status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -171,7 +173,7 @@ export function ReceivablesAgingSection({ projectId }: SectionProps) {
                         {r.outstanding > 0 ? r.daysOverdue : "-"}
                       </TableCell>
                       <TableCell>
-                        <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${chip.cls}`}>{chip.label}</span>
+                        <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${chip.cls}`}>{t(chip.label)}</span>
                       </TableCell>
                       <TableCell><StatusBadge status={r.status} /></TableCell>
                     </TableRow>
@@ -182,7 +184,7 @@ export function ReceivablesAgingSection({ projectId }: SectionProps) {
           </div>
         )}
       </div>
-      <p className="text-xs text-muted-foreground/70">Bills 90+ days overdue are highlighted red — escalate collection before they turn into bad debts.</p>
+      <p className="text-xs text-muted-foreground/70">{t("Bills 90+ days overdue are highlighted red — escalate collection before they turn into bad debts.")}</p>
     </div>
   );
 }

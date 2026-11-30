@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/app/theme-toggle";
+import { useT, LanguageSwitcher } from "@/lib/i18n";
 
 // ============ Vendor partner API helper (cookie + bearer, same error shape as api()) ============
 
@@ -180,6 +181,7 @@ function PhotoPicker({
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const ref = useRef<HTMLInputElement>(null);
+  const t = useT();
 
   async function pick(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -190,7 +192,7 @@ function PhotoPicker({
       try {
         added.push(await vUpload(file));
       } catch (e) {
-        setError(e instanceof VendorApiError ? e.message : "Could not upload a photo. Retry.");
+        setError(e instanceof VendorApiError ? e.message : t("Could not upload a photo. Retry."));
       } finally {
         setUploading((n) => Math.max(0, n - 1));
       }
@@ -203,14 +205,14 @@ function PhotoPicker({
     <div className="space-y-1.5">
       <Label>
         {label}
-        {required ? <span className="text-destructive"> *</span> : <span className="text-muted-foreground"> (optional)</span>}
+        {required ? <span className="text-destructive"> *</span> : <span className="text-muted-foreground"> {t("(optional)")}</span>}
       </Label>
       <label
         className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground hover:bg-muted"
         aria-disabled={uploading > 0}
       >
         <Camera className="h-4 w-4" />
-        {uploading > 0 ? `Uploading ${uploading} photo${uploading > 1 ? "s" : ""}...` : "Take / choose photos"}
+        {uploading > 0 ? `${t("Uploading")} ${uploading} ${uploading > 1 ? t("photos") : t("photo")}...` : t("Take / choose photos")}
         <input
           ref={ref}
           type="file"
@@ -259,13 +261,14 @@ function DispatchCard({ request, onDone }: { request: VRequest; onDone: () => vo
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   async function submit() {
     setError(null);
-    if (driverName.trim().length < 2) return setError("Driver name is required");
-    if (vehicleNumber.trim().length < 3) return setError("Vehicle number is required");
-    if (vehiclePhotos.length === 0) return setError("At least one vehicle photo is required");
-    if (materialPhotos.length === 0) return setError("At least one material photo is required");
+    if (driverName.trim().length < 2) return setError(t("Driver name is required"));
+    if (vehicleNumber.trim().length < 3) return setError(t("Vehicle number is required"));
+    if (vehiclePhotos.length === 0) return setError(t("At least one vehicle photo is required"));
+    if (materialPhotos.length === 0) return setError(t("At least one material photo is required"));
     setBusy(true);
     try {
       await vapi(`/api/vendor-portal/requests/${request.id}/dispatch`, {
@@ -284,10 +287,10 @@ function DispatchCard({ request, onDone }: { request: VRequest; onDone: () => vo
           ...(notes.trim() ? { notes: notes.trim() } : {}),
         }),
       });
-      toast.success(`Journey started: ${request.materialName} heading to ${request.project.name}`);
+      toast.success(`${t("Journey started")}: ${request.materialName} ${t("heading to")} ${request.project.name}`);
       onDone();
     } catch (e) {
-      setError(e instanceof VendorApiError ? e.message : "Could not mark the dispatch. Retry.");
+      setError(e instanceof VendorApiError ? e.message : t("Could not mark the dispatch. Retry."));
     } finally {
       setBusy(false);
     }
@@ -303,12 +306,12 @@ function DispatchCard({ request, onDone }: { request: VRequest; onDone: () => vo
           <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-2">
             <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {request.project.name}</span>
             <span>&bull;</span>
-            <span>Asked by {request.requestedBy.name}</span>
+            <span>{t("Asked by")} {request.requestedBy.name}</span>
             {request.neededBy && (
               <>
                 <span>&bull;</span>
                 <span className="inline-flex items-center gap-1">
-                  <CalendarClock className="h-3 w-3" /> by {new Date(request.neededBy).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
+                  <CalendarClock className="h-3 w-3" /> {t("by")} {new Date(request.neededBy).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
                 </span>
               </>
             )}
@@ -319,41 +322,41 @@ function DispatchCard({ request, onDone }: { request: VRequest; onDone: () => vo
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor={`driver-${request.id}`}>Driver name <span className="text-destructive">*</span></Label>
-          <Input id={`driver-${request.id}`} value={driverName} onChange={(e) => setDriverName(e.target.value)} placeholder="Full name" />
+          <Label htmlFor={`driver-${request.id}`}>{t("Driver name ")}<span className="text-destructive">*</span></Label>
+          <Input id={`driver-${request.id}`} value={driverName} onChange={(e) => setDriverName(e.target.value)} placeholder={t("Full name")} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`phone-${request.id}`}>Driver phone</Label>
-          <Input id={`phone-${request.id}`} value={driverPhone} onChange={(e) => setDriverPhone(e.target.value)} placeholder="98xxxxxxxx" inputMode="tel" />
+          <Label htmlFor={`phone-${request.id}`}>{t("Driver phone")}</Label>
+          <Input id={`phone-${request.id}`} value={driverPhone} onChange={(e) => setDriverPhone(e.target.value)} placeholder={t("98xxxxxxxx")} inputMode="tel" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`vehicle-${request.id}`}>Vehicle number <span className="text-destructive">*</span></Label>
-          <Input id={`vehicle-${request.id}`} value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value)} placeholder="MH12 AB 1234" />
+          <Label htmlFor={`vehicle-${request.id}`}>{t("Vehicle number ")}<span className="text-destructive">*</span></Label>
+          <Input id={`vehicle-${request.id}`} value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value)} placeholder={t("MH12 AB 1234")} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`from-${request.id}`}>From location</Label>
-          <Input id={`from-${request.id}`} value={fromLocation} onChange={(e) => setFromLocation(e.target.value)} placeholder="Godown / plant name" />
+          <Label htmlFor={`from-${request.id}`}>{t("From location")}</Label>
+          <Input id={`from-${request.id}`} value={fromLocation} onChange={(e) => setFromLocation(e.target.value)} placeholder={t("Godown / plant name")} />
         </div>
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor={`eta-${request.id}`}>ETA note</Label>
-          <Input id={`eta-${request.id}`} value={etaNote} onChange={(e) => setEtaNote(e.target.value)} placeholder="e.g. reaching site by 4 PM today" />
+          <Label htmlFor={`eta-${request.id}`}>{t("ETA note")}</Label>
+          <Input id={`eta-${request.id}`} value={etaNote} onChange={(e) => setEtaNote(e.target.value)} placeholder={t("e.g. reaching site by 4 PM today")} />
         </div>
-        <PhotoPicker label="Vehicle photos" required urls={vehiclePhotos} onChange={setVehiclePhotos} hint="At least one photo of the loaded vehicle" />
-        <PhotoPicker label="Material photos" required urls={materialPhotos} onChange={setMaterialPhotos} hint="At least one photo of the material" />
-        <PhotoPicker label="Invoice photos" urls={invoicePhotos} onChange={setInvoicePhotos} />
+        <PhotoPicker label={t("Vehicle photos")} required urls={vehiclePhotos} onChange={setVehiclePhotos} hint={t("At least one photo of the loaded vehicle")} />
+        <PhotoPicker label={t("Material photos")} required urls={materialPhotos} onChange={setMaterialPhotos} hint={t("At least one photo of the material")} />
+        <PhotoPicker label={t("Invoice photos")} urls={invoicePhotos} onChange={setInvoicePhotos} />
         <div className="grid grid-cols-2 gap-3 sm:col-span-2">
           <div className="space-y-1.5">
-            <Label htmlFor={`invno-${request.id}`}>Invoice number</Label>
-            <Input id={`invno-${request.id}`} value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} placeholder="e.g. INV-2024-118" />
+            <Label htmlFor={`invno-${request.id}`}>{t("Invoice number")}</Label>
+            <Input id={`invno-${request.id}`} value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} placeholder={t("e.g. INV-2024-118")} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor={`invamt-${request.id}`}>Invoice amount (INR)</Label>
+            <Label htmlFor={`invamt-${request.id}`}>{t("Invoice amount (INR)")}</Label>
             <Input id={`invamt-${request.id}`} type="number" min="0" value={invoiceAmount} onChange={(e) => setInvoiceAmount(e.target.value)} placeholder="0" />
           </div>
         </div>
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor={`notes-${request.id}`}>Notes</Label>
-          <Textarea id={`notes-${request.id}`} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Anything about this trip" />
+          <Label htmlFor={`notes-${request.id}`}>{t("Notes")}</Label>
+          <Textarea id={`notes-${request.id}`} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder={t("Anything about this trip")} />
         </div>
       </div>
 
@@ -368,7 +371,7 @@ function DispatchCard({ request, onDone }: { request: VRequest; onDone: () => vo
         className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground"
       >
         <Truck className="h-4 w-4" />
-        {busy ? "Starting journey..." : "Mark dispatched - journey started"}
+        {busy ? t("Starting journey...") : t("Mark dispatched - journey started")}
       </Button>
     </div>
   );
@@ -380,15 +383,16 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
   const [notifications, setNotifications] = useState<VNotification[]>([]);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [bellOpen, setBellOpen] = useState(false);
+  const t = useT();
 
   const loadRequests = useCallback(async () => {
     try {
       const d = await vapi<{ requests: VRequest[] }>("/api/vendor-portal/requests");
       setRequests(d.requests);
     } catch {
-      toast.error("Could not load your delivery requests");
+      toast.error(t("Could not load your delivery requests"));
     }
-  }, []);
+  }, [t]);
 
   const loadNotifications = useCallback(async () => {
     try {
@@ -402,8 +406,8 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
   useEffect(() => {
     loadRequests();
     loadNotifications();
-    const t = setInterval(loadNotifications, 20000);
-    return () => clearInterval(t);
+    const timer = setInterval(loadNotifications, 20000);
+    return () => clearInterval(timer);
   }, [loadRequests, loadNotifications]);
 
   const unread = notifications.filter((n) => !n.readAt).length;
@@ -412,10 +416,10 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
     setAcceptingId(request.id);
     try {
       await vapi(`/api/vendor-portal/requests/${request.id}/accept`, { method: "POST" });
-      toast.success(`Accepted: ${request.materialName} for ${request.project.name}`);
+      toast.success(`${t("Accepted")}: ${request.materialName} ${t("for")} ${request.project.name}`);
       await loadRequests();
     } catch (e) {
-      toast.error(e instanceof VendorApiError ? e.message : "Could not accept the request");
+      toast.error(e instanceof VendorApiError ? e.message : t("Could not accept the request"));
     } finally {
       setAcceptingId(null);
     }
@@ -451,7 +455,7 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground truncate">{vendor.name}</p>
-              <p className="text-[11px] text-muted-foreground">Vendor Partner App</p>
+              <p className="text-[11px] text-muted-foreground">{t("Vendor Partner App")}</p>
             </div>
             <Badge variant="outline" className="hidden sm:inline-flex whitespace-nowrap">{vendor.category}</Badge>
           </div>
@@ -473,7 +477,7 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
               </PopoverTrigger>
               <PopoverContent align="end" className="w-80 p-0">
                 <div className="flex items-center justify-between px-3 py-2 border-b border-border">
-                  <p className="text-xs font-semibold text-foreground">Notifications</p>
+                  <p className="text-xs font-semibold text-foreground">{t("Notifications")}</p>
                   {unread > 0 && (
                     <button
                       type="button"
@@ -483,17 +487,17 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
                           await vapi("/api/vendor-portal/notifications/read", { method: "POST" });
                           loadNotifications();
                         } catch {
-                          toast.error("Could not mark as read");
+                          toast.error(t("Could not mark as read"));
                         }
                       }}
                     >
-                      Mark all read
+                      {t("Mark all read")}
                     </button>
                   )}
                 </div>
                 <div className="max-h-72 overflow-y-auto">
                   {notifications.length === 0 && (
-                    <p className="px-3 py-6 text-xs text-muted-foreground text-center">No notifications yet.</p>
+                    <p className="px-3 py-6 text-xs text-muted-foreground text-center">{t("No notifications yet.")}</p>
                   )}
                   {notifications.map((n) => (
                     <div key={n.id} className={`px-3 py-2.5 border-b border-border/60 last:border-0 ${n.readAt ? "" : "bg-muted/50"}`}>
@@ -506,8 +510,9 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
               </PopoverContent>
             </Popover>
             <ThemeToggle className="shrink-0" />
+            <LanguageSwitcher className="shrink-0" />
             <Button variant="outline" size="sm" onClick={signOut}>
-              <LogOut className="h-3.5 w-3.5" /> Sign out
+              <LogOut className="h-3.5 w-3.5" /> {t("Sign out")}
             </Button>
           </div>
         </div>
@@ -517,13 +522,13 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
         {/* a) New delivery requests */}
         <section aria-label="New delivery requests">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-            <Inbox className="h-4 w-4" /> New delivery requests ({newRequests.length})
+            <Inbox className="h-4 w-4" /> {t("New delivery requests")} ({newRequests.length})
           </h2>
           {!requests ? (
             <div className="space-y-3">{[0, 1].map((i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div>
           ) : newRequests.length === 0 ? (
             <p className="rounded-xl border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground text-center">
-              No new requests right now. Office approvals appear here instantly.
+              {t("No new requests right now. Office approvals appear here instantly.")}
             </p>
           ) : (
             <div className="space-y-3">
@@ -549,20 +554,20 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
                   <p className="text-xs text-muted-foreground flex flex-wrap gap-x-2">
                     {r.neededBy && (
                       <span className="inline-flex items-center gap-1">
-                        <CalendarClock className="h-3 w-3" /> Needed by {new Date(r.neededBy).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                        <CalendarClock className="h-3 w-3" /> {t("Needed by")} {new Date(r.neededBy).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                       </span>
                     )}
-                    <span>Asked by {r.requestedBy.name}</span>
+                    <span>{t("Asked by")} {r.requestedBy.name}</span>
                     <span>&bull;</span>
                     <span>{fmtWhen(r.createdAt)}</span>
                   </p>
-                  {r.remark && <p className="text-xs text-foreground/70">Remark: {r.remark}</p>}
+                  {r.remark && <p className="text-xs text-foreground/70">{t("Remark")}: {r.remark}</p>}
                   <Button
                     onClick={() => accept(r)}
                     disabled={acceptingId === r.id}
                     className="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white"
                   >
-                    <Check className="h-4 w-4" /> {acceptingId === r.id ? "Accepting..." : "Accept request"}
+                    <Check className="h-4 w-4" /> {acceptingId === r.id ? t("Accepting...") : t("Accept request")}
                   </Button>
                 </div>
               ))}
@@ -573,11 +578,11 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
         {/* b) Start vehicle journey */}
         <section aria-label="Start vehicle journey">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-            <Truck className="h-4 w-4" /> Start vehicle journey ({accepted.length})
+            <Truck className="h-4 w-4" /> {t("Start vehicle journey")} ({accepted.length})
           </h2>
           {requests && accepted.length === 0 ? (
             <p className="rounded-xl border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground text-center">
-              Accepted requests appear here - fill driver, vehicle and photos, then start the journey.
+              {t("Accepted requests appear here - fill driver, vehicle and photos, then start the journey.")}
             </p>
           ) : (
             <div className="space-y-4">
@@ -591,11 +596,11 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
         {/* c) On the way */}
         <section aria-label="On the way">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-            <PackageCheck className="h-4 w-4" /> On the way ({transit.length})
+            <PackageCheck className="h-4 w-4" /> {t("On the way")} ({transit.length})
           </h2>
           {requests && transit.length === 0 ? (
             <p className="rounded-xl border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground text-center">
-              Nothing in transit. Vehicles you dispatch show their live status here.
+              {t("Nothing in transit. Vehicles you dispatch show their live status here.")}
             </p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -610,10 +615,10 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
                   <p className="text-xs text-muted-foreground">{r.project.name}</p>
                   {r.dispatch && (
                     <div className="text-xs text-muted-foreground space-y-1">
-                      <p>Driver {r.dispatch.driverName}{r.dispatch.driverPhone ? ` - ${r.dispatch.driverPhone}` : ""}</p>
-                      <p className="tabular-nums">Vehicle {r.dispatch.vehicleNumber}{r.dispatch.etaNote ? ` - ETA ${r.dispatch.etaNote}` : ""}</p>
+                      <p>{t("Driver")} {r.dispatch.driverName}{r.dispatch.driverPhone ? ` - ${r.dispatch.driverPhone}` : ""}</p>
+                      <p className="tabular-nums">{t("Vehicle")} {r.dispatch.vehicleNumber}{r.dispatch.etaNote ? ` - ${t("ETA")} ${r.dispatch.etaNote}` : ""}</p>
                       <p className="flex items-center gap-1 text-violet-700 dark:text-violet-300">
-                        <Truck className="h-3 w-3" /> Waiting for site confirmation
+                        <Truck className="h-3 w-3" /> {t("Waiting for site confirmation")}
                       </p>
                     </div>
                   )}
@@ -626,11 +631,11 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
         {/* d) Delivery history */}
         <section aria-label="Delivery history">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-            <ClipboardCheck className="h-4 w-4" /> Delivery history ({history.length})
+            <ClipboardCheck className="h-4 w-4" /> {t("Delivery history")} ({history.length})
           </h2>
           {requests && history.length === 0 ? (
             <p className="rounded-xl border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground text-center">
-              Completed deliveries show here with the site receipt.
+              {t("Completed deliveries show here with the site receipt.")}
             </p>
           ) : (
             <div className="space-y-3">
@@ -649,17 +654,17 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
                     <div className="text-xs text-muted-foreground space-y-1">
                       <p className="inline-flex items-center gap-1">
                         <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                        Received by {r.receivedByName ?? "site team"} - {r.receipt.receivedQty ?? r.qty} {r.unit}
-                        {!r.receipt.qtyOk && <span className="text-destructive"> (shortage reported)</span>}
+                        {t("Received by")} {r.receivedByName ?? t("site team")} - {r.receipt.receivedQty ?? r.qty} {r.unit}
+                        {!r.receipt.qtyOk && <span className="text-destructive"> {t("(shortage reported)")}</span>}
                       </p>
-                      <p>{parsePhotos(r.receipt.unloadPhotos).length} unloading photo(s) - {fmtWhen(r.receipt.receivedAt)}</p>
+                      <p>{parsePhotos(r.receipt.unloadPhotos).length} {t("unloading photo(s)")} - {fmtWhen(r.receipt.receivedAt)}</p>
                     </div>
                   ) : (
-                    <p className="text-xs text-muted-foreground">Awaiting site confirmation.</p>
+                    <p className="text-xs text-muted-foreground">{t("Awaiting site confirmation.")}</p>
                   )}
                   {r.status === "CLOSED" && (
                     <p className="inline-flex items-center gap-1 rounded-full bg-emerald-800 text-emerald-50 px-2 py-0.5 text-[11px] font-medium w-fit">
-                      <FileText className="h-3 w-3" /> Posted to accounts
+                      <FileText className="h-3 w-3" /> {t("Posted to accounts")}
                     </p>
                   )}
                 </div>

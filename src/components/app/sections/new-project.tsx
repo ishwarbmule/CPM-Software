@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { FileText, FolderKanban, Images, X } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { type SectionProps } from "./workbench";
 
 type ProjectRef = { id: string; name: string };
@@ -29,6 +30,7 @@ export function NewProjectSection({
   taxType,
   onCreated,
 }: SectionProps & { onCreated?: () => void }) {
+  const t = useT();
   const isCEO = session.user?.role === "CEO";
 
   const [projects, setProjects] = useState<ProjectRef[] | null>(null);
@@ -101,14 +103,14 @@ export function NewProjectSection({
 
   async function create() {
     setError(null);
-    if (name.trim().length < 3) { setError("Project name is required (min 3 characters)."); return; }
-    if (code.trim().length < 2) { setError("Project code is required."); return; }
-    if (!category) { setError("Select a project category."); return; }
-    if (clientName.trim().length < 2) { setError("Client name is required."); return; }
+    if (name.trim().length < 3) { setError(t("Project name is required (min 3 characters).")); return; }
+    if (code.trim().length < 2) { setError(t("Project code is required.")); return; }
+    if (!category) { setError(t("Select a project category.")); return; }
+    if (clientName.trim().length < 2) { setError(t("Client name is required.")); return; }
     const value = Number(contractValue);
-    if (!Number.isFinite(value) || value <= 0) { setError("Contract value must be greater than 0."); return; }
-    if (!startDate || !endDate) { setError("Start and end dates are required."); return; }
-    if (new Date(endDate) <= new Date(startDate)) { setError("End date must be after the start date."); return; }
+    if (!Number.isFinite(value) || value <= 0) { setError(t("Contract value must be greater than 0.")); return; }
+    if (!startDate || !endDate) { setError(t("Start and end dates are required.")); return; }
+    if (new Date(endDate) <= new Date(startDate)) { setError(t("End date must be after the start date.")); return; }
 
     setBusy(true);
     try {
@@ -163,7 +165,7 @@ export function NewProjectSection({
         skipped.push(...docFiles.map((f) => f.name));
       }
 
-      toast.success("Project created");
+      toast.success(t("Project created"));
       if (skipped.length > 0) {
         toast.warning(`Project created, but ${skipped.length} file${skipped.length === 1 ? "" : "s"} could not be uploaded: ${skipped.join(", ")}`);
       }
@@ -184,7 +186,7 @@ export function NewProjectSection({
       load();
       onCreated?.();
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not create the project. Check the fields and retry.");
+      setError(e instanceof ApiCallError ? e.message : t("Could not create the project. Check the fields and retry."));
     } finally {
       setBusy(false);
     }
@@ -194,10 +196,9 @@ export function NewProjectSection({
     return (
       <div className="bg-card rounded-xl border border-border p-8 text-center max-w-lg mx-auto">
         <FolderKanban className="h-9 w-9 text-muted-foreground/40 mx-auto mb-3" />
-        <p className="text-sm font-medium text-foreground">Only the CEO can create projects</p>
+        <p className="text-sm font-medium text-foreground">{t("Only the CEO can create projects")}</p>
         <p className="text-sm text-muted-foreground mt-1">
-          Project creation anchors contracts, budgets and ledgers &mdash; it is restricted to the firm owner.
-          Ask the CEO to add new projects.
+          {t("Project creation anchors contracts, budgets and ledgers — it is restricted to the firm owner. Ask the CEO to add new projects.")}
         </p>
       </div>
     );
@@ -205,9 +206,9 @@ export function NewProjectSection({
 
   return (
     <div className="bg-card rounded-xl border border-border shadow-sm p-5 sm:p-6 max-w-3xl mx-auto">
-      <h2 className="text-lg font-bold text-foreground">Create project</h2>
+      <h2 className="text-lg font-bold text-foreground">{t("Create project")}</h2>
       <p className="text-sm text-muted-foreground mt-0.5 mb-5">
-        The project anchors every module: site ops, procurement, billing and finance follow the code you set here.
+        {t("The project anchors every module: site ops, procurement, billing and finance follow the code you set here.")}
       </p>
 
       {!projects ? (
@@ -215,11 +216,11 @@ export function NewProjectSection({
       ) : (
         <div className="grid sm:grid-cols-2 gap-3 text-sm">
           <div className="space-y-1.5">
-            <Label>Project name</Label>
+            <Label>{t("Project name")}</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Skyline Tower" />
           </div>
           <div className="space-y-1.5">
-            <Label>Project code</Label>
+            <Label>{t("Project code")}</Label>
             <div className="flex gap-2">
               <Input
                 value={code}
@@ -227,18 +228,18 @@ export function NewProjectSection({
                 placeholder="PVT-2026-001"
               />
               <Button type="button" variant="outline" size="sm" className="h-10 shrink-0" onClick={suggestCode}>
-                Suggest
+                {t("Suggest")}
               </Button>
             </div>
             <p className="text-[11px] text-muted-foreground/70">
-              Auto-suggest builds PVT/GOVT/NGO-year-sequence; edit freely. Must be unique in the firm.
+              {t("Auto-suggest builds PVT/GOVT/NGO-year-sequence; edit freely. Must be unique in the firm.")}
             </p>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label>Category</Label>
+            <Label>{t("Category")}</Label>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select project category" />
+                <SelectValue placeholder={t("Select project category")} />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((c) => (
@@ -250,7 +251,7 @@ export function NewProjectSection({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label>Client name</Label>
+            <Label>{t("Client name")}</Label>
             <Input
               value={clientName}
               onChange={(e) => setClientName(e.target.value)}
@@ -258,21 +259,21 @@ export function NewProjectSection({
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Client type</Label>
+            <Label>{t("Client type")}</Label>
             <Select value={clientType} onValueChange={setClientType}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="GOVERNMENT">Government</SelectItem>
-                <SelectItem value="PRIVATE">Private</SelectItem>
-                <SelectItem value="NGO">NGO / Trust</SelectItem>
+                <SelectItem value="GOVERNMENT">{t("Government")}</SelectItem>
+                <SelectItem value="PRIVATE">{t("Private")}</SelectItem>
+                <SelectItem value="NGO">{t("NGO / Trust")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           {taxType === "GST" && (
             <div className="space-y-1.5">
-              <Label>Client GSTIN (optional)</Label>
+              <Label>{t("Client GSTIN (optional)")}</Label>
               <Input
                 value={clientGstin}
                 onChange={(e) => setClientGstin(e.target.value.toUpperCase())}
@@ -281,7 +282,7 @@ export function NewProjectSection({
             </div>
           )}
           <div className="space-y-1.5">
-            <Label>Client PAN (optional)</Label>
+            <Label>{t("Client PAN (optional)")}</Label>
             <Input
               value={clientPan}
               onChange={(e) => setClientPan(e.target.value.toUpperCase())}
@@ -289,15 +290,15 @@ export function NewProjectSection({
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Contact person (optional)</Label>
+            <Label>{t("Contact person (optional)")}</Label>
             <Input
               value={contactPerson}
               onChange={(e) => setContactPerson(e.target.value)}
-              placeholder="Site or project contact"
+              placeholder={t("Site or project contact")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Contact phone (optional)</Label>
+            <Label>{t("Contact phone (optional)")}</Label>
             <Input
               value={contactPhone}
               onChange={(e) => setContactPhone(e.target.value)}
@@ -305,7 +306,7 @@ export function NewProjectSection({
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Contract value (Rs)</Label>
+            <Label>{t("Contract value (Rs)")}</Label>
             <Input
               type="number"
               inputMode="numeric"
@@ -317,29 +318,29 @@ export function NewProjectSection({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label>Start date</Label>
+              <Label>{t("Start date")}</Label>
               <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>End date</Label>
+              <Label>{t("End date")}</Label>
               <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
             </div>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label>Site address</Label>
+            <Label>{t("Site address")}</Label>
             <Input
               value={siteAddress}
               onChange={(e) => setSiteAddress(e.target.value)}
-              placeholder="Site location"
+              placeholder={t("Site location")}
             />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label>Description</Label>
+            <Label>{t("Description")}</Label>
             <Textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Scope in one or two lines"
+              placeholder={t("Scope in one or two lines")}
             />
           </div>
 
@@ -347,11 +348,11 @@ export function NewProjectSection({
           <div className="sm:col-span-2 rounded-lg border border-border bg-muted/40 p-3 space-y-3">
             <p className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5">
               <Images className="h-3.5 w-3.5 text-primary" />
-              Project media (optional)
+              {t("Project media (optional)")}
             </p>
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Project logo</Label>
+                <Label>{t("Project logo")}</Label>
                 <Input
                   type="file"
                   accept="image/*"
@@ -373,27 +374,27 @@ export function NewProjectSection({
                         setLogoFile(null);
                       }}
                     >
-                      <X className="h-3.5 w-3.5" /> Remove
+                      <X className="h-3.5 w-3.5" /> {t("Remove")}
                     </Button>
                   </div>
                 )}
-                <p className="text-[11px] text-muted-foreground/70">Shown on PPT covers and the project hub.</p>
+                <p className="text-[11px] text-muted-foreground/70">{t("Shown on PPT covers and the project hub.")}</p>
               </div>
               <div className="space-y-1.5">
-                <Label>Site images caption (optional)</Label>
+                <Label>{t("Site images caption (optional)")}</Label>
                 <Input
                   value={siteCaption}
                   onChange={(e) => setSiteCaption(e.target.value)}
-                  placeholder="Applied to every site image below"
+                  placeholder={t("Applied to every site image below")}
                   maxLength={200}
                 />
                 <p className="text-[11px] text-muted-foreground/70">
-                  Uploads run after the project is created; failures are skipped, never fatal.
+                  {t("Uploads run after the project is created; failures are skipped, never fatal.")}
                 </p>
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Site images (multi-select)</Label>
+              <Label>{t("Site images (multi-select)")}</Label>
               <Input
                 type="file"
                 accept="image/*"
@@ -416,7 +417,7 @@ export function NewProjectSection({
                           setSitePicks(sitePicks.filter((_, idx) => idx !== i));
                         }}
                         className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-background border border-border flex items-center justify-center text-muted-foreground hover:text-destructive"
-                        title="Remove"
+                        title={t("Remove")}
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -426,7 +427,7 @@ export function NewProjectSection({
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Project documents (PDF / images)</Label>
+              <Label>{t("Project documents (PDF / images)")}</Label>
               <Input
                 type="file"
                 accept="application/pdf,image/*"
@@ -447,7 +448,7 @@ export function NewProjectSection({
                         type="button"
                         onClick={() => setDocFiles(docFiles.filter((_, idx) => idx !== i))}
                         className="text-muted-foreground hover:text-destructive shrink-0"
-                        title="Remove"
+                        title={t("Remove")}
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -470,7 +471,7 @@ export function NewProjectSection({
             disabled={busy}
             className="sm:col-span-2 h-11 bg-primary hover:bg-primary/90"
           >
-            {busy ? "Creating..." : "Create project"}
+            {busy ? t("Creating...") : t("Create project")}
           </Button>
         </div>
       )}

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart3, Download, FileSpreadsheet, Table2 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Workbench, type SectionProps } from "./workbench";
 
 type ReportCategory = "MIS" | "FINANCIAL" | "OPERATIONAL" | "EXPORT";
@@ -102,6 +103,7 @@ function toCsv(rows: ReportRow[]): string {
 
 /** SECTION: one report category per sidebar leaf. Left = report picker, right = generated table + CSV download. */
 export function ReportsCenterSection({ session, projectId, category }: SectionProps & { category: ReportCategory }) {
+  const t = useT();
   const types = category === "EXPORT" ? ALL_TYPES : CATEGORY_TYPES[category];
   const [active, setActive] = useState<string>(types[0]);
   const [data, setData] = useState<ReportData | null>(null);
@@ -116,7 +118,7 @@ export function ReportsCenterSection({ session, projectId, category }: SectionPr
         setData(d);
       } catch (e) {
         setFailed(true);
-        toast.error(e instanceof ApiCallError ? e.message : "Could not load the report");
+        toast.error(e instanceof ApiCallError ? e.message : t("Could not load the report"));
       }
     },
     [projectId]
@@ -142,14 +144,14 @@ export function ReportsCenterSection({ session, projectId, category }: SectionPr
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        toast.success(`${d.label} downloaded (${d.rows.length} rows)`);
+        toast.success(`${d.label} ${t("downloaded")} (${d.rows.length} ${t("rows")})`);
       } catch (e) {
-        toast.error(e instanceof ApiCallError ? e.message : "Could not download the report");
+        toast.error(e instanceof ApiCallError ? e.message : t("Could not download the report"));
       } finally {
         setCsvBusy(null);
       }
     },
-    [projectId]
+    [projectId, t]
   );
 
   const loading = data === null || data.type !== active;
@@ -161,22 +163,22 @@ export function ReportsCenterSection({ session, projectId, category }: SectionPr
 
   return (
     <Workbench
-      formTitle={CATEGORY_TITLE[category]}
-      historyTitle={data && data.type === active ? data.label : "Report output"}
+      formTitle={t(CATEGORY_TITLE[category])}
+      historyTitle={data && data.type === active ? data.label : t("Report output")}
       form={
         <div className="space-y-2 max-h-[calc(100dvh-320px)] overflow-y-auto scroll-slim pr-0.5">
           <p className="text-[11px] text-muted-foreground/70 mb-1">
             {category === "EXPORT"
-              ? "Quick CSV downloads for every report, scoped to the open project."
-              : "Pick a report to generate it for the open project."}
+              ? t("Quick CSV downloads for every report, scoped to the open project.")
+              : t("Pick a report to generate it for the open project.")}
           </p>
-          {types.map((t) => {
-            const meta = REPORT_META[t];
-            const isActive = active === t;
-            const blocked = session.user?.role === "MANAGER" && !MANAGER_ALLOWED.has(t);
+          {types.map((rtype) => {
+            const meta = REPORT_META[rtype];
+            const isActive = active === rtype;
+            const blocked = session.user?.role === "MANAGER" && !MANAGER_ALLOWED.has(rtype);
             return (
               <div
-                key={t}
+                key={rtype}
                 className={`rounded-lg border overflow-hidden transition-colors ${
                   isActive ? "border-blue-800 ring-1 ring-blue-800 bg-blue-500/10/40" : "border-border bg-card hover:border-blue-400"
                 }`}
@@ -184,27 +186,27 @@ export function ReportsCenterSection({ session, projectId, category }: SectionPr
                 <div className="flex items-stretch">
                   <button
                     type="button"
-                    onClick={() => setActive(t)}
+                    onClick={() => setActive(rtype)}
                     disabled={blocked}
                     aria-pressed={isActive}
                     className="flex-1 min-w-0 text-left px-3 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-foreground truncate">{meta.title}</span>
+                      <span className="text-sm font-semibold text-foreground truncate">{t(meta.title)}</span>
                       <BarChart3 className={`h-4 w-4 shrink-0 ${isActive ? "text-blue-700 dark:text-blue-300" : "text-muted-foreground/50"}`} />
                     </span>
-                    <span className="block text-[11px] text-muted-foreground mt-0.5">{meta.desc}</span>
-                    {blocked && <span className="block text-[11px] text-amber-700 dark:text-amber-300 mt-1">Not available for your role</span>}
+                    <span className="block text-[11px] text-muted-foreground mt-0.5">{t(meta.desc)}</span>
+                    {blocked && <span className="block text-[11px] text-amber-700 dark:text-amber-300 mt-1">{t("Not available for your role")}</span>}
                     {isActive && !blocked && (
                       <span className="block text-[11px] font-medium text-blue-700 dark:text-blue-300 mt-1">
-                        {loading ? "Generating..." : "Loaded on the right"}
+                        {loading ? t("Generating...") : t("Loaded on the right")}
                       </span>
                     )}
                   </button>
                   <button
                     type="button"
-                    onClick={() => downloadCsv(t)}
-                    disabled={blocked || csvBusy === t}
+                    onClick={() => downloadCsv(rtype)}
+                    disabled={blocked || csvBusy === rtype}
                     title={`Download ${meta.title} as CSV`}
                     aria-label={`Download ${meta.title} as CSV`}
                     className="shrink-0 w-11 flex items-center justify-center border-l border-border/60 text-muted-foreground hover:bg-muted hover:text-blue-700 dark:text-blue-300 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -227,14 +229,14 @@ export function ReportsCenterSection({ session, projectId, category }: SectionPr
             className="gap-1.5 h-8"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" />
-            {csvBusy === data.type ? "Preparing..." : "Download CSV"}
+            {csvBusy === data.type ? t("Preparing...") : t("Download CSV")}
           </Button>
         ) : null
       }
       history={
         failed ? (
           <div className="p-10 text-center">
-            <p className="text-sm text-muted-foreground">This report could not be generated. Try again in a moment.</p>
+            <p className="text-sm text-muted-foreground">{t("This report could not be generated. Try again in a moment.")}</p>
           </div>
         ) : loading ? (
           <div className="p-4 space-y-3">
@@ -244,8 +246,8 @@ export function ReportsCenterSection({ session, projectId, category }: SectionPr
         ) : data && data.type === active ? (
           <div className="p-4 space-y-3">
             <p className="text-xs text-muted-foreground/70">
-              {data.rows.length} row{data.rows.length === 1 ? "" : "s"} &middot; generated {fmtDateTime(data.generatedAt)}{" "}
-              &middot; this project only
+              {data.rows.length} {data.rows.length === 1 ? t("row") : t("rows")} &middot; {t("generated")} {fmtDateTime(data.generatedAt)}{" "}
+              &middot; {t("this project only")}
             </p>
 
             {showTotals && (
@@ -265,9 +267,9 @@ export function ReportsCenterSection({ session, projectId, category }: SectionPr
             {data.rows.length === 0 ? (
               <div className="py-12 text-center">
                 <Table2 className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground">No data for this report yet.</p>
+                <p className="text-sm text-muted-foreground">{t("No data for this report yet.")}</p>
                 <p className="text-xs text-muted-foreground/70 mt-1">
-                  Record site activity or bookings on this project and generate the report again.
+                  {t("Record site activity or bookings on this project and generate the report again.")}
                 </p>
               </div>
             ) : (
@@ -304,7 +306,7 @@ export function ReportsCenterSection({ session, projectId, category }: SectionPr
                 </div>
                 {keys.length < columnKeys(data.rows).length && (
                   <p className="px-4 py-2 text-[11px] text-muted-foreground/70 border-t border-border/60 bg-muted/60">
-                    Showing the first {keys.length} columns. Download the CSV for every column.
+                    {t("Showing the first")} {keys.length} {t("columns")}. {t("Download the CSV for every column.")}
                   </p>
                 )}
               </div>

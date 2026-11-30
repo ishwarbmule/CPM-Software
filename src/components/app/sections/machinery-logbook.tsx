@@ -15,6 +15,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { Fuel, HardDrive } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type MachineRow = {
@@ -49,6 +50,7 @@ type LogsResponse = { logs: MachineLogRow[] };
 
 /** SECTION: Machinery Logbook - daily diesel logbook with fuel-variance flags. */
 export function MachineryLogbookSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const role = session.user?.role ?? "";
   const canEnter = role === "CEO" || role === "MANAGER";
 
@@ -71,7 +73,7 @@ export function MachineryLogbookSection({ session, projectId }: SectionProps) {
       setMachines(m.machines);
       setLogs(l.logs);
     } catch {
-      toast.error("Could not load machinery data");
+      toast.error(t("Could not load machinery data"));
     }
   }, [projectId]);
 
@@ -96,14 +98,14 @@ export function MachineryLogbookSection({ session, projectId }: SectionProps) {
           ...(note.trim() ? { note: note.trim() } : {}),
         }),
       });
-      toast.success("Logbook entry added");
+      toast.success(t("Logbook entry added"));
       setMachineId("");
       setTotalHours("");
       setActualFuel("");
       setNote("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not save the logbook entry");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not save the logbook entry"));
     } finally {
       setBusy(false);
     }
@@ -123,23 +125,26 @@ export function MachineryLogbookSection({ session, projectId }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="New machine log"
-      historyTitle="Diesel logbook"
+      formTitle={t("New machine log")}
+      historyTitle={t("Diesel logbook")}
       historyCount={logs.length}
       form={
         canEnter ? (
           <div className="space-y-4">
             <Field
-              label="Machine"
+              label={t("Machine")}
               hint={
                 selectedMachine?.avgFuelPerHour != null
-                  ? `Expected fuel: ~${(Number(totalHours) * selectedMachine.avgFuelPerHour).toFixed(1)} L for ${totalHours || 0} h (avg ${selectedMachine.avgFuelPerHour} L/h).`
+                  ? t("Expected fuel: ~{x} L for {h} h (avg {avg} L/h).")
+                      .replace("{x}", (Number(totalHours) * selectedMachine.avgFuelPerHour).toFixed(1))
+                      .replace("{h}", String(totalHours || 0))
+                      .replace("{avg}", String(selectedMachine.avgFuelPerHour))
                   : undefined
               }
             >
               <Select value={machineId} onValueChange={setMachineId}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Pick a machine" />
+                  <SelectValue placeholder={t("Pick a machine")} />
                 </SelectTrigger>
                 <SelectContent>
                   {machines.map((m) => (
@@ -152,53 +157,53 @@ export function MachineryLogbookSection({ session, projectId }: SectionProps) {
             </Field>
             {machines.length === 0 && (
               <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
-                No machines are registered or stationed at this project yet.
+                {t("No machines are registered or stationed at this project yet.")}
               </p>
             )}
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Total hours" hint="Running hours for the day (0-24).">
+              <Field label={t("Total hours")} hint={t("Running hours for the day (0-24).")}>
                 <Input
                   type="number"
                   value={totalHours}
                   onChange={(e) => setTotalHours(e.target.value)}
-                  placeholder="e.g. 7.5"
+                  placeholder={t("e.g. 7.5")}
                   min="0"
                   max="24"
                   step="0.5"
                 />
               </Field>
-              <Field label="Actual fuel (L)" hint="Diesel actually filled / used.">
+              <Field label={t("Actual fuel (L)")} hint={t("Diesel actually filled / used.")}>
                 <Input
                   type="number"
                   value={actualFuel}
                   onChange={(e) => setActualFuel(e.target.value)}
-                  placeholder="e.g. 42"
+                  placeholder={t("e.g. 42")}
                   min="0"
                   step="0.1"
                 />
               </Field>
             </div>
-            <Field label="Note (optional)">
+            <Field label={t("Note (optional)")}>
               <Input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="e.g. Pitside excavation, hour meter reading 2140"
+                placeholder={t("e.g. Pitside excavation, hour meter reading 2140")}
               />
             </Field>
             <p className="text-[11px] text-muted-foreground/70">
-              Variance beyond 10% against the machine&apos;s expected consumption auto-flags diesel risk and alerts the CEO.
+              {t("Variance beyond 10% against the machine's expected consumption auto-flags diesel risk and alerts the CEO.")}
             </p>
             <Button
               onClick={saveLog}
               disabled={busy || !logValid}
               className="w-full h-11 bg-blue-800 hover:bg-blue-900"
             >
-              {busy ? "Saving..." : "Add logbook entry"}
+              {busy ? t("Saving...") : t("Add logbook entry")}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Read-only view: logbook entries come from operator apps or the CEO / Manager.
+            {t("Read-only view: logbook entries come from operator apps or the CEO / Manager.")}
           </p>
         )
       }
@@ -206,7 +211,7 @@ export function MachineryLogbookSection({ session, projectId }: SectionProps) {
         logs.length === 0 ? (
           <div className="p-10 text-center">
             <HardDrive className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No machine logs yet for this project.</p>
+            <p className="text-sm text-muted-foreground">{t("No machine logs yet for this project.")}</p>
           </div>
         ) : (
           <ul className="divide-y divide-border/60">
@@ -224,27 +229,27 @@ export function MachineryLogbookSection({ session, projectId }: SectionProps) {
                     <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-3 tabular-nums">
                       <span>{fmtDate(l.date)}</span>
                       <span>
-                        Hours: <span className="font-medium text-foreground">{l.totalHours ?? "-"}</span>
+                        {t("Hours:")} <span className="font-medium text-foreground">{l.totalHours ?? "-"}</span>
                       </span>
                       <span>
-                        Expected:{" "}
+                        {t("Expected:")}{" "}
                         <span className="font-medium text-foreground">
                           {l.expectedFuel != null ? `${l.expectedFuel} L` : "-"}
                         </span>
                       </span>
                       <span>
-                        Actual:{" "}
+                        {t("Actual:")}{" "}
                         <span className="font-medium text-foreground">
                           {l.actualFuel != null ? `${l.actualFuel} L` : "-"}
                         </span>
                       </span>
                     </p>
-                    {l.note && <p className="text-[11px] text-muted-foreground mt-0.5">Note: {l.note}</p>}
+                    {l.note && <p className="text-[11px] text-muted-foreground mt-0.5">{t("Note:")} {l.note}</p>}
                   </div>
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     {l.varianceFlag ? (
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 dark:text-red-300 bg-red-500/15 border border-red-500/30 rounded-full px-2 py-0.5">
-                        <Fuel className="h-3 w-3" /> Variance {l.variancePercent}%
+                        <Fuel className="h-3 w-3" /> {t("Variance")} {l.variancePercent}%
                       </span>
                     ) : (
                       <StatusBadge status={l.status} />

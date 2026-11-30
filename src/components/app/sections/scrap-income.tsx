@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { Recycle } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, canDecide, isAuditorOf, isManagerOf, type SectionProps } from "./workbench";
 
 type ScrapSale = {
@@ -38,6 +39,7 @@ const SCRAP_CATEGORIES = ["Scrap Steel", "Empty Cement Bags", "Timber", "Diesel 
 
 /** SECTION: Scrap Income. Left = record a scrap sale for approval, right = this project's scrap history only. */
 export function ScrapIncomeSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
   const canCreate = canDecide(session) && !readOnly;
   const [data, setData] = useState<ScrapResponse | null>(null);
@@ -55,7 +57,7 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
       const d = await api<ScrapResponse>(`/api/scrap-sales?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load scrap sales");
+      toast.error(t("Could not load scrap sales"));
     }
   }, [projectId]);
 
@@ -78,14 +80,14 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
           note: note.trim() || undefined,
         }),
       });
-      toast.success("Scrap sale sent for approval");
+      toast.success(t("Scrap sale sent for approval"));
       setBuyerName("");
       setAmount("");
       setInvoiceNumber("");
       setNote("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not record the scrap sale");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not record the scrap sale"));
     } finally {
       setBusy(false);
     }
@@ -94,7 +96,7 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
   if (isManagerOf(session)) {
     return (
       <p className="text-sm text-muted-foreground bg-card rounded-xl border border-border px-4 py-6 text-center">
-        The finance module is not part of the manager permission set.
+        {t("The finance module is not part of the manager permission set.")}
       </p>
     );
   }
@@ -119,28 +121,28 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
             <Recycle className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Total scrap income (approved &amp; recorded)</p>
+            <p className="text-xs text-muted-foreground">{t("Total scrap income (approved & recorded)")}</p>
             <p className="text-lg font-bold tabular-nums text-foreground">{compactMoney(data.totalIncome)}</p>
           </div>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-40">
-          <p className="text-xs text-muted-foreground">Pending approvals</p>
+          <p className="text-xs text-muted-foreground">{t("Pending approvals")}</p>
           <p className={`text-lg font-bold tabular-nums ${pending > 0 ? "text-amber-700 dark:text-amber-300" : "text-foreground"}`}>{pending}</p>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-40">
-          <p className="text-xs text-muted-foreground">Entries on record</p>
+          <p className="text-xs text-muted-foreground">{t("Entries on record")}</p>
           <p className="text-lg font-bold tabular-nums text-foreground">{data.scrapSales.length}</p>
         </div>
       </div>
 
       <Workbench
-        formTitle="Record scrap sale"
-        historyTitle="Scrap sales history"
+        formTitle={t("Record scrap sale")}
+        historyTitle={t("Scrap sales history")}
         historyCount={data.scrapSales.length}
         form={
           canCreate ? (
             <div className="space-y-4">
-              <Field label="Category">
+              <Field label={t("Category")}>
                 <Select value={category} onValueChange={setCategory}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -148,21 +150,21 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
                   <SelectContent>
                     {SCRAP_CATEGORIES.map((c) => (
                       <SelectItem key={c} value={c}>
-                        {c}
+                        {t(c)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Buyer name">
+              <Field label={t("Buyer name")}>
                 <Input
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
-                  placeholder="e.g. Ravi Scrap Traders"
+                  placeholder={t("e.g. Ravi Scrap Traders")}
                 />
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Amount (Rs)">
+                <Field label={t("Amount (Rs)")}>
                   <Input
                     type="number"
                     value={amount}
@@ -171,22 +173,22 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
                     min="0"
                   />
                 </Field>
-                <Field label="Sale date">
+                <Field label={t("Sale date")}>
                   <Input type="date" value={saleDate} onChange={(e) => setSaleDate(e.target.value)} />
                 </Field>
               </div>
-              <Field label="Invoice number (optional)">
+              <Field label={t("Invoice number (optional)")}>
                 <Input
                   value={invoiceNumber}
                   onChange={(e) => setInvoiceNumber(e.target.value)}
-                  placeholder="e.g. SS-2025-014"
+                  placeholder={t("e.g. SS-2025-014")}
                 />
               </Field>
-              <Field label="Note (optional)" hint="e.g. weighing slip attached, gate pass reference.">
+              <Field label={t("Note (optional)")} hint={t("e.g. weighing slip attached, gate pass reference.")}>
                 <Textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Short note for the approver"
+                  placeholder={t("Short note for the approver")}
                   rows={2}
                 />
               </Field>
@@ -195,17 +197,17 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
                 disabled={busy || !valid}
                 className="w-full h-11 bg-blue-800 hover:bg-blue-900"
               >
-                {busy ? "Sending..." : "Send for approval"}
+                {busy ? t("Sending...") : t("Send for approval")}
               </Button>
               <p className="text-[11px] text-muted-foreground/70">
-                The sale starts as PENDING. Once approved and recorded it counts as income and flows into the daybook as scrap income.
+                {t("The sale starts as PENDING. Once approved and recorded it counts as income and flows into the daybook as scrap income.")}
               </p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground py-6 text-center">
               {readOnly
-                ? "Auditor view: scrap sales are recorded by the CEO or Finance; decisions happen in the approvals queue."
-                : "Scrap sales are recorded by the CEO or Finance."}
+                ? t("Auditor view: scrap sales are recorded by the CEO or Finance; decisions happen in the approvals queue.")
+                : t("Scrap sales are recorded by the CEO or Finance.")}
             </p>
           )
         }
@@ -213,7 +215,7 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
           data.scrapSales.length === 0 ? (
             <div className="p-10 text-center">
               <Recycle className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">No scrap sales recorded yet for this project.</p>
+              <p className="text-sm text-muted-foreground">{t("No scrap sales recorded yet for this project.")}</p>
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
@@ -230,11 +232,11 @@ export function ScrapIncomeSection({ session, projectId }: SectionProps) {
                       <p className="text-sm font-semibold tabular-nums text-foreground shrink-0">{money(s.amount)}</p>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-2">
-                      <span>Sold {fmtDate(s.saleDate)}</span>
+                      <span>{t("Sold")} {fmtDate(s.saleDate)}</span>
                       {s.invoiceNumber && (
                         <>
                           <span className="text-muted-foreground/50">&bull;</span>
-                          <span>Invoice {s.invoiceNumber}</span>
+                          <span>{t("Invoice")} {s.invoiceNumber}</span>
                         </>
                       )}
                     </p>

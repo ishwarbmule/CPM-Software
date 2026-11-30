@@ -23,6 +23,7 @@ import {
   YAxis,
 } from "recharts";
 import { toast } from "sonner";
+import { useT, LanguageSwitcher } from "@/lib/i18n";
 
 type ProjectRef = {
   id: string;
@@ -90,6 +91,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
   const [data, setData] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
   const [scope, setScope] = useState<Set<string>>(new Set()); // empty set = ALL projects
+  const t = useT();
 
   const firmName = session.firm?.name ?? "Firm";
 
@@ -100,11 +102,11 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
       const d = await api<Overview>(`/api/analyst/overview?projects=${encodeURIComponent(qs)}`);
       setData(d);
     } catch {
-      toast.error("Could not load the monetary analysis");
+      toast.error(t("Could not load the monetary analysis"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load(scope);
@@ -123,7 +125,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
   const perProject = data?.perProject ?? [];
   const totals = data?.totals;
   const multi = perProject.length > 1;
-  const scopeLabel = scope.size === 0 ? "All projects" : `${scope.size} project${scope.size > 1 ? "s" : ""} selected`;
+  const scopeLabel = scope.size === 0 ? t("All projects") : `${scope.size} ${scope.size > 1 ? t("projects") : t("project")} ${t("selected")}`;
 
   const comparisonData = useMemo(
     () =>
@@ -142,7 +144,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
       <div className="min-h-[100dvh] flex items-center justify-center bg-background">
         <div className="animate-pulse flex flex-col items-center gap-3">
           <div className="h-12 w-12 rounded-xl bg-muted-foreground/20" />
-          <p className="text-sm text-muted-foreground">Loading monetary analysis...</p>
+          <p className="text-sm text-muted-foreground">{t("Loading monetary analysis...")}</p>
         </div>
       </div>
     );
@@ -159,17 +161,18 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
             </div>
             <div className="min-w-0">
               <p className="font-semibold leading-tight truncate">
-                Reports &amp; Analysis <span className="text-muted-foreground font-normal">/ {firmName}</span>
+                {t("Reports & Analysis")} <span className="text-muted-foreground font-normal">/ {firmName}</span>
               </p>
               <p className="text-[11px] text-muted-foreground">
-                {session.user?.name} · read-only monetary portal
+                {session.user?.name} · {t("read-only monetary portal")}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            <LanguageSwitcher className="shrink-0" />
             <Button variant="outline" size="sm" onClick={onSignOut}>
-              <LogOut className="h-3.5 w-3.5 sm:mr-1.5" /> <span className="hidden sm:inline">Sign out</span>
+              <LogOut className="h-3.5 w-3.5 sm:mr-1.5" /> <span className="hidden sm:inline">{t("Sign out")}</span>
             </Button>
           </div>
         </div>
@@ -180,7 +183,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
             className={`cursor-pointer select-none border text-xs ${scope.size === 0 ? "bg-blue-950 text-white border-blue-950 hover:bg-blue-950" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}
             onClick={() => setScope(new Set())}
           >
-            <Layers className="h-3 w-3 mr-1" /> All projects
+            <Layers className="h-3 w-3 mr-1" /> {t("All projects")}
           </Badge>
           {projects.map((p) => {
             const on = scope.has(p.id);
@@ -204,24 +207,24 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
           <div className="bg-card rounded-xl border border-border p-12 text-center">
             <LineChart className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">
-              No projects in this firm yet. Once projects exist, their monetary analysis appears here.
+              {t("No projects in this firm yet. Once projects exist, their monetary analysis appears here.")}
             </p>
           </div>
         ) : (
           <>
             {/* KPI cards */}
             <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-              <Kpi label="Contract value" value={money(totals?.contractValue ?? 0)} tone="default" />
-              <Kpi label="Billed to clients" value={money(totals?.billed ?? 0)} sub={`${perProject.reduce((a, p) => a + p.invoiceCount, 0)} invoices`} tone="teal" />
-              <Kpi label="Received" value={money(totals?.received ?? 0)} tone="emerald" />
-              <Kpi label="Outstanding receivable" value={money(totals?.outstanding ?? 0)} tone="amber" />
-              <Kpi label="Vendor invoices" value={money(totals?.vendorBilled ?? 0)} sub={`${perProject.reduce((a, p) => a + p.vendorInvoiceCount, 0)} invoices`} tone="default" />
-              <Kpi label="Paid to vendors" value={money(totals?.vendorPaid ?? 0)} tone="emerald" />
-              <Kpi label="POs committed" value={money(totals?.poCommitted ?? 0)} sub={`${perProject.reduce((a, p) => a + p.poCount, 0)} purchase orders`} tone="default" />
+              <Kpi label={t("Contract value")} value={money(totals?.contractValue ?? 0)} tone="default" />
+              <Kpi label={t("Billed to clients")} value={money(totals?.billed ?? 0)} sub={`${perProject.reduce((a, p) => a + p.invoiceCount, 0)} ${t("invoices")}`} tone="teal" />
+              <Kpi label={t("Received")} value={money(totals?.received ?? 0)} tone="emerald" />
+              <Kpi label={t("Outstanding receivable")} value={money(totals?.outstanding ?? 0)} tone="amber" />
+              <Kpi label={t("Vendor invoices")} value={money(totals?.vendorBilled ?? 0)} sub={`${perProject.reduce((a, p) => a + p.vendorInvoiceCount, 0)} ${t("invoices")}`} tone="default" />
+              <Kpi label={t("Paid to vendors")} value={money(totals?.vendorPaid ?? 0)} tone="emerald" />
+              <Kpi label={t("POs committed")} value={money(totals?.poCommitted ?? 0)} sub={`${perProject.reduce((a, p) => a + p.poCount, 0)} ${t("purchase orders")}`} tone="default" />
               <Kpi
-                label="Net position (ledger)"
+                label={t("Net position (ledger)")}
                 value={money(totals?.netPosition ?? 0)}
-                sub={`income ${(totals?.ledgerIncome ?? 0) >= 0 ? "" : "-"}${compactMoney(totals?.ledgerIncome ?? 0)} · expense ${compactMoney(totals?.ledgerExpense ?? 0)}`}
+                sub={`${t("income")} ${(totals?.ledgerIncome ?? 0) >= 0 ? "" : "-"}${compactMoney(totals?.ledgerIncome ?? 0)} · ${t("expense")} ${compactMoney(totals?.ledgerExpense ?? 0)}`}
                 tone={(totals?.netPosition ?? 0) >= 0 ? "emerald" : "red"}
               />
             </div>
@@ -229,7 +232,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
             {/* Charts */}
             <div className="grid gap-5 lg:grid-cols-2 items-start">
               {multi && (
-                <ChartCard title="Contract vs billing vs receipts" icon={TrendingUp}>
+                <ChartCard title={t("Contract vs billing vs receipts")} icon={TrendingUp}>
                   <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={comparisonData} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-border" />
@@ -237,16 +240,16 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
                       <YAxis tickFormatter={(v: number) => compactMoney(v)} tick={{ fontSize: 11 }} width={62} />
                       <Tooltip formatter={(v) => money(Number(v))} contentStyle={{ borderRadius: 8, fontSize: 12 }} />
                       <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <Bar dataKey="Contract" fill="#78716c" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Billed" fill="#0d9488" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Received" fill="#059669" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Vendor paid" fill="#d97706" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Contract" name={t("Contract")} fill="#78716c" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Billed" name={t("Billed")} fill="#0d9488" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Received" name={t("Received")} fill="#059669" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Vendor paid" name={t("Vendor paid")} fill="#d97706" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </ChartCard>
               )}
 
-              <ChartCard title="Monthly income vs expense (12 months)" icon={TrendingUp}>
+              <ChartCard title={t("Monthly income vs expense (12 months)")} icon={TrendingUp}>
                 {data.monthly.length === 0 ? (
                   <EmptyChart />
                 ) : (
@@ -257,14 +260,14 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
                       <YAxis tickFormatter={(v: number) => compactMoney(v)} tick={{ fontSize: 11 }} width={62} />
                       <Tooltip formatter={(v) => money(Number(v))} contentStyle={{ borderRadius: 8, fontSize: 12 }} />
                       <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <Line type="monotone" dataKey="income" name="Income" stroke="#059669" strokeWidth={2} dot={{ r: 2 }} />
-                      <Line type="monotone" dataKey="expense" name="Expense" stroke="#dc2626" strokeWidth={2} dot={{ r: 2 }} />
+                      <Line type="monotone" dataKey="income" name={t("Income")} stroke="#059669" strokeWidth={2} dot={{ r: 2 }} />
+                      <Line type="monotone" dataKey="expense" name={t("Expense")} stroke="#dc2626" strokeWidth={2} dot={{ r: 2 }} />
                     </RLineChart>
                   </ResponsiveContainer>
                 )}
               </ChartCard>
 
-              <ChartCard title="Expense mix by category" icon={PieIcon}>
+              <ChartCard title={t("Expense mix by category")} icon={PieIcon}>
                 {data.expenseByCategory.length === 0 ? (
                   <EmptyChart />
                 ) : (
@@ -289,7 +292,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
                 )}
               </ChartCard>
 
-              <ChartCard title="Income mix by category" icon={PieIcon}>
+              <ChartCard title={t("Income mix by category")} icon={PieIcon}>
                 {data.incomeByCategory.length === 0 ? (
                   <EmptyChart />
                 ) : (
@@ -318,21 +321,21 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
             {/* Per-project table */}
             <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
               <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
-                <p className="text-[13px] font-semibold">Project-wise monetary summary</p>
+                <p className="text-[13px] font-semibold">{t("Project-wise monetary summary")}</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-muted-foreground">
                     <tr className="border-b border-border">
-                      <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">Project</th>
-                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">Contract</th>
-                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">Billed</th>
-                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">Received</th>
-                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">Outstanding</th>
-                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">Vendor billed</th>
-                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">Vendor paid</th>
-                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">POs</th>
-                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">Net (ledger)</th>
+                      <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">{t("Project")}</th>
+                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("Contract")}</th>
+                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("Billed")}</th>
+                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("Received")}</th>
+                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("Outstanding")}</th>
+                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("Vendor billed")}</th>
+                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("Vendor paid")}</th>
+                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("POs")}</th>
+                      <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("Net (ledger)")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60">
@@ -366,7 +369,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
                   {multi && totals && (
                     <tfoot className="bg-muted/60 border-t border-border font-medium">
                       <tr>
-                        <td className="px-4 py-2.5">Total ({perProject.length} projects)</td>
+                        <td className="px-4 py-2.5">{t("Total")} ({perProject.length} {t("projects")})</td>
                         <td className="px-4 py-2.5 text-right tabular-nums">{money(totals.contractValue)}</td>
                         <td className="px-4 py-2.5 text-right tabular-nums">{money(totals.billed)}</td>
                         <td className="px-4 py-2.5 text-right tabular-nums">{money(totals.received)}</td>
@@ -388,8 +391,8 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
       </main>
 
       <footer className="border-t border-border bg-card px-6 py-3 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2 mt-auto">
-        <span>Reports &amp; Analysis portal · read-only · {firmName}</span>
-        <span>Data never leaves this firm&apos;s scope.</span>
+        <span>{t("Reports & Analysis portal")} · {t("read-only")} · {firmName}</span>
+        <span>{t("Data never leaves this firm's scope.")}</span>
       </footer>
     </div>
   );
@@ -438,10 +441,11 @@ function ChartCard({ title, icon: Icon, children }: { title: string; icon: typeo
 }
 
 function EmptyChart() {
+  const t = useT();
   return (
     <div className="h-[280px] flex flex-col items-center justify-center text-muted-foreground/60">
       <LineChart className="h-7 w-7 mb-2" />
-      <p className="text-xs">No ledger entries in this scope yet.</p>
+      <p className="text-xs">{t("No ledger entries in this scope yet.")}</p>
     </div>
   );
 }

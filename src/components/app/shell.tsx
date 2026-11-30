@@ -381,7 +381,7 @@ export function FirmBadge({ firm }: { firm: NonNullable<Session["firm"]> }) {
   const isGst = firm.taxType === "GST";
   return (
     <span className="flex items-center gap-2 min-w-0">
-      <span className="truncate text-sm font-semibold text-foreground">{firm.name}</span>
+      <span className="truncate text-sm font-semibold text-foreground hidden min-[420px]:inline">{firm.name}</span>
       <Badge
         className={
           isGst
@@ -552,16 +552,16 @@ export function AppShell({
     <Select value={selectedProjectId ?? ""} onValueChange={(v) => { if (v) onProjectChange(v); }}>
       <SelectTrigger
         size="sm"
-        className="w-[170px] sm:w-[240px] gap-1.5 bg-muted/50 border-border"
+        className="w-9 sm:w-[240px] justify-center sm:justify-between gap-1.5 bg-muted/50 border-border"
         aria-label="Select project context"
       >
         <span className="flex items-center gap-1.5 min-w-0">
           <Building2 className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
-          <span className="truncate">
+          <span className="truncate hidden sm:inline">
             {selectedProject ? selectedProject.name : <span className="text-muted-foreground">{t("Select Project")}</span>}
           </span>
         </span>
-        <ChevronDown className="h-3.5 w-3.5 opacity-50 shrink-0" />
+        <ChevronDown className="h-3.5 w-3.5 opacity-50 shrink-0 hidden sm:inline" />
       </SelectTrigger>
       <SelectContent>
         {projects.map((p) => (
@@ -606,8 +606,8 @@ export function AppShell({
             <FirmBadge firm={firm} />
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            <LanguageSwitcher className="shrink-0" />
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <LanguageSwitcher className="shrink-0 hidden min-[420px]:inline-flex" />
             <ThemeToggle className="shrink-0" />
             {(gate || !hideSidebar) && projectSelector}
             {/* Back to project selection (only when a project is active) */}

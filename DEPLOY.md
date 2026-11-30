@@ -1,106 +1,106 @@
-# DE-CPM Deployment Guide (Vercel + Neon + Cloudinary)
+# DE-CPM — Vercel Deployment Guide (Neon Postgres + Cloudinary)
 
-DE-CPM runs entirely on managed cloud services. One Vercel deployment serves
-every portal (main app, Admin Panel, Reports & Analysis, Vendor Partner App and
-the five team role apps) because they are URL routes, not separate servers.
+This app is fully cloud-ready: **Neon Postgres** for data, **Cloudinary** for all
+media (site photos, vendor dispatch photos, unload photos, documents, audio, video),
+and stateless signed-cookie sessions — nothing is stored on the server disk, so it
+runs on Vercel serverless without changes.
 
-```
-GitHub repo ──▶ Vercel (Next.js 16) ──▶ Neon Postgres (data)
-                          └──────────▶ Cloudinary   (photos / PDFs / audio)
-```
+---
 
-## 1. Prerequisites
+## 1. Environment variables (Vercel → Project → Settings → Environment Variables)
 
-| Service  | What you need | Where |
-|----------|---------------|-------|
-| GitHub   | This repository | https://github.com/ishwarbmule/CPM-Software |
-| Vercel   | Free account linked to GitHub | https://vercel.com |
-| Neon     | Project with a Postgres database | https://console.neon.tech |
-| Cloudinary | Account with API keys | https://console.cloudinary.com |
+Add these five (values below are the live project credentials):
 
-## 2. Environment variables (Vercel Project Settings → Environment Variables)
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | `postgresql://<user>:<password>@ep-xxxx-pooler.<region>.aws.neon.tech/neondb?sslmode=require` |
+| `DIRECT_DATABASE_URL` | `postgresql://<user>:<password>@ep-xxxx.<region>.aws.neon.tech/neondb?sslmode=require` |
+| `CLOUDINARY_CLOUD_NAME` | `<your-cloud-name>` |
+| `CLOUDINARY_API_KEY` | `<your-api-key>` |
+| `CLOUDINARY_API_SECRET` | `<your-api-secret>` |
+| `AUTH_SECRET` | `<long random string - openssl rand -hex 32>` |
 
-| Variable | Value | Notes |
-|----------|-------|-------|
-| `DATABASE_URL` | Neon **pooled** connection string | `postgresql://...@ep-xxx-pooler...neon.tech/neondb?sslmode=require` — used by the app at runtime |
-| `DIRECT_DATABASE_URL` | Neon **direct** connection string | Same host without `-pooler` — used by `prisma db push` / migrations |
-| `AUTH_SECRET` | Long random string (32+ chars) | Signs the HMAC session cookies; changing it signs everyone out |
-| `CLOUDINARY_CLOUD_NAME` | e.g. `ishwar007` | From Cloudinary Dashboard → Settings → Access Keys |
-| `CLOUDINARY_API_KEY` | e.g. `151261912866669` | Same page |
-| `CLOUDINARY_API_SECRET` | e.g. `dMDz...Ny_I` | Same page — never commit this |
+Notes:
+- Use the **pooled** (`-pooler`) host for `DATABASE_URL` — it is required for serverless.
+- Use the **direct** (non-pooled) host only for `DIRECT_DATABASE_URL` (schema push).
+- `AUTH_SECRET`: in production, generate your own long random string
+  (e.g. `openssl rand -hex 32`). Rotating it signs everyone out once — harmless.
 
-Local development uses the same variables in `.env` (see `.env.example`).
-No Cloudinary variables? `/api/uploads` automatically falls back to writing
-files under `public/uploads/`, so the app still runs with zero configuration.
+## 2. Build settings (auto-detected)
+
+- Framework: **Next.js** (App Router)
+- Build command: `next build` (default)
+- Output: default (do NOT use "standalone")
+- Install command: default — `postinstall` already runs `prisma generate`
 
 ## 3. One-time database setup
 
-```bash
-# after cloning and wiring .env to your Neon project
-bun install            # runs prisma generate (postinstall)
-bun run db:push        # creates all 45+ tables in Neon (uses DIRECT_DATABASE_URL)
-bun run db:seed        # optional: loads the full Indian construction demo data
-```
-
-## 4. Deploy to Vercel
-
-1. Push the repo to GitHub.
-2. Vercel Dashboard → **Add New… → Project** → import `CPM-Software`.
-3. Framework preset is auto-detected (Next.js). Build command `next build`,
-   output auto — no overrides needed.
-4. Add the six environment variables from section 2 → **Deploy**.
-5. Every push to `main` now auto-deploys.
-
-### Post-deploy checklist
-
-- Open `https://<your-app>.vercel.app/` → sign in `kunal / 1234` (demo CEO).
-- Upload a site photo → it must appear under
-  `https://res.cloudinary.com/<cloud>/image/upload/decpm/<firmId>/...`.
-- Portals: `/?portal=admin`, `/?portal=analyst`, `/?portal=vendor`,
-  `/?login=SITE_ENGINEER` (and the other team roles).
-
-## 5. Cloudinary console settings
-
-**Required once:** Cloudinary Dashboard → **Settings → Security** → enable
-**"Allow delivery of PDF and ZIP files"**. Cloudinary blocks PDF/ZIP delivery
-on new accounts by default; without this toggle, Document Vault files return
-HTTP 401. Photos, audio and video need no change.
-
-Organisation of uploaded media (automatic, enforced by `/api/uploads`):
-
-| Uploader | Cloudinary folder |
-|----------|-------------------|
-| Team users (any role) | `decpm/<firmId>/` |
-| Vendor partner app | `decpm/vendor-<vendorId>/` |
-| Demo seed assets | `decpm/demo/` |
-
-## 6. What moved where (SQLite → Neon migration summary)
-
-| Before (single-machine) | After (cloud) |
-|--------------------------|---------------|
-| `db/custom.db` (SQLite file) | Neon Postgres (same 45+ Prisma models) |
-| `public/uploads/<firmId>/…` on disk | Cloudinary object storage, CDN URLs stored in DB |
-| File metadata (name, folder, version, size, mime) | unchanged — still rows in Neon |
-
-The old `db/custom.db` remains in the repo as an offline archive/backup.
-`prisma/schema.prisma` now targets `postgresql` via `DATABASE_URL` +
-`directUrl`.
-
-## 7. Operations cheat-sheet
+The Neon database is already schema-pushed and seeded. If you ever need to redo it:
 
 ```bash
-bun run dev        # local dev server (auto-loads .env / .env.cloud)
-bun run build      # production build (what Vercel runs)
-bun run start      # run the production build locally
-bun run db:push    # sync schema changes to Neon
-bun run db:seed    # rebuild the demo dataset (idempotent, wipes first)
-bun run lint       # eslint
+# from the repo root with the two DATABASE_URL vars in .env
+bunx prisma db push          # creates/updates all tables (uses DIRECT_DATABASE_URL)
+bun run db:seed              # wipes + loads the full demo dataset
 ```
 
-## 8. Security notes
+## 4. Deploy steps (click-through)
 
-- `.env` / `.env.cloud` are gitignored — credentials never enter the repo.
-- Rotate the Cloudinary API secret and Neon password if they were ever shared
-  over chat or email (Neon → Roles & Users → reset password; Cloudinary →
-  Settings → Access Keys → generate new secret).
-- `AUTH_SECRET` must be unique per environment (local vs production).
+1. Push this repo to GitHub (done — `main` branch).
+2. Go to https://vercel.com/new
+3. **Import** the repository `ishwarbmule/CPM-Software`.
+4. Vercel detects Next.js — accept defaults.
+5. Open **Environment Variables** and add the six entries from the table above.
+   (Add them for Production, Preview and Development.)
+6. Click **Deploy**. First build takes ~2-3 minutes.
+7. Open the produced URL — the main login loads from Neon; every photo loads from Cloudinary.
+
+## 5. Cloudinary requirement (PDF/ZIP delivery)
+
+Documents (PDFs) are uploaded to Cloudinary as `raw` resources. If PDF previews or
+downloads 404 on the deployed app, enable it once:
+
+> Cloudinary Console → Settings → Security → **"Allow delivery of PDF and ZIP files"** → Save
+
+Demo document URLs use `res.cloudinary.com/.../raw/upload/decpm/demo/...`.
+
+## 6. Demo credentials (after seeding)
+
+| Portal | URL | Username | Password |
+|---|---|---|---|
+| Main login (CEO GST firm) | `/` | `ishwar` | `1234` |
+| Manager | `/` | `rajesh` | `1234` |
+| Site Engineer app | `/?login=site-engineer` | `rahul` | `1234` |
+| Machine Operator app | `/?login=machine-operator` | `suresh` | `1234` |
+| Finance | `/` | `neha` | `1234` |
+| Auditor | `/` | `mehta` | `1234` |
+| Non-GST firm CEO | `/` | `ishwar2` | `0987` |
+| Non-GST site engineer | `/` | `prakash` | `0987` |
+| Analyst portal | `/?portal=analyst` | `CPM Analyst` | `1234` |
+| Admin panel | `/?portal=admin` | `ishwar` | `1234` |
+| Vendor app (GST) | `/?portal=vendor` | `sharma` | `1234` |
+| Vendor app (Non-GST) | `/?portal=vendor` | `patil2` | `0987` |
+
+## 7. Demo data story (what to show clients)
+
+The seed creates a complete, visible pipeline in "Skyline Tower" (DE-GST-001):
+
+1. **Pending approval** — TMT 12mm request sits in the CEO Approvals Queue.
+2. **Sent to vendor** — Cement 600 bags routed to Bhor Cement Agency;
+   TMT 8mm routed to Shree TMT (visible in the vendor app).
+3. **Vendor accepted** — M-Sand & TMT 25mm accepted, ready to start the journey.
+4. **In transit with photos** — TMT 16mm dispatched by Shree TMT:
+   driver Salim Shaikh, vehicle MH-12 AB 4455, truck + material + invoice photos.
+5. **Received at site** — Red Bricks 50,000 Nos confirmed with unload photos and a
+   reported shortage (48,500 received) — awaiting admin **Close & Post**.
+6. **Closed & posted** — PPC Cement 400 bags fully closed: GRN-2026-0004 recorded,
+   invoice auto-matched, ₹1,93,520 posted to the Material Purchase ledger.
+
+Notifications for CEO / Manager / site engineers mirror every step, and the same
+pipeline exists for the Non-GST firm (AAC Blocks + Vitrified Tiles via Kolhapur
+Build Mart, vendor login `patil2`).
+
+## 8. Language support
+
+The whole UI ships in **English, Marathi (मराठी) and Hindi (हिंदी)**. Every screen
+has an EN / मर / हिं switcher (login pages, admin shell, all field apps, vendor
+app, analyst console). The choice is remembered per device.

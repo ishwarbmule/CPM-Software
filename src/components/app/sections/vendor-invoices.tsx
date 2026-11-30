@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { BadgeCheck, Receipt } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, canDecide, isAuditorOf, type SectionProps } from "./workbench";
 
 type VendorRow = { id: string; name: string };
@@ -59,6 +60,7 @@ function matchNoteClass(status: string): string {
 
 /** SECTION: Vendor Invoices. Left = register a vendor bill, right = bill history with matching + payments. */
 export function VendorInvoicesSection({ session, projectId, taxType }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
   const canMoney = canDecide(session); // approve / record payment: CEO & FINANCE only
   const isGst = taxType === "GST";
@@ -100,7 +102,7 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
       setPos(p.purchaseOrders);
       setGrns(g.goodsReceipts);
     } catch {
-      toast.error("Could not load vendor bills");
+      toast.error(t("Could not load vendor bills"));
     }
   }, [projectId]);
 
@@ -127,7 +129,7 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
           notes: notes.trim() || undefined,
         }),
       });
-      toast.success("Vendor bill registered");
+      toast.success(t("Vendor bill registered"));
       setVendorId(OTHER);
       setManualVendor("");
       setInvoiceNumber("");
@@ -142,7 +144,7 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
         toast.error(e.message);
         return;
       }
-      toast.error(e instanceof ApiCallError ? e.message : "Could not register the bill");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not register the bill"));
     } finally {
       setBusy(false);
     }
@@ -152,10 +154,10 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
     setApproveBusyId(inv.id);
     try {
       await api(`/api/vendor-invoices/${inv.id}`, { method: "PATCH", body: JSON.stringify({ action: "APPROVE" }) });
-      toast.success("Bill approved");
+      toast.success(t("Bill approved"));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not approve the bill");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not approve the bill"));
     } finally {
       setApproveBusyId(null);
     }
@@ -165,11 +167,11 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
     const num = Number(payAmount);
     const outstanding = round2(inv.totalAmount - inv.paidAmount);
     if (!num || num <= 0) {
-      toast.error("Enter a payment amount greater than 0");
+      toast.error(t("Enter a payment amount greater than 0"));
       return;
     }
     if (num > outstanding) {
-      toast.error(`Payment exceeds the outstanding balance of ${money(outstanding)}`);
+      toast.error(t("Payment exceeds the outstanding balance of {x}").replace("{x}", money(outstanding)));
       return;
     }
     setPayBusy(true);
@@ -178,13 +180,13 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
         method: "PATCH",
         body: JSON.stringify({ action: "RECORD_PAYMENT", amount: num, note: payNote.trim() || undefined }),
       });
-      toast.success("Payment recorded and posted to the ledger");
+      toast.success(t("Payment recorded and posted to the ledger"));
       setPayForId(null);
       setPayAmount("");
       setPayNote("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not record the payment");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not record the payment"));
     } finally {
       setPayBusy(false);
     }
@@ -227,16 +229,16 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
             <Receipt className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Vendor bills (this project)</p>
+            <p className="text-xs text-muted-foreground">{t("Vendor bills (this project)")}</p>
             <p className="text-lg font-bold tabular-nums text-foreground">{invoices.length}</p>
           </div>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-40">
-          <p className="text-xs text-muted-foreground">Billed total</p>
+          <p className="text-xs text-muted-foreground">{t("Billed total")}</p>
           <p className="text-lg font-bold tabular-nums text-foreground">{compactMoney(billed)}</p>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-40">
-          <p className="text-xs text-muted-foreground">Outstanding</p>
+          <p className="text-xs text-muted-foreground">{t("Outstanding")}</p>
           <p className={`text-lg font-bold tabular-nums ${outstanding > 0 ? "text-red-700 dark:text-red-300" : "text-foreground"}`}>
             {compactMoney(outstanding)}
           </p>
@@ -244,20 +246,20 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
       </div>
 
       <Workbench
-        formTitle="Register a vendor bill"
-        historyTitle="Bill history"
+        formTitle={t("Register a vendor bill")}
+        historyTitle={t("Bill history")}
         historyCount={invoices.length}
         form={
           readOnly ? (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Auditor view: vendor bills are registered by the site team, CEO or Finance.
+              {t("Auditor view: vendor bills are registered by the site team, CEO or Finance.")}
             </p>
           ) : (
             <div className="space-y-4">
-              <Field label="Vendor" hint="Pick from the directory, or choose Other for a one-off vendor.">
+              <Field label={t("Vendor")} hint={t("Pick from the directory, or choose Other for a one-off vendor.")}>
                 <Select value={vendorId} onValueChange={setVendorId}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select vendor" />
+                    <SelectValue placeholder={t("Select vendor")} />
                   </SelectTrigger>
                   <SelectContent>
                     {vendors.map((v) => (
@@ -265,33 +267,33 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
                         {v.name}
                       </SelectItem>
                     ))}
-                    <SelectItem value={OTHER}>Other (enter name)</SelectItem>
+                    <SelectItem value={OTHER}>{t("Other (enter name)")}</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
               {!pickedVendor && (
-                <Field label="Vendor name">
+                <Field label={t("Vendor name")}>
                   <Input
                     value={manualVendor}
                     onChange={(e) => setManualVendor(e.target.value)}
-                    placeholder="One-off vendor name"
+                    placeholder={t("One-off vendor name")}
                   />
                 </Field>
               )}
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Invoice number">
+                <Field label={t("Invoice number")}>
                   <Input
                     value={invoiceNumber}
                     onChange={(e) => setInvoiceNumber(e.target.value)}
-                    placeholder="Vendor invoice number"
+                    placeholder={t("Vendor invoice number")}
                   />
                 </Field>
-                <Field label="Invoice date">
+                <Field label={t("Invoice date")}>
                   <Input type="date" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
                 </Field>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Base amount (Rs)">
+                <Field label={t("Base amount (Rs)")}>
                   <Input
                     type="number"
                     value={baseAmount}
@@ -301,7 +303,7 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
                   />
                 </Field>
                 {isGst && (
-                  <Field label="GST % (optional, default 18)">
+                  <Field label={t("GST % (optional, default 18)")}>
                     <Input
                       type="number"
                       value={gstPercent}
@@ -316,22 +318,22 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
               {isGst && baseNum > 0 && (
                 <div className="rounded-lg bg-muted/50 border border-border px-3 py-2 text-xs space-y-1">
                   <div className="flex items-center justify-between text-muted-foreground">
-                    <span>GST amount ({gstPct}%)</span>
+                    <span>{t("GST Amount")} ({gstPct}%)</span>
                     <span className="tabular-nums">{money(gstAmt)}</span>
                   </div>
                   <div className="flex items-center justify-between font-semibold text-foreground border-t border-border pt-1">
-                    <span>Bill total</span>
+                    <span>{t("Bill total")}</span>
                     <span className="tabular-nums">{money(billTotal)}</span>
                   </div>
                 </div>
               )}
-              <Field label="Against PO (optional)" hint="Linking a PO enables automatic amount matching (0.5% tolerance).">
+              <Field label={t("Against PO (optional)")} hint={t("Linking a PO enables automatic amount matching (0.5% tolerance).")}>
                 <Select value={poId} onValueChange={setPoId}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NONE}>No PO reference</SelectItem>
+                    <SelectItem value={NONE}>{t("No PO reference")}</SelectItem>
                     {linkablePOs.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
                         {p.poNumber} &middot; {p.materialName} ({p.vendorName})
@@ -340,13 +342,13 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Against GRN (optional)" hint="Linking a GRN upgrades the check to a 3-way match.">
+              <Field label={t("Against GRN (optional)")} hint={t("Linking a GRN upgrades the check to a 3-way match.")}>
                 <Select value={grnId} onValueChange={setGrnId}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NONE}>No GRN reference</SelectItem>
+                    <SelectItem value={NONE}>{t("No GRN reference")}</SelectItem>
                     {grns.map((g) => (
                       <SelectItem key={g.id} value={g.id}>
                         {g.grnNumber} &middot; {g.materialName}
@@ -355,15 +357,15 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Notes">
-                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional" rows={2} />
+              <Field label={t("Notes")}>
+                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("Optional")} rows={2} />
               </Field>
               <Button
                 onClick={registerInvoice}
                 disabled={busy || !formValid}
                 className="w-full h-11 bg-blue-800 hover:bg-blue-900"
               >
-                {busy ? "Saving..." : "Register bill"}
+                {busy ? t("Saving...") : t("Register bill")}
               </Button>
             </div>
           )
@@ -373,7 +375,7 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
             <div className="p-10 text-center">
               <Receipt className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                No vendor bills yet. Register a bill to start the matching and payment flow.
+                {t("No vendor bills yet. Register a bill to start the matching and payment flow.")}
               </p>
             </div>
           ) : (
@@ -399,19 +401,19 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
                         {inv.poId && (
                           <>
                             <span className="text-muted-foreground/50">&bull;</span>
-                            <span>PO {poNumberById.get(inv.poId) ?? "-"}</span>
+                            <span>{t("PO {x}").replace("{x}", poNumberById.get(inv.poId) ?? "-")}</span>
                           </>
                         )}
                         {inv.grnId && (
                           <>
                             <span className="text-muted-foreground/50">&bull;</span>
-                            <span>GRN {grnNumberById.get(inv.grnId) ?? "-"}</span>
+                            <span>{t("GRN {x}").replace("{x}", grnNumberById.get(inv.grnId) ?? "-")}</span>
                           </>
                         )}
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        Paid {money(inv.paidAmount)}
-                        {inv.status !== "PAID" ? ` · Outstanding ${money(outstandingInv)}` : " · Settled"}
+                        {t("Paid")} {money(inv.paidAmount)}
+                        {inv.status !== "PAID" ? ` · ${t("Outstanding")} ${money(outstandingInv)}` : ` · ${t("Settled")}`}
                       </p>
                       {inv.matchNote && (
                         <p
@@ -450,27 +452,27 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
                               setPayNote("");
                             }}
                           >
-                            Record payment
+                            {t("Record payment")}
                           </Button>
                         )}
                       </div>
                       {canMoney && payForId === inv.id && (
                         <div className="mt-2 rounded-lg border border-border bg-muted/50 px-3 py-2.5 space-y-2.5">
                           <p className="text-[11px] text-muted-foreground">
-                            Outstanding balance: <span className="font-semibold text-foreground">{money(outstandingInv)}</span>
+                            {t("Outstanding balance:")} <span className="font-semibold text-foreground">{money(outstandingInv)}</span>
                           </p>
                           <Input
                             type="number"
                             value={payAmount}
                             onChange={(e) => setPayAmount(e.target.value)}
                             min="0"
-                            placeholder={`Amount (max ${outstandingInv})`}
+                            placeholder={t("Amount (max {x})").replace("{x}", String(outstandingInv))}
                             aria-label="Payment amount"
                           />
                           <Input
                             value={payNote}
                             onChange={(e) => setPayNote(e.target.value)}
-                            placeholder="Note (optional, goes on the ledger entry)"
+                            placeholder={t("Note (optional, goes on the ledger entry)")}
                             aria-label="Payment note"
                           />
                           <div className="flex gap-2">
@@ -480,7 +482,7 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
                               disabled={payBusy || !(Number(payAmount) > 0)}
                               onClick={() => recordPayment(inv)}
                             >
-                              {payBusy ? "Saving..." : "Confirm payment"}
+                              {payBusy ? t("Saving...") : t("Confirm payment")}
                             </Button>
                             <Button
                               size="sm"
@@ -488,7 +490,7 @@ export function VendorInvoicesSection({ session, projectId, taxType }: SectionPr
                               className="h-8 text-xs"
                               onClick={() => setPayForId(null)}
                             >
-                              Cancel
+                              {t("Cancel")}
                             </Button>
                           </div>
                         </div>

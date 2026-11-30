@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Bell, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type NotificationRow = {
@@ -62,6 +63,7 @@ const ALL_TYPES = "ALL_TYPES"; // sentinel for the type filter select (Radix for
 /** SECTION: Alerts & Notifications (firm-level — no project context). Left = filters + mark-all-read,
  *  right = the notification feed grouped by day. */
 export function AlertsNotificationsSection(_props: SectionProps) {
+  const t = useT();
   const [rows, setRows] = useState<NotificationRow[] | null>(null);
   const [typeFilter, setTypeFilter] = useState<string>(ALL_TYPES);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -73,7 +75,7 @@ export function AlertsNotificationsSection(_props: SectionProps) {
       setRows(data.notifications);
     } catch {
       setRows([]);
-      toast.error("Could not load notifications");
+      toast.error(t("Could not load notifications"));
     }
   }, []);
 
@@ -117,10 +119,10 @@ export function AlertsNotificationsSection(_props: SectionProps) {
     setMarking(true);
     try {
       await api("/api/notifications", { method: "POST" });
-      toast.success("All notifications marked read");
+      toast.success(t("All notifications marked read"));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not mark notifications read");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not mark notifications read"));
     } finally {
       setMarking(false);
     }
@@ -138,26 +140,28 @@ export function AlertsNotificationsSection(_props: SectionProps) {
   const selectedTypeLabel = typeFilter === ALL_TYPES ? "notifications" : typeFilter.replace(/_/g, " ").toLowerCase();
   const emptyText =
     unreadCount === 0 && (rows ?? []).length > 0 && unreadOnly
-      ? "All caught up. No unread notifications."
-      : `No ${selectedTypeLabel} matching this filter yet.`;
+      ? t("All caught up. No unread notifications.")
+      : typeFilter === ALL_TYPES
+        ? t("No notifications matching this filter yet.")
+        : `${selectedTypeLabel}: ${t("no notifications matching this filter yet.")}`;
 
   return (
     <Workbench
-      formTitle="Filters & actions"
-      historyTitle="Notifications"
+      formTitle={t("Filters & actions")}
+      historyTitle={t("Notifications")}
       historyCount={filtered.length}
       form={
         <div className="space-y-4">
-          <Field label="Type" hint={typeOptions.length > 0 ? `${typeOptions.length} type${typeOptions.length === 1 ? "" : "s"} seen in this firm` : "Types appear here as alerts arrive"}>
+          <Field label={t("Type")} hint={typeOptions.length > 0 ? `${typeOptions.length} ${typeOptions.length === 1 ? t("type seen in this firm") : t("types seen in this firm")}` : t("Types appear here as alerts arrive")}>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL_TYPES}>All types</SelectItem>
-                {typeOptions.map(([t, count]) => (
-                  <SelectItem key={t} value={t}>
-                    {t.replace(/_/g, " ")} ({count})
+                <SelectItem value={ALL_TYPES}>{t("All types")}</SelectItem>
+                {typeOptions.map(([typeKey, count]) => (
+                  <SelectItem key={typeKey} value={typeKey}>
+                    {typeKey.replace(/_/g, " ")} ({count})
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -165,8 +169,8 @@ export function AlertsNotificationsSection(_props: SectionProps) {
           </Field>
           <div className="flex items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2.5">
             <div>
-              <p className="text-xs font-medium text-foreground">Unread only</p>
-              <p className="text-[11px] text-muted-foreground/70">{unreadCount} unread right now</p>
+              <p className="text-xs font-medium text-foreground">{t("Unread only")}</p>
+              <p className="text-[11px] text-muted-foreground/70">{unreadCount} {t("unread right now")}</p>
             </div>
             <Switch checked={unreadOnly} onCheckedChange={setUnreadOnly} aria-label="Show unread notifications only" />
           </div>
@@ -177,7 +181,7 @@ export function AlertsNotificationsSection(_props: SectionProps) {
             className="w-full h-11 gap-1.5"
           >
             <CheckCheck className="h-4 w-4" />
-            {marking ? "Marking..." : `Mark all read${unreadCount > 0 ? ` (${unreadCount})` : ""}`}
+            {marking ? t("Marking...") : `${t("Mark all read")}${unreadCount > 0 ? ` (${unreadCount})` : ""}`}
           </Button>
         </div>
       }
@@ -191,7 +195,7 @@ export function AlertsNotificationsSection(_props: SectionProps) {
           <div className="p-3 space-y-4">
             {grouped.map((g) => (
               <div key={g.label}>
-                <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide mb-1.5 px-1">{g.label}</p>
+                <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide mb-1.5 px-1">{t(g.label)}</p>
                 <div className="bg-card rounded-lg border border-border divide-y divide-border/60 overflow-hidden">
                   {g.items.map((n) => {
                     const group = classify(n.type);

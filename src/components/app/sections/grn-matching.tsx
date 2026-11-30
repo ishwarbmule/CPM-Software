@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { Boxes, PackageCheck } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, isAuditorOf, type SectionProps } from "./workbench";
 
 type PORow = { id: string; poNumber: string; vendorName: string; materialName: string; unit: string; status: string };
@@ -44,6 +45,7 @@ const NONE = "NONE";
 
 /** SECTION: GRN (goods receipts). Left = record inward receipt, right = GRN history only. */
 export function GrnMatchingSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
 
   const [grns, setGrns] = useState<GRNRow[] | null>(null);
@@ -75,7 +77,7 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
       setPos(p.purchaseOrders);
       setPasses(gp.gatePasses);
     } catch {
-      toast.error("Could not load goods receipts");
+      toast.error(t("Could not load goods receipts"));
     }
   }, [projectId]);
 
@@ -111,7 +113,7 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
           note: note.trim() || undefined,
         }),
       });
-      toast.success("GRN recorded");
+      toast.success(t("GRN recorded"));
       setPoId(NONE);
       setVendorName("");
       setMaterialName("");
@@ -123,7 +125,7 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
       setNote("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not record the GRN");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not record the GRN"));
     } finally {
       setBusy(false);
     }
@@ -153,34 +155,34 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
             <Boxes className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Receipts on record (this project)</p>
+            <p className="text-xs text-muted-foreground">{t("Receipts on record (this project)")}</p>
             <p className="text-lg font-bold tabular-nums text-foreground">{grns.length}</p>
           </div>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-40">
-          <p className="text-xs text-muted-foreground">Total qty received</p>
+          <p className="text-xs text-muted-foreground">{t("Total qty received")}</p>
           <p className="text-lg font-bold tabular-nums text-foreground">{totalQty}</p>
         </div>
       </div>
 
       <Workbench
-        formTitle="Record goods receipt (GRN)"
-        historyTitle="GRN history"
+        formTitle={t("Record goods receipt (GRN)")}
+        historyTitle={t("GRN history")}
         historyCount={grns.length}
         form={
           readOnly ? (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Auditor view: GRNs are recorded by the site team, CEO or Manager when material reaches the gate.
+              {t("Auditor view: GRNs are recorded by the site team, CEO or Manager when material reaches the gate.")}
             </p>
           ) : (
             <div className="space-y-4">
-              <Field label="Against PO (optional)" hint="Approved/delivered POs only; picking one fills vendor, material and unit.">
+              <Field label={t("Against PO (optional)")} hint={t("Approved/delivered POs only; picking one fills vendor, material and unit.")}>
                 <Select value={poId} onValueChange={pickPo}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NONE}>No PO (direct receipt)</SelectItem>
+                    <SelectItem value={NONE}>{t("No PO (direct receipt)")}</SelectItem>
                     {linkablePOs.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
                         {p.poNumber} &middot; {p.materialName} ({p.vendorName})
@@ -190,15 +192,15 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
                 </Select>
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Vendor name">
+                <Field label={t("Vendor name")}>
                   <Input value={vendorName} onChange={(e) => setVendorName(e.target.value)} />
                 </Field>
-                <Field label="Material">
+                <Field label={t("Material")}>
                   <Input value={materialName} onChange={(e) => setMaterialName(e.target.value)} />
                 </Field>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Qty received">
+                <Field label={t("Qty received")}>
                   <Input
                     type="number"
                     value={qtyReceived}
@@ -207,35 +209,35 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
                     placeholder="0"
                   />
                 </Field>
-                <Field label="Unit">
-                  <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="bags / MT / trip" />
+                <Field label={t("Unit")}>
+                  <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={t("bags / MT / trip")} />
                 </Field>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Invoice number">
+                <Field label={t("Invoice number")}>
                   <Input
                     value={invoiceNumber}
                     onChange={(e) => setInvoiceNumber(e.target.value)}
-                    placeholder="Optional"
+                    placeholder={t("Optional")}
                   />
                 </Field>
-                <Field label="Invoice amount (Rs)">
+                <Field label={t("Invoice amount (Rs)")}>
                   <Input
                     type="number"
                     value={invoiceAmount}
                     onChange={(e) => setInvoiceAmount(e.target.value)}
                     min="0"
-                    placeholder="Optional"
+                    placeholder={t("Optional")}
                   />
                 </Field>
               </div>
-              <Field label="Inward gate pass (optional)">
+              <Field label={t("Inward gate pass (optional)")}>
                 <Select value={gatePassId} onValueChange={setGatePassId}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NONE}>No gate pass</SelectItem>
+                    <SelectItem value={NONE}>{t("No gate pass")}</SelectItem>
                     {passes.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
                         {p.passNumber} &middot; {p.vehicleNumber} &middot; {p.material}
@@ -244,15 +246,15 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Note" hint="Vehicle number, weighbridge reading, damage remarks...">
-                <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" rows={2} />
+              <Field label={t("Note")} hint={t("Vehicle number, weighbridge reading, damage remarks...")}>
+                <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("Optional")} rows={2} />
               </Field>
               <Button
                 onClick={saveGRN}
                 disabled={busy || !formValid}
                 className="w-full h-11 bg-blue-800 hover:bg-blue-900"
               >
-                {busy ? "Saving..." : "Record GRN"}
+                {busy ? t("Saving...") : t("Record GRN")}
               </Button>
             </div>
           )
@@ -262,8 +264,7 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
             <div className="p-10 text-center">
               <Boxes className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                No goods receipts yet. Record a GRN when material reaches the site gate; vendor bills are then
-                matched against PO + GRN automatically.
+                {t("No goods receipts yet. Record a GRN when material reaches the site gate; vendor bills are then matched against PO + GRN automatically.")}
               </p>
             </div>
           ) : (
@@ -289,15 +290,15 @@ export function GrnMatchingSection({ session, projectId }: SectionProps) {
                       {g.gatePassId && (
                         <>
                           <span className="text-muted-foreground/50">&bull;</span>
-                          <span>Pass {passNumberById.get(g.gatePassId) ?? "-"}</span>
+                          <span>{t("Pass {x}").replace("{x}", passNumberById.get(g.gatePassId) ?? "-")}</span>
                         </>
                       )}
                     </p>
                     <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-2">
-                      <span>Against PO: {g.poId ? poNumberById.get(g.poId) ?? "-" : "direct receipt"}</span>
+                      <span>{t("Against PO:")} {g.poId ? poNumberById.get(g.poId) ?? "-" : t("direct receipt")}</span>
                       <span className="text-muted-foreground/50">&bull;</span>
                       <span>
-                        Invoice: {g.invoiceNumber || "-"}
+                        {t("Invoice:")} {g.invoiceNumber || "-"}
                         {g.invoiceAmount != null ? ` (${money(g.invoiceAmount)})` : ""}
                       </span>
                     </p>

@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, isAuditorOf, type SectionProps } from "./workbench";
 
 type PettyEntry = {
@@ -34,6 +35,7 @@ type PettyResponse = { entries: PettyEntry[]; balance: number; categories: strin
 
 /** SECTION: Site Petty Cash. Left = new expense / refill request, right = petty cash history only. */
 export function SitePettyCashSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
   const [data, setData] = useState<PettyResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,7 +55,7 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
       const d = await api<PettyResponse>(`/api/petty-cash?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load petty cash entries");
+      toast.error(t("Could not load petty cash entries"));
     }
   }, [projectId]);
 
@@ -74,13 +76,13 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
           date: new Date(`${date}T09:00:00`).toISOString(),
         }),
       });
-      toast.success("Expense recorded");
+      toast.success(t("Expense recorded"));
       setCategory("");
       setAmount("");
       setDescription("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not record the expense");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not record the expense"));
     } finally {
       setBusy(false);
     }
@@ -93,12 +95,12 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
         method: "PUT",
         body: JSON.stringify({ projectId, amount: Number(refillAmount), reason: refillReason }),
       });
-      toast.success("Refill request sent for approval");
+      toast.success(t("Refill request sent for approval"));
       setRefillAmount("");
       setRefillReason("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not send the refill request");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not send the refill request"));
     } finally {
       setBusy(false);
     }
@@ -124,29 +126,29 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
             <Wallet className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Cash in hand (this project)</p>
+            <p className="text-xs text-muted-foreground">{t("Cash in hand (this project)")}</p>
             <p className={`text-lg font-bold tabular-nums ${data.balance < 0 ? "text-red-700 dark:text-red-300" : "text-foreground"}`}>
               {money(data.balance)}
             </p>
           </div>
         </div>
         <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-40">
-          <p className="text-xs text-muted-foreground">Entries on record</p>
+          <p className="text-xs text-muted-foreground">{t("Entries on record")}</p>
           <p className="text-lg font-bold tabular-nums text-foreground">{data.entries.length}</p>
         </div>
       </div>
 
       <Workbench
-        formTitle="New petty cash expense"
-        historyTitle="Petty cash history"
+        formTitle={t("New petty cash expense")}
+        historyTitle={t("Petty cash history")}
         historyCount={data.entries.length}
         form={
           canEnter ? (
             <div className="space-y-4">
-              <Field label="Category">
+              <Field label={t("Category")}>
                 <Select value={category} onValueChange={setCategory}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Pick a category" />
+                    <SelectValue placeholder={t("Pick a category")} />
                   </SelectTrigger>
                   <SelectContent>
                     {data.categories.map((c) => (
@@ -158,7 +160,7 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
                 </Select>
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Amount (Rs)">
+                <Field label={t("Amount (Rs)")}>
                   <Input
                     type="number"
                     value={amount}
@@ -167,15 +169,15 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
                     min="0"
                   />
                 </Field>
-                <Field label="Date">
+                <Field label={t("Date")}>
                   <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
                 </Field>
               </div>
-              <Field label="What was it for?" hint="Short description; photo proof recommended.">
+              <Field label={t("What was it for?")} hint={t("Short description; photo proof recommended.")}>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="e.g. Tea for 24 laborers at morning shift"
+                  placeholder={t("e.g. Tea for 24 laborers at morning shift")}
                   rows={3}
                 />
               </Field>
@@ -184,15 +186,15 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
                 disabled={busy || !expenseValid}
                 className="w-full h-11 bg-blue-800 hover:bg-blue-900"
               >
-                {busy ? "Saving..." : "Record expense"}
+                {busy ? t("Saving...") : t("Record expense")}
               </Button>
 
               <div className="pt-2 border-t border-dashed border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 mt-2">
-                  Refill request (goes to approval)
+                  {t("Refill request (goes to approval)")}
                 </p>
                 <div className="space-y-3">
-                  <Field label="Refill amount (Rs)">
+                  <Field label={t("Refill amount (Rs)")}>
                     <Input
                       type="number"
                       value={refillAmount}
@@ -201,11 +203,11 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
                       min="0"
                     />
                   </Field>
-                  <Field label="Reason">
+                  <Field label={t("Reason")}>
                     <Input
                       value={refillReason}
                       onChange={(e) => setRefillReason(e.target.value)}
-                      placeholder="e.g. Wallet empty after week's expenses"
+                      placeholder={t("e.g. Wallet empty after week's expenses")}
                     />
                   </Field>
                   <Button
@@ -214,14 +216,14 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
                     disabled={busy || !(Number(refillAmount) > 0 && refillReason.trim().length >= 3)}
                     className="w-full h-11"
                   >
-                    Send refill request
+                    {t("Send refill request")}
                   </Button>
                 </div>
               </div>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Auditor view: petty cash entries are recorded by the site team, CEO or Manager.
+              {t("Auditor view: petty cash entries are recorded by the site team, CEO or Manager.")}
             </p>
           )
         }
@@ -229,7 +231,7 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
           data.entries.length === 0 ? (
             <div className="p-10 text-center">
               <Wallet className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">No petty cash entries yet for this project.</p>
+              <p className="text-sm text-muted-foreground">{t("No petty cash entries yet for this project.")}</p>
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
@@ -255,7 +257,7 @@ export function SitePettyCashSection({ session, projectId }: SectionProps) {
                       </p>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-2">
-                      <span>{e.type === "REFILL" ? "Wallet refill" : e.category}</span>
+                      <span>{e.type === "REFILL" ? t("Wallet refill") : e.category}</span>
                       <span className="text-muted-foreground/50">&bull;</span>
                       <span>{fmtDate(e.date)}</span>
                     </p>

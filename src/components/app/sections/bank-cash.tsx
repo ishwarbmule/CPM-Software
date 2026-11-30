@@ -6,6 +6,7 @@ import { api, compactMoney, fmtDate, money } from "@/lib/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowDownLeft, ArrowUpRight, Landmark } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { isManagerOf, type SectionProps } from "./workbench";
 
 type BankAccount = {
@@ -42,6 +43,7 @@ function maskAccount(accountNumber: string): string {
 
 /** SECTION: Bank & Cash. Single view: firm-level account balance cards + this project's recent cash movements. */
 export function BankCashSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const [accounts, setAccounts] = useState<BankAccount[] | null>(null);
   const [cash, setCash] = useState<LedgerRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -56,9 +58,9 @@ export function BankCashSection({ session, projectId }: SectionProps) {
       setCash(l.entries.slice(0, 12));
     } catch {
       setFailed(true);
-      toast.error("Could not load bank & cash data");
+      toast.error(t("Could not load bank & cash data"));
     }
-  }, [projectId]);
+  }, [projectId, t]);
 
   useEffect(() => {
     load();
@@ -67,7 +69,7 @@ export function BankCashSection({ session, projectId }: SectionProps) {
   if (isManagerOf(session)) {
     return (
       <p className="text-sm text-muted-foreground bg-card rounded-xl border border-border px-4 py-6 text-center">
-        The finance module is not part of the manager permission set.
+        {t("The finance module is not part of the manager permission set.")}
       </p>
     );
   }
@@ -75,7 +77,7 @@ export function BankCashSection({ session, projectId }: SectionProps) {
   if (failed && !accounts) {
     return (
       <div className="bg-card rounded-xl border border-border px-4 py-8 text-center text-sm text-muted-foreground">
-        Bank data could not be loaded. Try refreshing the page.
+        {t("Bank data could not be loaded. Try refreshing the page.")}
       </div>
     );
   }
@@ -98,23 +100,23 @@ export function BankCashSection({ session, projectId }: SectionProps) {
     <div className="space-y-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <p className="text-xs text-muted-foreground">Total bank balance</p>
+          <p className="text-xs text-muted-foreground">{t("Total bank balance")}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{compactMoney(totalBalance)}</p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground/70">Firm-wide, {accounts.length} account{accounts.length === 1 ? "" : "s"}</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground/70">{t("Firm-wide,")} {accounts.length} {accounts.length === 1 ? t("account") : t("accounts")}</p>
         </div>
         <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <p className="text-xs text-muted-foreground">OD / CC accounts</p>
+          <p className="text-xs text-muted-foreground">{t("OD / CC accounts")}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{odAccounts.length}</p>
           <p className="mt-0.5 text-[11px] text-muted-foreground/70">
-            {odAccounts.length > 0 ? `Balance carried: ${compactMoney(odBalance)}` : "No overdraft or cash-credit lines"}
+            {odAccounts.length > 0 ? `${t("Balance carried:")} ${compactMoney(odBalance)}` : t("No overdraft or cash-credit lines")}
           </p>
         </div>
         <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <p className="text-xs text-muted-foreground">Project inflows (recent)</p>
+          <p className="text-xs text-muted-foreground">{t("Project inflows (recent)")}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{compactMoney(inflow)}</p>
         </div>
         <div className="rounded-lg border border-border bg-card px-4 py-3">
-          <p className="text-xs text-muted-foreground">Project outflows (recent)</p>
+          <p className="text-xs text-muted-foreground">{t("Project outflows (recent)")}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-red-700 dark:text-red-300">{compactMoney(outflow)}</p>
         </div>
       </div>
@@ -122,7 +124,7 @@ export function BankCashSection({ session, projectId }: SectionProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {accounts.length === 0 ? (
           <p className="col-span-full text-sm text-muted-foreground bg-card rounded-xl border border-dashed border-border px-4 py-8 text-center">
-            No bank accounts registered yet. Accounts are added under Bank Accounts in the admin zone.
+            {t("No bank accounts registered yet. Accounts are added under Bank Accounts in the admin zone.")}
           </p>
         ) : (
           accounts.map((a) => {
@@ -139,14 +141,14 @@ export function BankCashSection({ session, projectId }: SectionProps) {
                     </div>
                     <div className="min-w-0">
                       <p className="font-semibold text-foreground truncate">{a.bankName}</p>
-                      <p className="text-xs text-muted-foreground">{ACCOUNT_TYPE_LABELS[a.accountType] ?? a.accountType} &middot; {maskAccount(a.accountNumber)}</p>
+                      <p className="text-xs text-muted-foreground">{t(ACCOUNT_TYPE_LABELS[a.accountType] ?? a.accountType)} &middot; {maskAccount(a.accountNumber)}</p>
                     </div>
                   </div>
                 </div>
                 <p className={`mt-3 text-lg font-bold tabular-nums ${a.currentBalance < 0 ? "text-red-700 dark:text-red-300" : "text-foreground"}`}>
                   {money(a.currentBalance)}
                 </p>
-                <p className="text-[11px] text-muted-foreground/70">Current balance &middot; IFSC {a.ifsc}</p>
+                <p className="text-[11px] text-muted-foreground/70">{t("Current balance")} &middot; IFSC {a.ifsc}</p>
               </div>
             );
           })
@@ -157,13 +159,13 @@ export function BankCashSection({ session, projectId }: SectionProps) {
         <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
           <p className="text-[13px] font-semibold text-foreground flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
-            Recent cash movements — this project
+            {t("Recent cash movements — this project")}
             <span className="rounded-full bg-muted text-muted-foreground text-[11px] font-medium px-2 py-0.5">{cash.length}</span>
           </p>
         </div>
         <div className="max-h-96 overflow-y-auto scroll-slim divide-y divide-border/60">
           {cash.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-muted-foreground">No ledger entries recorded yet for this project.</p>
+            <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t("No ledger entries recorded yet for this project.")}</p>
           ) : (
             cash.map((e) => (
               <div key={e.id} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-muted">
@@ -192,7 +194,7 @@ export function BankCashSection({ session, projectId }: SectionProps) {
           )}
         </div>
         <p className="px-4 py-2.5 border-t border-border/60 text-xs text-muted-foreground/70">
-          Accounts are firm-level; the movement list above is scoped to this project only.
+          {t("Accounts are firm-level; the movement list above is scoped to this project only.")}
         </p>
       </div>
     </div>

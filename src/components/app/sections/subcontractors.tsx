@@ -15,6 +15,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { IndianRupee, Network } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, type SectionProps } from "./workbench";
 
 type SubcontractorRow = {
@@ -94,6 +95,7 @@ function SectionCard({
 
 /** SECTION: Subcontractors. Left = new subcontractor + new RA bill, right = directory + bill history. */
 export function SubcontractorsSection({ session, projectId, taxType }: SectionProps) {
+  const t = useT();
   const [subs, setSubs] = useState<SubcontractorRow[] | null>(null);
   const [bills, setBills] = useState<SubBillRow[] | null>(null);
   const [approvals, setApprovals] = useState<ApprovalRow[] | null>(null);
@@ -131,7 +133,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
       const d = await api<{ subcontractors: SubcontractorRow[] }>("/api/subcontractors");
       setSubs(d.subcontractors);
     } catch {
-      toast.error("Could not load subcontractors");
+      toast.error(t("Could not load subcontractors"));
       setSubs([]);
     }
   }, []);
@@ -141,7 +143,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
       const d = await api<{ bills: SubBillRow[] }>(`/api/subcontractor-bills?projectId=${projectId}`);
       setBills(d.bills);
     } catch {
-      toast.error("Could not load subcontractor bills");
+      toast.error(t("Could not load subcontractor bills"));
       setBills([]);
     }
   }, [projectId]);
@@ -178,11 +180,11 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
   async function addSubcontractor() {
     const tds = Number(tdsRate);
     const retention = Number(retentionPercent);
-    if (subName.trim().length < 2) { toast.error("Subcontractor name is required"); return; }
-    if (trade.trim().length < 2) { toast.error("Trade is required (e.g. Shuttering, Steel fixing)"); return; }
-    if (!Number.isFinite(tds) || tds < 0 || tds > 100) { toast.error("TDS rate must be between 0 and 100"); return; }
+    if (subName.trim().length < 2) { toast.error(t("Subcontractor name is required")); return; }
+    if (trade.trim().length < 2) { toast.error(t("Trade is required (e.g. Shuttering, Steel fixing)")); return; }
+    if (!Number.isFinite(tds) || tds < 0 || tds > 100) { toast.error(t("TDS rate must be between 0 and 100")); return; }
     if (!Number.isFinite(retention) || retention < 0 || retention > 100) {
-      toast.error("Retention must be between 0 and 100");
+      toast.error(t("Retention must be between 0 and 100"));
       return;
     }
     setBusy(true);
@@ -199,7 +201,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
           retentionPercent: retention,
         }),
       });
-      toast.success("Subcontractor added to the directory");
+      toast.success(t("Subcontractor added to the directory"));
       setSubName("");
       setTrade("");
       setPhone("");
@@ -209,7 +211,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
       setRetentionPercent("5");
       loadSubs();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not add the subcontractor");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not add the subcontractor"));
     } finally {
       setBusy(false);
     }
@@ -221,15 +223,15 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
     const material = Number(materialDeduction) || 0;
     const machinery = Number(machineryDeduction) || 0;
     const advance = Number(advanceDeduction) || 0;
-    if (!billSubId) { toast.error("Select the subcontractor"); return; }
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) { toast.error("Month must be in YYYY-MM format"); return; }
-    if (!Number.isFinite(gross) || gross <= 0) { toast.error("Gross work must be greater than 0"); return; }
-    if (material < 0 || machinery < 0 || advance < 0) { toast.error("Deductions cannot be negative"); return; }
+    if (!billSubId) { toast.error(t("Select the subcontractor")); return; }
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) { toast.error(t("Month must be in YYYY-MM format")); return; }
+    if (!Number.isFinite(gross) || gross <= 0) { toast.error(t("Gross work must be greater than 0")); return; }
+    if (material < 0 || machinery < 0 || advance < 0) { toast.error(t("Deductions cannot be negative")); return; }
     if (gross - material - machinery - advance < 0) {
-      toast.error("Total deductions exceed the gross work amount");
+      toast.error(t("Total deductions exceed the gross work amount"));
       return;
     }
-    if (!sub) { toast.error("Subcontractor not found"); return; }
+    if (!sub) { toast.error(t("Subcontractor not found")); return; }
     setBusy(true);
     try {
       await api("/api/subcontractor-bills", {
@@ -245,7 +247,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
           note: note.trim() || undefined,
         }),
       });
-      toast.success("Bill created and sent for approval");
+      toast.success(t("Bill created and sent for approval"));
       setBillSubId("");
       setGrossWork("");
       setMaterialDeduction("");
@@ -255,7 +257,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
       loadBills();
       loadApprovals();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not create the RA bill");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not create the RA bill"));
     } finally {
       setBusy(false);
     }
@@ -264,7 +266,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
   async function approveBill(billId: string) {
     const approvalId = pendingApprovalByBill.get(billId);
     if (!approvalId) {
-      toast.error("No pending approval request found for this bill");
+      toast.error(t("No pending approval request found for this bill"));
       return;
     }
     setBusyBillId(billId);
@@ -273,11 +275,11 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
         method: "POST",
         body: JSON.stringify({ approvalId, decision: "APPROVE" }),
       });
-      toast.success("Bill approved");
+      toast.success(t("Bill approved"));
       loadBills();
       loadApprovals();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not approve the bill");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not approve the bill"));
     } finally {
       setBusyBillId(null);
     }
@@ -313,30 +315,30 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
     <div className="grid gap-5 lg:grid-cols-[400px_minmax(0,1fr)] items-start">
       {/* Left: the two entry forms for THIS section only */}
       <div className="space-y-4">
-        <SectionCard title="New subcontractor" dotClass="bg-blue-800">
+        <SectionCard title={t("New subcontractor")} dotClass="bg-blue-800">
           <div className="p-4">
             {canAddSub ? (
               <div className="space-y-3">
-                <Field label="Name">
+                <Field label={t("Name")}>
                   <Input
                     value={subName}
                     onChange={(e) => setSubName(e.target.value)}
-                    placeholder="Sharma Shuttering Works"
+                    placeholder={t("Sharma Shuttering Works")}
                   />
                 </Field>
-                <Field label="Trade">
+                <Field label={t("Trade")}>
                   <Input
                     value={trade}
                     onChange={(e) => setTrade(e.target.value)}
-                    placeholder="Shuttering / Steel / Masonry"
+                    placeholder={t("Shuttering / Steel / Masonry")}
                   />
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Phone">
+                  <Field label={t("Phone")}>
                     <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98xxxxxx01" />
                   </Field>
                   {taxType === "GST" && (
-                    <Field label="GSTIN (optional)">
+                    <Field label={t("GSTIN (optional)")}>
                       <Input
                         value={gstin}
                         onChange={(e) => setGstin(e.target.value.toUpperCase())}
@@ -345,11 +347,11 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                     </Field>
                   )}
                 </div>
-                <Field label="PAN (optional)">
+                <Field label={t("PAN (optional)")}>
                   <Input value={pan} onChange={(e) => setPan(e.target.value.toUpperCase())} placeholder="ABCDE1234F" />
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="TDS rate (%)" hint="Default 1% (contractor, 206ABS)">
+                  <Field label={t("TDS rate (%)")} hint={t("Default 1% (contractor, 206ABS)")}>
                     <Input
                       type="number"
                       inputMode="decimal"
@@ -359,7 +361,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                       onChange={(e) => setTdsRate(e.target.value)}
                     />
                   </Field>
-                  <Field label="Retention (%)" hint="Held from every RA bill">
+                  <Field label={t("Retention (%)")} hint={t("Held from every RA bill")}>
                     <Input
                       type="number"
                       inputMode="decimal"
@@ -375,25 +377,25 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                   disabled={busy || !subFormValid}
                   className="w-full h-11 bg-blue-800 hover:bg-blue-900"
                 >
-                  {busy ? "Saving..." : "Add subcontractor"}
+                  {busy ? t("Saving...") : t("Add subcontractor")}
                 </Button>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground py-4 text-center">
-                Subcontractors are added by the CEO or Finance.
+                {t("Subcontractors are added by the CEO or Finance.")}
               </p>
             )}
           </div>
         </SectionCard>
 
-        <SectionCard title="New RA bill" dotClass="bg-blue-800">
+        <SectionCard title={t("New RA bill")} dotClass="bg-blue-800">
           <div className="p-4">
             {canAddBill ? (
               <div className="space-y-3">
-                <Field label="Subcontractor">
+                <Field label={t("Subcontractor")}>
                   <Select value={billSubId} onValueChange={setBillSubId}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder={subs === null ? "Loading..." : "Select subcontractor"} />
+                      <SelectValue placeholder={subs === null ? t("Loading...") : t("Select subcontractor")} />
                     </SelectTrigger>
                     <SelectContent>
                       {(subs ?? []).map((s) => (
@@ -405,15 +407,15 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                   </Select>
                   {selectedSub && (
                     <p className="text-[11px] text-muted-foreground/70">
-                      Rates: TDS {selectedSub.tdsRate}% &middot; retention {selectedSub.retentionPercent}%
+                      {t("Rates: TDS {tds}% · retention {ret}%").replace("{tds}", String(selectedSub.tdsRate)).replace("{ret}", String(selectedSub.retentionPercent))}
                     </p>
                   )}
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Bill month">
+                  <Field label={t("Bill month")}>
                     <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
                   </Field>
-                  <Field label="Gross work (Rs)">
+                  <Field label={t("Gross work (Rs)")}>
                     <Input
                       type="number"
                       inputMode="decimal"
@@ -425,7 +427,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                   </Field>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <Field label="Material (Rs)">
+                  <Field label={t("Material (Rs)")}>
                     <Input
                       type="number"
                       inputMode="decimal"
@@ -435,7 +437,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                       placeholder="0"
                     />
                   </Field>
-                  <Field label="Machinery (Rs)">
+                  <Field label={t("Machinery (Rs)")}>
                     <Input
                       type="number"
                       inputMode="decimal"
@@ -445,7 +447,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                       placeholder="0"
                     />
                   </Field>
-                  <Field label="Advance (Rs)">
+                  <Field label={t("Advance (Rs)")}>
                     <Input
                       type="number"
                       inputMode="decimal"
@@ -456,26 +458,26 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                     />
                   </Field>
                 </div>
-                <Field label="Note (optional)">
-                  <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Short note on the bill" />
+                <Field label={t("Note (optional)")}>
+                  <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("Short note on the bill")} />
                 </Field>
 
                 <div className="rounded-lg bg-muted/50 border border-border px-3 py-2.5 text-xs text-muted-foreground space-y-1">
-                  <p className="font-medium text-foreground">Computed (server recalculates on save)</p>
+                  <p className="font-medium text-foreground">{t("Computed (server recalculates on save)")}</p>
                   <p className="flex justify-between">
-                    <span>Net work after deductions</span>
+                    <span>{t("Net work after deductions")}</span>
                     <span className="tabular-nums">{money(netWork)}</span>
                   </p>
                   <p className="flex justify-between">
-                    <span>TDS{selectedSub ? ` @ ${selectedSub.tdsRate}%` : ""}</span>
+                    <span>{t("TDS")}{selectedSub ? ` @ ${selectedSub.tdsRate}%` : ""}</span>
                     <span className="tabular-nums">-{money(previewTds)}</span>
                   </p>
                   <p className="flex justify-between">
-                    <span>Retention{selectedSub ? ` @ ${selectedSub.retentionPercent}%` : ""}</span>
+                    <span>{t("Retention")}{selectedSub ? ` @ ${selectedSub.retentionPercent}%` : ""}</span>
                     <span className="tabular-nums">-{money(previewRetention)}</span>
                   </p>
                   <p className="flex justify-between font-semibold text-foreground border-t border-border pt-1">
-                    <span>Net payable</span>
+                    <span>{t("Net payable")}</span>
                     <span className="tabular-nums">{money(previewNet)}</span>
                   </p>
                 </div>
@@ -485,12 +487,12 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                   disabled={busy || subs === null || !billFormValid}
                   className="w-full h-11 bg-blue-800 hover:bg-blue-900"
                 >
-                  {busy ? "Creating..." : "Create RA bill"}
+                  {busy ? t("Creating...") : t("Create RA bill")}
                 </Button>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground py-4 text-center">
-                RA bills are raised by the CEO, Finance or Manager.
+                {t("RA bills are raised by the CEO, Finance or Manager.")}
               </p>
             )}
           </div>
@@ -499,7 +501,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
 
       {/* Right: the two history lists for THIS section only */}
       <div className="space-y-4 min-w-0">
-        <SectionCard title="Subcontractor directory" dotClass="bg-muted-foreground/40" count={subs?.length}>
+        <SectionCard title={t("Subcontractor directory")} dotClass="bg-muted-foreground/40" count={subs?.length}>
           <div className="max-h-[24rem] overflow-y-auto scroll-slim">
             {!subs ? (
               <div className="p-4 space-y-3">
@@ -511,17 +513,17 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
               <div className="p-8 text-center">
                 <Network className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
                 <p className="text-sm text-muted-foreground">
-                  No subcontractors yet. Add the labour contractors and specialised agencies you run RA bills with.
+                  {t("No subcontractors yet. Add the labour contractors and specialised agencies you run RA bills with.")}
                 </p>
               </div>
             ) : (
               <table className="w-full text-sm tabular-nums">
                 <thead className="bg-muted/50 text-muted-foreground">
                   <tr>
-                    <th className="text-left font-medium px-3 py-2">Name</th>
-                    <th className="text-left font-medium px-3 py-2">Trade</th>
-                    <th className="text-left font-medium px-3 py-2 hidden sm:table-cell">Phone</th>
-                    <th className="text-left font-medium px-3 py-2">Status</th>
+                    <th className="text-left font-medium px-3 py-2">{t("Name")}</th>
+                    <th className="text-left font-medium px-3 py-2">{t("Trade")}</th>
+                    <th className="text-left font-medium px-3 py-2 hidden sm:table-cell">{t("Phone")}</th>
+                    <th className="text-left font-medium px-3 py-2">{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
@@ -541,7 +543,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
           </div>
         </SectionCard>
 
-        <SectionCard title="RA bill history" dotClass="bg-muted-foreground/40" count={bills?.length}>
+        <SectionCard title={t("RA bill history")} dotClass="bg-muted-foreground/40" count={bills?.length}>
           <div className="max-h-[30rem] overflow-y-auto scroll-slim">
             {!bills ? (
               <div className="p-4 space-y-3">
@@ -553,7 +555,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
               <div className="p-8 text-center">
                 <IndianRupee className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
                 <p className="text-sm text-muted-foreground">
-                  No RA bills yet for this project. Raise the first running-account bill for a subcontractor.
+                  {t("No RA bills yet for this project. Raise the first running-account bill for a subcontractor.")}
                 </p>
               </div>
             ) : (
@@ -563,9 +565,9 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                     b.materialDeduction + b.machineryDeduction + b.advanceDeduction
                   );
                   const breakdown = [
-                    `Material ${compactMoney(b.materialDeduction)}`,
-                    `Machinery ${compactMoney(b.machineryDeduction)}`,
-                    `Advance ${compactMoney(b.advanceDeduction)}`,
+                    `${t("Material")} ${compactMoney(b.materialDeduction)}`,
+                    `${t("Machinery")} ${compactMoney(b.machineryDeduction)}`,
+                    `${t("Advance")} ${compactMoney(b.advanceDeduction)}`,
                   ].join(" \u00B7 ");
                   const pendingApprovalId = pendingApprovalByBill.get(b.id);
                   return (
@@ -582,7 +584,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                             )}
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            {formatBillMonth(b.month)} &middot; raised {fmtDate(b.createdAt)}
+                            {formatBillMonth(b.month)} &middot; {t("raised")} {fmtDate(b.createdAt)}
                             {b.note ? ` \u00B7 ${b.note}` : ""}
                           </p>
                         </div>
@@ -595,30 +597,30 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
                               disabled={busyBillId === b.id}
                               onClick={() => approveBill(b.id)}
                             >
-                              {busyBillId === b.id ? "Approving..." : "Approve"}
+                              {busyBillId === b.id ? t("Approving...") : t("Approve")}
                             </Button>
                           )}
                         </div>
                       </div>
                       <div className="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-1 text-xs tabular-nums">
                         <p className="text-muted-foreground">
-                          <span className="text-muted-foreground/70 block">Gross work</span>
+                          <span className="text-muted-foreground/70 block">{t("Gross work")}</span>
                           {money(b.grossWork)}
                         </p>
                         <p className="text-muted-foreground">
-                          <span className="text-muted-foreground/70 block">Deductions</span>
+                          <span className="text-muted-foreground/70 block">{t("Deductions")}</span>
                           -{compactMoney(deductionSum)}
                         </p>
                         <p className="text-muted-foreground">
-                          <span className="text-muted-foreground/70 block">TDS</span>
+                          <span className="text-muted-foreground/70 block">{t("TDS")}</span>
                           -{compactMoney(b.tdsAmount)}
                         </p>
                         <p className="text-muted-foreground">
-                          <span className="text-muted-foreground/70 block">Retention</span>
+                          <span className="text-muted-foreground/70 block">{t("Retention")}</span>
                           -{compactMoney(b.retentionAmount)}
                         </p>
                         <p className="text-foreground font-bold">
-                          <span className="text-muted-foreground/70 block font-normal">Net payable</span>
+                          <span className="text-muted-foreground/70 block font-normal">{t("Net payable")}</span>
                           {money(b.netPayable)}
                         </p>
                       </div>
@@ -632,8 +634,7 @@ export function SubcontractorsSection({ session, projectId, taxType }: SectionPr
             )}
           </div>
           <p className="px-4 py-2 text-xs text-muted-foreground/70 border-t border-border/60">
-            Net = Gross &minus; deductions &minus; TDS &minus; retention. Figures are recomputed on the server from
-            the subcontractor&apos;s rates.
+            {t("Net = Gross − deductions − TDS − retention. Figures are recomputed on the server from the subcontractor's rates.")}
           </p>
         </SectionCard>
       </div>

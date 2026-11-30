@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { Megaphone, Users } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type BroadcastTask = {
@@ -53,6 +54,13 @@ const PRIORITIES: Array<[string, string]> = [
   ["URGENT", "Urgent"],
 ];
 
+const PRIORITY_LABELS: Record<string, string> = {
+  LOW: "Low",
+  NORMAL: "Normal",
+  HIGH: "High",
+  URGENT: "Urgent",
+};
+
 const PRIORITY_STYLES: Record<string, string> = {
   URGENT: "bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30",
   HIGH: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
@@ -89,13 +97,14 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
 
   // Completion note typed inline per task card
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const t = useT();
 
   const load = useCallback(async () => {
     try {
       const d = await api<BroadcastResponse>(`/api/broadcast-tasks?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load broadcast tasks");
+      toast.error(t("Could not load broadcast tasks"));
     }
   }, [projectId]);
 
@@ -127,7 +136,7 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
           ...(dueDate ? { dueDate: new Date(`${dueDate}T18:00:00`).toISOString() } : {}),
         }),
       });
-      toast.success(assignee === "TEAM" ? "Task broadcast to the whole team" : "Task assigned");
+      toast.success(assignee === "TEAM" ? t("Task broadcast to the whole team") : t("Task assigned"));
       setTitle("");
       setDescription("");
       setPriority("NORMAL");
@@ -135,7 +144,7 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
       setDueDate("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not broadcast the task");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not broadcast the task"));
     } finally {
       setBusy(false);
     }
@@ -150,11 +159,11 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
         body: JSON.stringify({ status, ...(note ? { completionNote: note } : {}) }),
       });
       toast.success(
-        status === "COMPLETED" ? "Task marked completed" : status === "IN_PROGRESS" ? "Task started" : "Task reopened"
+        status === "COMPLETED" ? t("Task marked completed") : status === "IN_PROGRESS" ? t("Task started") : t("Task reopened")
       );
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not update the task");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not update the task"));
     } finally {
       setActingId(null);
     }
@@ -164,10 +173,10 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
     setActingId(task.id);
     try {
       await api(`/api/broadcast-tasks/${task.id}`, { method: "DELETE" });
-      toast.success("Task deleted");
+      toast.success(t("Task deleted"));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not delete the task");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not delete the task"));
     } finally {
       setActingId(null);
     }
@@ -195,29 +204,29 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="Broadcast a task"
-      historyTitle="Task history"
+      formTitle={t("Broadcast a task")}
+      historyTitle={t("Task history")}
       historyCount={data.tasks.length}
       form={
         isAdminSide ? (
           <div className="space-y-4">
-            <Field label="Task title">
+            <Field label={t("Task title")}>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Send today's pour plan to the site"
+                placeholder={t("e.g. Send today's pour plan to the site")}
               />
             </Field>
-            <Field label="Details (optional)">
+            <Field label={t("Details (optional)")}>
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="What exactly needs to be done"
+                placeholder={t("What exactly needs to be done")}
                 rows={3}
               />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Priority">
+              <Field label={t("Priority")}>
                 <Select value={priority} onValueChange={setPriority}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -225,33 +234,33 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
                   <SelectContent>
                     {PRIORITIES.map(([k, label]) => (
                       <SelectItem key={k} value={k}>
-                        {label}
+                        {t(label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Due date (optional)">
+              <Field label={t("Due date (optional)")}>
                 <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
               </Field>
             </div>
             <Field
-              label="Assign to"
-              hint={assignee === "TEAM" ? "Every active member of this project will be notified." : undefined}
+              label={t("Assign to")}
+              hint={assignee === "TEAM" ? t("Every active member of this project will be notified.") : undefined}
             >
               <Select value={assignee} onValueChange={setAssignee}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Pick an assignee" />
+                  <SelectValue placeholder={t("Pick an assignee")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="TEAM">
                     <span className="flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5" /> Whole project team
+                      <Users className="h-3.5 w-3.5" /> {t("Whole project team")}
                     </span>
                   </SelectItem>
-                  {team.map((t) => (
-                    <SelectItem key={t.userId} value={t.userId}>
-                      {t.name} - {ROLE_LABELS[t.role] ?? t.role}
+                  {team.map((m) => (
+                    <SelectItem key={m.userId} value={m.userId}>
+                      {m.name} - {ROLE_LABELS[m.role] ?? m.role}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -262,12 +271,12 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
               disabled={busy || !titleValid}
               className="w-full h-11 bg-blue-800 hover:bg-blue-900"
             >
-              {busy ? "Sending..." : "Broadcast task"}
+              {busy ? t("Sending...") : t("Broadcast task")}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Read-only view: tasks are broadcast by the CEO or Manager.
+            {t("Read-only view: tasks are broadcast by the CEO or Manager.")}
           </p>
         )
       }
@@ -294,7 +303,7 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
                       : "border-border bg-muted/60"
                 }`}
               >
-                <p className="text-[11px] text-muted-foreground">{label}</p>
+                <p className="text-[11px] text-muted-foreground">{t(label)}</p>
                 <p className="text-base font-bold tabular-nums text-foreground">{value}</p>
               </div>
             ))}
@@ -303,15 +312,15 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
           {data.tasks.length === 0 ? (
             <div className="py-10 text-center">
               <Megaphone className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">No tasks broadcast yet for this project.</p>
+              <p className="text-sm text-muted-foreground">{t("No tasks broadcast yet for this project.")}</p>
             </div>
           ) : (
             <ul className="space-y-2.5">
-              {sorted.map((t) => {
-                const overdue = isOverdue(t);
+              {sorted.map((task) => {
+                const overdue = isOverdue(task);
                 return (
                   <li
-                    key={t.id}
+                    key={task.id}
                     className={`rounded-lg border px-3.5 py-3 ${
                       overdue ? "border-red-500/30 bg-red-500/10/40" : "border-border bg-card hover:bg-muted"
                     }`}
@@ -319,101 +328,101 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="text-sm font-semibold text-foreground">{t.title}</p>
-                          {t.assigneeId === null && (
+                          <p className="text-sm font-semibold text-foreground">{task.title}</p>
+                          {task.assigneeId === null && (
                             <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-500/10 border border-blue-500/30 rounded-full px-2 py-0.5 flex items-center gap-1">
-                              <Users className="h-3 w-3" /> Team broadcast
+                              <Users className="h-3 w-3" /> {t("Team broadcast")}
                             </span>
                           )}
                         </div>
                         <p className="text-[11px] text-muted-foreground mt-0.5 flex flex-wrap gap-x-2">
                           <span className="font-medium text-muted-foreground">
-                            {t.assigneeId === null ? "Whole project team" : `${t.assignee?.name ?? "Member"} (${ROLE_LABELS[t.assignee?.role ?? ""] ?? t.assignee?.role ?? ""})`}
+                            {task.assigneeId === null ? t("Whole project team") : `${task.assignee?.name ?? "Member"} (${ROLE_LABELS[task.assignee?.role ?? ""] ?? task.assignee?.role ?? ""})`}
                           </span>
                           <span className="text-muted-foreground/50">&bull;</span>
-                          <span>By {t.createdBy.name}</span>
+                          <span>{t("By")} {task.createdBy.name}</span>
                           <span className="text-muted-foreground/50">&bull;</span>
-                          <span>{fmtDate(t.createdAt)}</span>
-                          {t.dueDate && (
+                          <span>{fmtDate(task.createdAt)}</span>
+                          {task.dueDate && (
                             <>
                               <span className="text-muted-foreground/50">&bull;</span>
                               <span className={overdue ? "text-red-700 dark:text-red-300 font-semibold" : ""}>
-                                Due {fmtDate(t.dueDate)}
-                                {overdue ? " - Overdue" : ""}
+                                {t("Due {date}").replace("{date}", fmtDate(task.dueDate))}
+                                {overdue ? ` - ${t("Overdue")}` : ""}
                               </span>
                             </>
                           )}
                         </p>
-                        {t.description && (
-                          <p className="text-sm text-foreground mt-1.5 whitespace-pre-wrap">{t.description}</p>
+                        {task.description && (
+                          <p className="text-sm text-foreground mt-1.5 whitespace-pre-wrap">{task.description}</p>
                         )}
-                        {t.completionNote && (
+                        {task.completionNote && (
                           <p className="text-[11px] text-emerald-700 dark:text-emerald-300 mt-1">
-                            Completed{t.completedAt ? ` ${fmtDate(t.completedAt)}` : ""}: {t.completionNote}
+                            {t("Completed")}{task.completedAt ? ` ${fmtDate(task.completedAt)}` : ""}: {task.completionNote}
                           </p>
                         )}
                       </div>
                       <div className="flex flex-col items-end gap-1.5 shrink-0">
-                        <StatusBadge status={t.status} />
+                        <StatusBadge status={task.status} />
                         <span
-                          className={`text-[10px] font-medium rounded-full px-2 py-0.5 whitespace-nowrap ${PRIORITY_STYLES[t.priority] ?? "bg-muted text-muted-foreground border border-border"}`}
+                          className={`text-[10px] font-medium rounded-full px-2 py-0.5 whitespace-nowrap ${PRIORITY_STYLES[task.priority] ?? "bg-muted text-muted-foreground border border-border"}`}
                         >
-                          {t.priority}
+                          {t(PRIORITY_LABELS[task.priority] ?? task.priority)}
                         </span>
                       </div>
                     </div>
 
                     {isAdminSide && (
                       <div className="mt-2.5 pt-2.5 border-t border-dashed border-border flex flex-wrap items-center gap-2">
-                        {t.status !== "COMPLETED" && (
+                        {task.status !== "COMPLETED" && (
                           <>
-                            {t.status === "OPEN" && (
+                            {task.status === "OPEN" && (
                               <Button
                                 variant="outline"
                                 size="sm"
                                 className="h-8 text-xs"
-                                disabled={actingId === t.id}
-                                onClick={() => setStatus(t, "IN_PROGRESS")}
+                                disabled={actingId === task.id}
+                                onClick={() => setStatus(task, "IN_PROGRESS")}
                               >
-                                Start
+                                {t("Start")}
                               </Button>
                             )}
                             <Input
-                              value={notes[t.id] ?? ""}
-                              onChange={(e) => setNotes((cur) => ({ ...cur, [t.id]: e.target.value }))}
-                              placeholder="Completion note (optional)"
+                              value={notes[task.id] ?? ""}
+                              onChange={(e) => setNotes((cur) => ({ ...cur, [task.id]: e.target.value }))}
+                              placeholder={t("Completion note (optional)")}
                               className="h-8 flex-1 min-w-40 text-xs"
-                              aria-label={`Completion note for ${t.title}`}
+                              aria-label={`Completion note for ${task.title}`}
                             />
                             <Button
                               size="sm"
                               className="h-8 text-xs bg-emerald-700 hover:bg-emerald-800"
-                              disabled={actingId === t.id}
-                              onClick={() => setStatus(t, "COMPLETED")}
+                              disabled={actingId === task.id}
+                              onClick={() => setStatus(task, "COMPLETED")}
                             >
-                              Complete
+                              {t("Complete")}
                             </Button>
                           </>
                         )}
-                        {t.status === "COMPLETED" && (
+                        {task.status === "COMPLETED" && (
                           <Button
                             variant="outline"
                             size="sm"
                             className="h-8 text-xs"
-                            disabled={actingId === t.id}
-                            onClick={() => setStatus(t, "OPEN")}
+                            disabled={actingId === task.id}
+                            onClick={() => setStatus(task, "OPEN")}
                           >
-                            Reopen
+                            {t("Reopen")}
                           </Button>
                         )}
                         <Button
                           variant="ghost"
                           size="sm"
                           className="h-8 text-xs text-red-700 dark:text-red-300 hover:text-red-700 dark:text-red-300 hover:bg-red-500/10 ml-auto"
-                          disabled={actingId === t.id}
-                          onClick={() => remove(t)}
+                          disabled={actingId === task.id}
+                          onClick={() => remove(task)}
                         >
-                          Delete
+                          {t("Delete")}
                         </Button>
                       </div>
                     )}

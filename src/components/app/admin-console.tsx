@@ -33,6 +33,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useT, LanguageSwitcher } from "@/lib/i18n";
 
 type TabId = "overview" | "team" | "vendors" | "firm" | "projects" | "security";
 
@@ -73,17 +74,18 @@ export function AdminConsole({
   onExitPanel: () => void;
 }) {
   const [tab, setTab] = useState<TabId>("overview");
+  const t = useT();
   const firmName = session.firm?.name ?? "Firm";
   const taxType = session.firm?.taxType ?? "GST";
   const userName = session.user?.name ?? "Admin";
 
   const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "team", label: "Team Accounts", icon: UsersRound },
-    { id: "vendors", label: "Vendor Access", icon: Truck },
-    { id: "firm", label: "Firm Details", icon: Building2 },
-    { id: "projects", label: "Project Details", icon: FolderKanban },
-    { id: "security", label: "Security", icon: ShieldCheck },
+    { id: "overview", label: t("Overview"), icon: LayoutDashboard },
+    { id: "team", label: t("Team Accounts"), icon: UsersRound },
+    { id: "vendors", label: t("Vendor Access"), icon: Truck },
+    { id: "firm", label: t("Firm Details"), icon: Building2 },
+    { id: "projects", label: t("Project Details"), icon: FolderKanban },
+    { id: "security", label: t("Security"), icon: ShieldCheck },
   ];
 
   return (
@@ -97,18 +99,19 @@ export function AdminConsole({
             </div>
             <div className="min-w-0">
               <p className="font-semibold leading-tight truncate">
-                Admin Panel <span className="text-muted-foreground font-normal">/ {firmName}</span>
+                {t("Admin Panel")} <span className="text-muted-foreground font-normal">/ {firmName}</span>
               </p>
-              <p className="text-[11px] text-muted-foreground">Signed in as {userName} · CEO (Admin)</p>
+              <p className="text-[11px] text-muted-foreground">{t("Signed in as ")}{userName} · CEO (Admin)</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            <LanguageSwitcher className="shrink-0" />
             <Button variant="outline" size="sm" onClick={onExitPanel} className="hidden sm:inline-flex">
-              Open Operations <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
+              {t("Open Operations")} <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
             </Button>
             <Button variant="outline" size="sm" onClick={onSignOut}>
-              <LogOut className="h-3.5 w-3.5 sm:mr-1.5" /> <span className="hidden sm:inline">Sign out</span>
+              <LogOut className="h-3.5 w-3.5 sm:mr-1.5" /> <span className="hidden sm:inline">{t("Sign out")}</span>
             </Button>
           </div>
         </div>
@@ -147,8 +150,8 @@ export function AdminConsole({
       </main>
 
       <footer className="border-t border-border bg-card px-6 py-3 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2 mt-auto">
-        <span>DE-CPM Admin Panel · {firmName} ({taxType === "GST" ? "GST firm" : "Non-GST firm"})</span>
-        <span>Every change is audit-logged.</span>
+        <span>DE-CPM {t("Admin Panel")} · {firmName} ({taxType === "GST" ? t("GST firm") : t("Non-GST firm")})</span>
+        <span>{t("Every change is audit-logged.")}</span>
       </footer>
     </div>
   );
@@ -159,6 +162,7 @@ export function AdminConsole({
 // ---------------------------------------------------------------------------
 
 function AdminOverview({ onGoTab }: { onGoTab: (t: TabId) => void }) {
+  const t = useT();
   const [users, setUsers] = useState<{ active: number; total: number; roles: [string, number][] } | null>(null);
   const [projects, setProjects] = useState<ProjectRow[] | null>(null);
   const [vendors, setVendors] = useState<VendorAccountRow[] | null>(null);
@@ -198,24 +202,24 @@ function AdminOverview({ onGoTab }: { onGoTab: (t: TabId) => void }) {
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stat(
-          "Team accounts",
+          t("Team accounts"),
           users ? `${users.active}/${users.total}` : "-",
-          users ? "active / total in this firm" : "loading",
+          users ? t("active / total in this firm") : t("loading"),
         )}
         {stat(
-          "Projects",
+          t("Projects"),
           projects ? String(projects.length) : "-",
-          projects ? `${projects.filter((p) => p.status === "ACTIVE").length} active, ${projects.filter((p) => p.status === "COMPLETED").length} completed` : "loading",
+          projects ? `${projects.filter((p) => p.status === "ACTIVE").length} ${t("active")}, ${projects.filter((p) => p.status === "COMPLETED").length} ${t("completed")}` : t("loading"),
         )}
         {stat(
-          "Vendor app access",
+          t("Vendor app access"),
           vendors ? `${vendors.filter((v) => v.hasPortalAccess).length}/${vendors.length}` : "-",
-          vendors ? "vendors with a Vendor App login" : "loading",
+          vendors ? t("vendors with a Vendor App login") : t("loading"),
         )}
         {stat(
-          "Audit entries",
+          t("Audit entries"),
           logs ? `${logs.length}+` : "-",
-          "recent actions in this firm",
+          t("recent actions in this firm"),
         )}
       </div>
 
@@ -223,14 +227,14 @@ function AdminOverview({ onGoTab }: { onGoTab: (t: TabId) => void }) {
         {/* Quick actions */}
         <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
-            <p className="text-[13px] font-semibold">Admin actions</p>
+            <p className="text-[13px] font-semibold">{t("Admin actions")}</p>
           </div>
           <div className="divide-y divide-border/60">
             {[
-              { id: "team" as TabId, icon: UserPlus, title: "Create, edit or remove team accounts", sub: "Roles, passwords and project access" },
-              { id: "vendors" as TabId, icon: Truck, title: "Give a vendor their Vendor App login", sub: "Suppliers receive material requests on their app" },
-              { id: "firm" as TabId, icon: Building2, title: "Change firm details", sub: "Name, GSTIN/PAN, state, address" },
-              { id: "projects" as TabId, icon: FolderKanban, title: "Change project details", sub: "Client, contract value, dates, status" },
+              { id: "team" as TabId, icon: UserPlus, title: t("Create, edit or remove team accounts"), sub: t("Roles, passwords and project access") },
+              { id: "vendors" as TabId, icon: Truck, title: t("Give a vendor their Vendor App login"), sub: t("Suppliers receive material requests on their app") },
+              { id: "firm" as TabId, icon: Building2, title: t("Change firm details"), sub: t("Name, GSTIN/PAN, state, address") },
+              { id: "projects" as TabId, icon: FolderKanban, title: t("Change project details"), sub: t("Client, contract value, dates, status") },
             ].map((row) => {
               const Icon = row.icon;
               return (
@@ -257,7 +261,7 @@ function AdminOverview({ onGoTab }: { onGoTab: (t: TabId) => void }) {
         <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="px-4 py-3 border-b border-border/60 bg-muted/60 flex items-center gap-2">
             <Activity className="h-4 w-4 text-blue-800" />
-            <p className="text-[13px] font-semibold">Recent firm activity</p>
+            <p className="text-[13px] font-semibold">{t("Recent firm activity")}</p>
           </div>
           {logs === null ? (
             <div className="p-4 space-y-3">
@@ -266,7 +270,7 @@ function AdminOverview({ onGoTab }: { onGoTab: (t: TabId) => void }) {
               ))}
             </div>
           ) : logs.length === 0 ? (
-            <p className="p-6 text-sm text-muted-foreground text-center">No activity recorded yet.</p>
+            <p className="p-6 text-sm text-muted-foreground text-center">{t("No activity recorded yet.")}</p>
           ) : (
             <div className="max-h-80 overflow-y-auto scroll-slim divide-y divide-border/60">
               {logs.map((l) => (
@@ -277,7 +281,7 @@ function AdminOverview({ onGoTab }: { onGoTab: (t: TabId) => void }) {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm truncate">{l.detail ?? `${l.action} on ${l.entityType}`}</p>
                     <p className="text-[11px] text-muted-foreground">
-                      {l.userName ?? "system"} · {fmtDateTime(l.createdAt)}
+                      {l.userName ?? t("system")} · {fmtDateTime(l.createdAt)}
                     </p>
                   </div>
                 </div>
@@ -291,7 +295,7 @@ function AdminOverview({ onGoTab }: { onGoTab: (t: TabId) => void }) {
       {users && (
         <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
-            <p className="text-[13px] font-semibold">Access levels in this firm</p>
+            <p className="text-[13px] font-semibold">{t("Access levels in this firm")}</p>
           </div>
           <div className="p-4 flex flex-wrap gap-2">
             {users.roles.map(([role, count]) => (
@@ -311,6 +315,7 @@ function AdminOverview({ onGoTab }: { onGoTab: (t: TabId) => void }) {
 // ---------------------------------------------------------------------------
 
 function VendorAccessPanel() {
+  const t = useT();
   const [vendors, setVendors] = useState<VendorAccountRow[] | null>(null);
   const [granting, setGranting] = useState<VendorAccountRow | null>(null);
   const [username, setUsername] = useState("");
@@ -323,9 +328,9 @@ function VendorAccessPanel() {
       const d = await api<{ vendors: VendorAccountRow[] }>("/api/vendors/portal-accounts");
       setVendors(d.vendors);
     } catch {
-      toast.error("Could not load the vendor list");
+      toast.error(t("Could not load the vendor list"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -345,11 +350,11 @@ function VendorAccessPanel() {
         method: "POST",
         body: JSON.stringify({ vendorId: granting.id, username: username.trim(), password }),
       });
-      toast.success(`${granting.name} can now sign in to the Vendor App`);
+      toast.success(`${granting.name} ${t("can now sign in to the Vendor App")}`);
       setGranting(null);
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not save the vendor credentials");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not save the vendor credentials"));
     } finally {
       setBusy(false);
     }
@@ -360,11 +365,11 @@ function VendorAccessPanel() {
     setBusy(true);
     try {
       await api(`/api/vendors/portal-accounts?vendorId=${revoking.id}`, { method: "DELETE" });
-      toast.success(`${revoking.name}'s Vendor App access revoked`);
+      toast.success(`${revoking.name}${t("'s Vendor App access revoked")}`);
       setRevoking(null);
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not revoke the access");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not revoke the access"));
     } finally {
       setBusy(false);
     }
@@ -379,10 +384,9 @@ function VendorAccessPanel() {
       <div className="rounded-xl border border-border bg-card px-4 py-3 flex items-start gap-3">
         <Truck className="h-5 w-5 text-blue-800 mt-0.5 shrink-0" />
         <div className="text-sm">
-          <p className="font-medium">Vendor Partner App access</p>
+          <p className="font-medium">{t("Vendor Partner App access")}</p>
           <p className="text-muted-foreground text-[13px] mt-0.5">
-            Grant a vendor their login; they sign in at <code className="rounded bg-muted px-1.5 py-0.5 text-xs">/?portal=vendor</code> and
-            receive material requests with notifications, dispatch vehicles with photos and invoices, and track delivery status.
+            {t("Grant a vendor their login; they sign in at")} <code className="rounded bg-muted px-1.5 py-0.5 text-xs">/?portal=vendor</code> {t("and receive material requests with notifications, dispatch vehicles with photos and invoices, and track delivery status.")}
           </p>
         </div>
       </div>
@@ -391,7 +395,7 @@ function VendorAccessPanel() {
         <div className="bg-card rounded-xl border border-border p-10 text-center">
           <Truck className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">
-            No vendors yet. Create vendors in the main app under Vendors &amp; Procurement first.
+            {t("No vendors yet. Create vendors in the main app under Vendors & Procurement first.")}
           </p>
         </div>
       ) : (
@@ -400,11 +404,11 @@ function VendorAccessPanel() {
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-muted-foreground">
                 <tr className="border-b border-border">
-                  <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">Vendor</th>
-                  <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">Category</th>
-                  <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">App username</th>
-                  <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">Status</th>
-                  <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">Actions</th>
+                  <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">{t("Vendor")}</th>
+                  <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">{t("Category")}</th>
+                  <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">{t("App username")}</th>
+                  <th className="text-left font-medium px-4 py-2.5 whitespace-nowrap">{t("Status")}</th>
+                  <th className="text-right font-medium px-4 py-2.5 whitespace-nowrap">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -421,18 +425,18 @@ function VendorAccessPanel() {
                     <td className="px-4 py-3">
                       {v.hasPortalAccess ? (
                         <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-medium text-xs">
-                          <span className="h-2 w-2 rounded-full bg-emerald-500" /> App access on
+                          <span className="h-2 w-2 rounded-full bg-emerald-500" /> {t("App access on")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
-                          <span className="h-2 w-2 rounded-full bg-stone-400" /> No app access
+                          <span className="h-2 w-2 rounded-full bg-stone-400" /> {t("No app access")}
                         </span>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-2">
                         <Button size="sm" variant="outline" className="h-8" onClick={() => openGrant(v)}>
-                          {v.hasPortalAccess ? "Reset login" : "Grant access"}
+                          {v.hasPortalAccess ? t("Reset login") : t("Grant access")}
                         </Button>
                         {v.hasPortalAccess && (
                           <Button
@@ -441,7 +445,7 @@ function VendorAccessPanel() {
                             className="h-8 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                             onClick={() => setRevoking(v)}
                           >
-                            Revoke
+                            {t("Revoke")}
                           </Button>
                         )}
                       </div>
@@ -459,7 +463,7 @@ function VendorAccessPanel() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Truck className="h-5 w-5 text-primary" /> {granting?.hasPortalAccess ? "Reset Vendor App login" : "Grant Vendor App access"}
+              <Truck className="h-5 w-5 text-primary" /> {granting?.hasPortalAccess ? t("Reset Vendor App login") : t("Grant Vendor App access")}
             </DialogTitle>
             <DialogDescription>
               {granting?.name} · {granting?.category}
@@ -467,31 +471,31 @@ function VendorAccessPanel() {
           </DialogHeader>
           <div className="space-y-4 text-sm">
             <div className="space-y-1.5">
-              <Label htmlFor="va-username">App username</Label>
+              <Label htmlFor="va-username">{t("App username")}</Label>
               <Input
                 id="va-username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="e.g. sharma"
+                placeholder={t("e.g. sharma")}
                 autoComplete="off"
               />
-              <p className="text-[11px] text-muted-foreground">Globally unique across the Vendor App.</p>
+              <p className="text-[11px] text-muted-foreground">{t("Globally unique across the Vendor App.")}</p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="va-password">{granting?.hasPortalAccess ? "New password" : "Password"}</Label>
+              <Label htmlFor="va-password">{granting?.hasPortalAccess ? t("New password") : t("Password")}</Label>
               <Input
                 id="va-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Min 4 characters"
+                placeholder={t("Min 4 characters")}
                 autoComplete="new-password"
               />
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setGranting(null)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setGranting(null)}>{t("Cancel")}</Button>
               <Button onClick={saveGrant} disabled={busy || username.trim().length < 3 || password.length < 4} className="bg-blue-800 hover:bg-blue-900">
-                {busy ? "Saving..." : "Save credentials"}
+                {busy ? t("Saving...") : t("Save credentials")}
               </Button>
             </div>
           </div>
@@ -502,15 +506,15 @@ function VendorAccessPanel() {
       <Dialog open={!!revoking} onOpenChange={(o) => !o && setRevoking(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Revoke Vendor App access?</DialogTitle>
+            <DialogTitle>{t("Revoke Vendor App access?")}</DialogTitle>
             <DialogDescription>
-              {revoking?.name} will no longer be able to sign in at the Vendor App. Their delivery history stays intact.
+              {revoking?.name} {t("will no longer be able to sign in at the Vendor App. Their delivery history stays intact.")}
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setRevoking(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRevoking(null)}>{t("Cancel")}</Button>
             <Button onClick={confirmRevoke} disabled={busy} className="bg-red-600 hover:bg-red-700 text-white">
-              {busy ? "Revoking..." : "Revoke access"}
+              {busy ? t("Revoking...") : t("Revoke access")}
             </Button>
           </div>
         </DialogContent>
@@ -524,6 +528,7 @@ function VendorAccessPanel() {
 // ---------------------------------------------------------------------------
 
 function SecurityTab({ userName, onGoTab }: { userName: string; onGoTab: (t: TabId) => void }) {
+  const t = useT();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -531,7 +536,7 @@ function SecurityTab({ userName, onGoTab }: { userName: string; onGoTab: (t: Tab
 
   async function submit() {
     if (next !== confirm) {
-      toast.error("The new password and its confirmation do not match");
+      toast.error(t("The new password and its confirmation do not match"));
       return;
     }
     setBusy(true);
@@ -540,12 +545,12 @@ function SecurityTab({ userName, onGoTab }: { userName: string; onGoTab: (t: Tab
         method: "PATCH",
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       });
-      toast.success("Password changed");
+      toast.success(t("Password changed"));
       setCurrent("");
       setNext("");
       setConfirm("");
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not change the password");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not change the password"));
     } finally {
       setBusy(false);
     }
@@ -558,27 +563,27 @@ function SecurityTab({ userName, onGoTab }: { userName: string; onGoTab: (t: Tab
       <div className="bg-card rounded-xl border border-border overflow-hidden">
         <div className="px-4 py-3 border-b border-border/60 bg-muted/60 flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-blue-800" />
-          <p className="text-[13px] font-semibold">Change my password</p>
+          <p className="text-[13px] font-semibold">{t("Change my password")}</p>
         </div>
         <div className="p-4 space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="sec-current">Current password</Label>
+            <Label htmlFor="sec-current">{t("Current password")}</Label>
             <Input id="sec-current" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="sec-next">New password</Label>
+            <Label htmlFor="sec-next">{t("New password")}</Label>
             <Input id="sec-next" type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
-            <p className="text-[11px] text-muted-foreground">At least 4 characters.</p>
+            <p className="text-[11px] text-muted-foreground">{t("At least 4 characters.")}</p>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="sec-confirm">Confirm new password</Label>
+            <Label htmlFor="sec-confirm">{t("Confirm new password")}</Label>
             <Input id="sec-confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
           </div>
           {next && confirm && next !== confirm && (
-            <p className="text-xs text-destructive">The two new passwords do not match.</p>
+            <p className="text-xs text-destructive">{t("The two new passwords do not match.")}</p>
           )}
           <Button onClick={submit} disabled={busy || !valid} className="w-full h-11 bg-blue-800 hover:bg-blue-900">
-            {busy ? "Changing..." : "Change password"}
+            {busy ? t("Changing...") : t("Change password")}
           </Button>
         </div>
       </div>
@@ -586,27 +591,27 @@ function SecurityTab({ userName, onGoTab }: { userName: string; onGoTab: (t: Tab
       <div className="space-y-4">
         <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
-            <p className="text-[13px] font-semibold">Security posture</p>
+            <p className="text-[13px] font-semibold">{t("Security posture")}</p>
           </div>
           <div className="p-4 space-y-2.5 text-sm text-muted-foreground">
-            <p className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" /> Passwords are salted and hashed (scrypt); plain text is never stored.</p>
-            <p className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" /> Sessions are HMAC-signed and expire after 12 hours.</p>
-            <p className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" /> 5 wrong password attempts lock the account for 15 minutes.</p>
-            <p className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" /> Every admin change (accounts, firm, projects, vendor access) is written to the immutable audit trail.</p>
+            <p className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" /> {t("Passwords are salted and hashed (scrypt); plain text is never stored.")}</p>
+            <p className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" /> {t("Sessions are HMAC-signed and expire after 12 hours.")}</p>
+            <p className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" /> {t("5 wrong password attempts lock the account for 15 minutes.")}</p>
+            <p className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" /> {t("Every admin change (accounts, firm, projects, vendor access) is written to the immutable audit trail.")}</p>
           </div>
         </div>
 
         <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="px-4 py-3 border-b border-border/60 bg-muted/60">
-            <p className="text-[13px] font-semibold">Password resets for the team</p>
+            <p className="text-[13px] font-semibold">{t("Password resets for the team")}</p>
           </div>
           <div className="p-4 text-sm text-muted-foreground space-y-2">
             <p>
-              To reset a team member&apos;s password, open <button type="button" className="text-primary font-medium underline underline-offset-4" onClick={() => onGoTab("team")}>Team Accounts</button>,
-              press the pencil icon on their row and set a new password.
+              {t("To reset a team member's password, open")} <button type="button" className="text-primary font-medium underline underline-offset-4" onClick={() => onGoTab("team")}>{t("Team Accounts")}</button>
+              {t(", press the pencil icon on their row and set a new password.")}
             </p>
-            <p>Members can also change their own password from the main app under Settings.</p>
-            <p className="text-xs">Signed in as <span className="font-medium text-foreground">{userName}</span> (CEO).</p>
+            <p>{t("Members can also change their own password from the main app under Settings.")}</p>
+            <p className="text-xs">{t("Signed in as ")}<span className="font-medium text-foreground">{userName}</span> (CEO).</p>
           </div>
         </div>
       </div>

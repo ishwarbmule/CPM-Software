@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type TeamMemberRow = { userId: string; name: string; role: string; assignedAt: string };
@@ -27,6 +28,7 @@ type UsersResponse = {
 
 /** SECTION: Project team. Left = assign member (CEO only), right = team roster + count. */
 export function ProjectTeamSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const [team, setTeam] = useState<TeamMemberRow[] | null>(null);
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
       setTeam(d.team);
       setLoadError(null);
     } catch (e) {
-      setLoadError(e instanceof ApiCallError ? e.message : "Could not load the project team");
+      setLoadError(e instanceof ApiCallError ? e.message : t("Could not load the project team"));
     }
   }, [projectId]);
 
@@ -74,7 +76,7 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
 
   async function assign() {
     if (!selectedUserId) {
-      toast.error("Select a member to assign");
+      toast.error(t("Select a member to assign"));
       return;
     }
     setBusy(true);
@@ -83,11 +85,11 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
         method: "POST",
         body: JSON.stringify({ userId: selectedUserId }),
       });
-      toast.success("Member assigned to the project");
+      toast.success(t("Member assigned to the project"));
       setSelectedUserId("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not assign the member");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not assign the member"));
     } finally {
       setBusy(false);
     }
@@ -100,10 +102,10 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
         method: "DELETE",
         body: JSON.stringify({ userId }),
       });
-      toast.success(`${name} removed from the project`);
+      toast.success(t("{name} removed from the project").replace("{name}", name));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not remove the member");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not remove the member"));
     } finally {
       setRemovingId(null);
     }
@@ -113,7 +115,7 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
     return (
       <div className="bg-card rounded-xl border border-border p-10 text-center max-w-lg mx-auto">
         <Users className="h-9 w-9 text-muted-foreground/50 mx-auto mb-3" />
-        <p className="text-sm font-medium text-foreground">Could not open the project team</p>
+        <p className="text-sm font-medium text-foreground">{t("Could not open the project team")}</p>
         <p className="text-sm text-muted-foreground mt-1">{loadError}</p>
       </div>
     );
@@ -136,15 +138,15 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
             <Users className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Team members on this project</p>
+            <p className="text-xs text-muted-foreground">{t("Team members on this project")}</p>
             <p className="text-lg font-bold tabular-nums text-foreground">{team.length}</p>
           </div>
         </div>
       </div>
 
       <Workbench
-        formTitle="Assign member"
-        historyTitle="Project team"
+        formTitle={t("Assign member")}
+        historyTitle={t("Project team")}
         historyCount={team.length}
         form={
           isCEO ? (
@@ -153,14 +155,14 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
             ) : (
               <div className="space-y-4">
                 <Field
-                  label="Team member"
-                  hint="Only operational roles are listed. CEO and Auditor already see every project."
+                  label={t("Team member")}
+                  hint={t("Only operational roles are listed. CEO and Auditor already see every project.")}
                 >
                   <Select value={selectedUserId} onValueChange={setSelectedUserId}>
                     <SelectTrigger className="w-full">
                       <SelectValue
                         placeholder={
-                          assignable.length === 0 ? "Everyone assignable is on the team" : "Select a member"
+                          assignable.length === 0 ? t("Everyone assignable is on the team") : t("Select a member")
                         }
                       />
                     </SelectTrigger>
@@ -179,10 +181,10 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
                   className="w-full h-11 bg-blue-800 hover:bg-blue-900"
                 >
                   {busy ? (
-                    "Assigning..."
+                    t("Assigning...")
                   ) : (
                     <span className="inline-flex items-center gap-1.5">
-                      <UserPlus className="h-4 w-4" /> Assign to project
+                      <UserPlus className="h-4 w-4" /> {t("Assign to project")}
                     </span>
                   )}
                 </Button>
@@ -190,7 +192,7 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
             )
           ) : (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Team assignment is managed by the CEO (Settings &rarr; Users, Roles &amp; Permissions).
+              {t("Team assignment is managed by the CEO (Settings \u2192 Users, Roles & Permissions).")}
             </p>
           )
         }
@@ -199,32 +201,31 @@ export function ProjectTeamSection({ session, projectId }: SectionProps) {
             <div className="p-10 text-center">
               <Users className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                No one is assigned to this project yet. Assign managers, engineers and supervisors so they
-                see this project in their apps.
+                {t("No one is assigned to this project yet. Assign managers, engineers and supervisors so they see this project in their apps.")}
               </p>
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
-              {team.map((t) => (
-                <li key={t.userId} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-muted">
+              {team.map((m) => (
+                <li key={m.userId} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-muted">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">{t.name}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Assigned {fmtDate(t.assignedAt)}</p>
+                    <p className="text-sm font-medium text-foreground truncate">{m.name}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t("Assigned")} {fmtDate(m.assignedAt)}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge variant="outline" className="bg-muted/50 text-foreground">
-                      {ROLE_LABELS[t.role] ?? t.role}
+                      {ROLE_LABELS[m.role] ?? m.role}
                     </Badge>
                     {isCEO && (
                       <Button
                         variant="outline"
                         size="sm"
                         className="h-8 text-red-700 dark:text-red-300 hover:text-red-700 dark:text-red-300 hover:bg-red-500/10"
-                        disabled={removingId === t.userId}
-                        onClick={() => unassign(t.userId, t.name)}
-                        aria-label={`Remove ${t.name} from the project`}
+                        disabled={removingId === m.userId}
+                        onClick={() => unassign(m.userId, m.name)}
+                        aria-label={`Remove ${m.name} from the project`}
                       >
-                        {removingId === t.userId ? "Removing..." : "Remove"}
+                        {removingId === m.userId ? t("Removing...") : t("Remove")}
                       </Button>
                     )}
                   </div>

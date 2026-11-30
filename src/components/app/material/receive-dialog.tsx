@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Camera, PackageCheck, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 
 export type ReceiveDialogRequest = {
   id: string;
@@ -40,6 +41,7 @@ export function ReceiveMaterialDialog({
   request: ReceiveDialogRequest | null;
   onDone: () => void;
 }) {
+  const t = useT();
   const [receivedQty, setReceivedQty] = useState("");
   const [qtyOk, setQtyOk] = useState(true);
   const [shortageNote, setShortageNote] = useState("");
@@ -71,7 +73,7 @@ export function ReceiveMaterialDialog({
         const res = await uploadFile(file);
         setPhotos((prev) => [...prev, res.url]);
       } catch (e) {
-        setError(e instanceof ApiCallError ? e.message : "Could not upload a photo. Retry.");
+        setError(e instanceof ApiCallError ? e.message : t("Could not upload a photo. Retry."));
       } finally {
         setUploading((n) => Math.max(0, n - 1));
       }
@@ -83,11 +85,11 @@ export function ReceiveMaterialDialog({
     if (!request) return;
     setError(null);
     if (photos.length === 0) {
-      setError("At least one unloading photo is required");
+      setError(t("At least one unloading photo is required"));
       return;
     }
     if (!qtyOk && shortageNote.trim().length < 3) {
-      setError("Describe the shortage when quantity is not correct");
+      setError(t("Describe the shortage when quantity is not correct"));
       return;
     }
     setBusy(true);
@@ -102,11 +104,11 @@ export function ReceiveMaterialDialog({
           ...(notes.trim() ? { notes: notes.trim() } : {}),
         }),
       });
-      toast.success(`Delivery received: ${request.materialName}`);
+      toast.success(`${t("Delivery received")}: ${request.materialName}`);
       onOpenChange(false);
       onDone();
     } catch (e) {
-      setError(e instanceof ApiCallError ? e.message : "Could not confirm the receipt. Retry.");
+      setError(e instanceof ApiCallError ? e.message : t("Could not confirm the receipt. Retry."));
     } finally {
       setBusy(false);
     }
@@ -118,17 +120,17 @@ export function ReceiveMaterialDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <PackageCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-            Receive material at site
+            {t("Receive material at site")}
           </DialogTitle>
           <DialogDescription>
-            {request ? `${request.materialName} - ${request.qty} ${request.unit} ordered` : ""}
+            {request ? `${request.materialName} - ${request.qty} ${request.unit} ${t("ordered")}` : ""}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="received-qty">Received qty (optional)</Label>
+              <Label htmlFor="received-qty">{t("Received qty (optional)")}</Label>
               <Input
                 id="received-qty"
                 type="number"
@@ -139,10 +141,10 @@ export function ReceiveMaterialDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="qty-ok">Quantity is correct</Label>
+              <Label htmlFor="qty-ok">{t("Quantity is correct")}</Label>
               <div className="flex h-10 items-center gap-2">
                 <Switch id="qty-ok" checked={qtyOk} onCheckedChange={setQtyOk} />
-                <span className="text-xs text-muted-foreground">{qtyOk ? "Full quantity received" : "Shortage"}</span>
+                <span className="text-xs text-muted-foreground">{qtyOk ? t("Full quantity received") : t("Shortage")}</span>
               </div>
             </div>
           </div>
@@ -151,7 +153,7 @@ export function ReceiveMaterialDialog({
             <div className="space-y-1.5">
               <Label htmlFor="shortage-note">
                 <span className="inline-flex items-center gap-1 text-destructive">
-                  <TriangleAlert className="h-3.5 w-3.5" /> Shortage details (required)
+                  <TriangleAlert className="h-3.5 w-3.5" /> {t("Shortage details (required)")}
                 </span>
               </Label>
               <Textarea
@@ -159,19 +161,19 @@ export function ReceiveMaterialDialog({
                 value={shortageNote}
                 onChange={(e) => setShortageNote(e.target.value)}
                 rows={2}
-                placeholder="e.g. 12 bags torn / missing, informed driver at unloading"
+                placeholder={t("e.g. 12 bags torn / missing, informed driver at unloading")}
               />
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="unload-photos">Unloading photos (required)</Label>
+            <Label htmlFor="unload-photos">{t("Unloading photos (required)")}</Label>
             <label
               className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-3 text-sm text-muted-foreground hover:bg-muted"
               aria-disabled={uploading > 0}
             >
               <Camera className="h-4 w-4" />
-              {uploading > 0 ? `Uploading ${uploading} photo${uploading > 1 ? "s" : ""}...` : "Take / choose unloading photos"}
+              {uploading > 0 ? `${t("Uploading")} ${uploading} ${uploading > 1 ? t("photos") : t("photo")}...` : t("Take / choose unloading photos")}
               <input
                 id="unload-photos"
                 ref={fileRef}
@@ -203,13 +205,13 @@ export function ReceiveMaterialDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="receipt-notes">Notes (optional)</Label>
+            <Label htmlFor="receipt-notes">{t("Notes (optional)")}</Label>
             <Textarea
               id="receipt-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              placeholder="Anything the office should know about this delivery"
+              placeholder={t("Anything the office should know about this delivery")}
             />
           </div>
 
@@ -222,14 +224,14 @@ export function ReceiveMaterialDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             onClick={submit}
             disabled={busy || uploading > 0 || photos.length === 0}
             className="bg-emerald-700 hover:bg-emerald-800 text-white"
           >
-            {busy ? "Confirming..." : "Confirm receipt"}
+            {busy ? t("Confirming...") : t("Confirm receipt")}
           </Button>
         </DialogFooter>
       </DialogContent>

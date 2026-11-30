@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { StatusBadge } from "@/components/app/shell";
 import { ArrowDownLeft, Clock, FileText, PiggyBank } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, isAuditorOf, type SectionProps } from "./workbench";
 
 type InvoiceRow = {
@@ -62,6 +63,7 @@ function StatCard({
 /** SECTION: RA Bills & Invoices. Left = raise a new bill, right = this project's bill history only.
  *  GST wording appears ONLY for GST firms; NON_GST firms see simple totals with no tax breakup. */
 export function ClientInvoicesSection({ session, projectId, taxType }: SectionProps) {
+  const t = useT();
   const isGst = taxType === "GST";
   const readOnly = isAuditorOf(session);
   const [data, setData] = useState<InvoicesResponse | null>(null);
@@ -80,7 +82,7 @@ export function ClientInvoicesSection({ session, projectId, taxType }: SectionPr
       const d = await api<InvoicesResponse>(`/api/invoices?projectId=${projectId}`);
       setData(d);
     } catch {
-      toast.error("Could not load RA bills");
+      toast.error(t("Could not load RA bills"));
     }
   }, [projectId]);
 
@@ -121,7 +123,7 @@ export function ClientInvoicesSection({ session, projectId, taxType }: SectionPr
           ...(noteParts.length > 0 ? { notes: noteParts.join(" · ") } : {}),
         }),
       });
-      toast.success("RA bill created");
+      toast.success(t("RA bill created"));
       setInvoiceNo("");
       setDueDate("");
       setBaseAmount("");
@@ -129,7 +131,7 @@ export function ClientInvoicesSection({ session, projectId, taxType }: SectionPr
       setNotes("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not create the RA bill");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not create the RA bill"));
     } finally {
       setBusy(false);
     }
@@ -147,64 +149,64 @@ export function ClientInvoicesSection({ session, projectId, taxType }: SectionPr
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3">
-        <StatCard icon={FileText} label={isGst ? "Total billed (incl. tax)" : "Total billed"} value={compactMoney(billed)} />
-        <StatCard icon={ArrowDownLeft} label="Received" value={compactMoney(received)} tone="good" />
-        <StatCard icon={Clock} label="Outstanding" value={compactMoney(outstanding)} tone={outstanding > 0 ? "bad" : undefined} />
-        <StatCard icon={PiggyBank} label="Retention held" value={compactMoney(retentionHeld)} />
+        <StatCard icon={FileText} label={isGst ? t("Total billed (incl. tax)") : t("Total billed")} value={compactMoney(billed)} />
+        <StatCard icon={ArrowDownLeft} label={t("Received")} value={compactMoney(received)} tone="good" />
+        <StatCard icon={Clock} label={t("Outstanding")} value={compactMoney(outstanding)} tone={outstanding > 0 ? "bad" : undefined} />
+        <StatCard icon={PiggyBank} label={t("Retention held")} value={compactMoney(retentionHeld)} />
       </div>
 
       <Workbench
-        formTitle={readOnly ? "RA bill entry (read-only)" : "New RA bill / invoice"}
-        historyTitle="RA bills history"
+        formTitle={readOnly ? t("RA bill entry (read-only)") : t("New RA bill / invoice")}
+        historyTitle={t("RA bills history")}
         historyCount={rows.length}
         form={
           readOnly ? (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Auditor view: bills are raised by the CEO, Manager or Finance team.
+              {t("Auditor view: bills are raised by the CEO, Manager or Finance team.")}
             </p>
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Invoice number">
-                  <Input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="RA-14" />
+                <Field label={t("Invoice number")}>
+                  <Input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder={t("RA-14")} />
                 </Field>
-                <Field label="Bill / invoice date">
+                <Field label={t("Bill / invoice date")}>
                   <Input type="date" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
                 </Field>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Base amount (Rs)">
+                <Field label={t("Base amount (Rs)")}>
                   <Input type="number" value={baseAmount} onChange={(e) => setBaseAmount(e.target.value)} placeholder="0" min="0" />
                 </Field>
-                <Field label="Due date">
+                <Field label={t("Due date")}>
                   <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
                 </Field>
               </div>
               {isGst ? (
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Tax amount (18%)">
+                  <Field label={t("Tax amount (18%)")}>
                     <Input readOnly value={base > 0 ? money(taxPreview) : "-"} className="bg-muted/50 text-muted-foreground" />
                   </Field>
-                  <Field label="Bill total (incl. tax)">
+                  <Field label={t("Bill total (incl. tax)")}>
                     <Input readOnly value={base > 0 ? money(totalPreview) : "-"} className="bg-muted/50 text-muted-foreground" />
                   </Field>
                 </div>
               ) : (
-                <Field label="Bill total" hint="Applied automatically to the base amount — no tax breakup applies.">
+                <Field label={t("Bill total")} hint={t("Applied automatically to the base amount — no tax breakup applies.")}>
                   <Input readOnly value={base > 0 ? money(totalPreview) : "-"} className="bg-muted/50 text-muted-foreground" />
                 </Field>
               )}
               <Field
-                label="Retention % (optional)"
-                hint={retentionAmt > 0 ? `Client will hold back ${money(retentionAmt)} on this bill` : "Clients commonly hold back 5-10% until the defect liability period ends"}
+                label={t("Retention % (optional)")}
+                hint={retentionAmt > 0 ? t("Client will hold back {x} on this bill").replace("{x}", money(retentionAmt)) : t("Clients commonly hold back 5-10% until the defect liability period ends")}
               >
                 <Input type="number" value={retentionPct} onChange={(e) => setRetentionPct(e.target.value)} placeholder="0" min="0" max="100" step="0.5" />
               </Field>
-              <Field label="Notes" hint="Measurement book reference, work done this RA...">
-                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="e.g. MB pages 40-46, casting of slab RA-14" />
+              <Field label={t("Notes")} hint={t("Measurement book reference, work done this RA...")}>
+                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder={t("e.g. MB pages 40-46, casting of slab RA-14")} />
               </Field>
               <Button onClick={save} disabled={busy || !formValid} className="w-full h-11 bg-blue-800 hover:bg-blue-900">
-                {busy ? "Saving..." : "Create RA bill"}
+                {busy ? t("Saving...") : t("Create RA bill")}
               </Button>
             </div>
           )
@@ -213,22 +215,22 @@ export function ClientInvoicesSection({ session, projectId, taxType }: SectionPr
           rows.length === 0 ? (
             <div className="p-10 text-center">
               <FileText className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">No RA bills yet for this project. Raise the first running account bill once work starts on site.</p>
+              <p className="text-sm text-muted-foreground">{t("No RA bills yet for this project. Raise the first running account bill once work starts on site.")}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table className="tabular-nums min-w-[720px]">
                 <TableHeader className="bg-muted/50 sticky top-0 z-10">
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="text-muted-foreground font-medium">Invoice no</TableHead>
-                    <TableHead className="text-muted-foreground font-medium">Client</TableHead>
-                    <TableHead className="text-muted-foreground font-medium">Bill date</TableHead>
-                    <TableHead className="text-muted-foreground font-medium">Due date</TableHead>
-                    <TableHead className="text-muted-foreground font-medium text-right">Base</TableHead>
-                    {isGst && <TableHead className="text-muted-foreground font-medium text-right">Tax</TableHead>}
-                    <TableHead className="text-muted-foreground font-medium text-right">Total</TableHead>
-                    <TableHead className="text-muted-foreground font-medium text-right">Received</TableHead>
-                    <TableHead className="text-muted-foreground font-medium">Status</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Invoice no")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Client")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Bill date")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Due date")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium text-right">{t("Base")}</TableHead>
+                    {isGst && <TableHead className="text-muted-foreground font-medium text-right">{t("Tax")}</TableHead>}
+                    <TableHead className="text-muted-foreground font-medium text-right">{t("Total")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium text-right">{t("Received")}</TableHead>
+                    <TableHead className="text-muted-foreground font-medium">{t("Status")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

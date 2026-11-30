@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Bot, Download, FileBarChart, RefreshCw, Send, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 
 type ShivProps = {
   open: boolean;
@@ -76,6 +77,7 @@ function fmtCell(v: unknown): string {
 
 /** Shiv: the firm's AI assistant. Lives in the header; scoped to the selected project. */
 export function ShivAssistant({ open, onOpenChange, projectId, projectName, canChat }: ShivProps) {
+  const t = useT();
   const [tab, setTab] = useState<"briefing" | "chat" | "reports">("briefing");
 
   // Briefing
@@ -102,7 +104,7 @@ export function ShivAssistant({ open, onOpenChange, projectId, projectName, canC
         const data = await api<{ briefing: string; cached: boolean }>(`/api/ai/briefing${qs}`, regen ? { method: "POST" } : undefined);
         setBriefing(data.briefing);
       } catch (e) {
-        if (regen) toast.error(e instanceof ApiCallError ? e.message : "Could not generate the briefing");
+        if (regen) toast.error(e instanceof ApiCallError ? e.message : t("Could not generate the briefing"));
       } finally {
         setBriefingLoading(false);
         setBriefingBusy(false);
@@ -142,9 +144,9 @@ export function ShivAssistant({ open, onOpenChange, projectId, projectName, canC
       chatSeq.current += 1;
       setMessages((prev) => [...prev, { id: chatSeq.current, role: "assistant", text: data.answer, at: new Date().toISOString() }]);
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not reach Shiv");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not reach Shiv"));
       chatSeq.current += 1;
-      setMessages((prev) => [...prev, { id: chatSeq.current, role: "assistant", text: CHAT_FALLBACK, at: new Date().toISOString() }]);
+      setMessages((prev) => [...prev, { id: chatSeq.current, role: "assistant", text: t(CHAT_FALLBACK), at: new Date().toISOString() }]);
     } finally {
       setPending(false);
     }
@@ -158,7 +160,7 @@ export function ShivAssistant({ open, onOpenChange, projectId, projectName, canC
       const data = await api<ReportPayload>(`/api/reports?${qs.toString()}`);
       setReport({ ...data, label });
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not build the report");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not build the report"));
     } finally {
       setReportLoading(false);
     }
@@ -193,9 +195,9 @@ export function ShivAssistant({ open, onOpenChange, projectId, projectName, canC
             <Sparkles className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <SheetTitle className="text-white text-base font-semibold">Shiv</SheetTitle>
+            <SheetTitle className="text-white text-base font-semibold">{t("Shiv")}</SheetTitle>
             <p className="text-[11px] text-blue-200 mt-0.5">
-              AI Assistant{projectName ? ` for ${projectName}` : " - select a project to scope answers"}
+              {t("AI Assistant")}{projectName ? ` ${t("for")} ${projectName}` : ` - ${t("select a project to scope answers")}`}
             </p>
           </div>
           <Button

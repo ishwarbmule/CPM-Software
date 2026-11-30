@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Banknote, CreditCard } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, canDecide, isAuditorOf, type SectionProps } from "./workbench";
 
 type VendorRow = { id: string; name: string; category: string };
@@ -60,6 +61,7 @@ function vendorFromNarration(narration: string | null): string | null {
 
 /** SECTION: Vendor Payments. Left = record a vendor payment (CEO/FINANCE), right = payment history only. */
 export function VendorPaymentsSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const readOnly = isAuditorOf(session);
   const canPay = canDecide(session); // recording payments is a money action: CEO & FINANCE only
 
@@ -121,14 +123,14 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
   async function savePayment() {
     const num = Number(amount);
     if (!num || num <= 0) {
-      toast.error("Enter a payment amount greater than 0");
+      toast.error(t("Enter a payment amount greater than 0"));
       return;
     }
     setBusy(true);
     try {
       if (linkedInvoice) {
         if (num > linkedOutstanding) {
-          toast.error(`Payment exceeds the outstanding balance of ${money(linkedOutstanding)}`);
+          toast.error(t("Payment exceeds the outstanding balance of {x}").replace("{x}", money(linkedOutstanding)));
           setBusy(false);
           return;
         }
@@ -139,7 +141,7 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
         });
       } else {
         if (!pickedVendor) {
-          toast.error("Select the vendor being paid");
+          toast.error(t("Select the vendor being paid"));
           setBusy(false);
           return;
         }
@@ -157,14 +159,14 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
           }),
         });
       }
-      toast.success("Vendor payment recorded");
+      toast.success(t("Vendor payment recorded"));
       setVendorId("");
       setAmount("");
       setNarration("");
       setLinkedInvoiceId(NONE);
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not record the payment");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not record the payment"));
     } finally {
       setBusy(false);
     }
@@ -203,15 +205,15 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
 
   const leftColumn = canPay ? (
     <div className="space-y-4">
-      <Field label="Vendor" hint="Pick from the vendor directory.">
+      <Field label={t("Vendor")} hint={t("Pick from the vendor directory.")}>
         <Select value={vendorId} onValueChange={setVendorId}>
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Select vendor" />
+            <SelectValue placeholder={t("Select vendor")} />
           </SelectTrigger>
           <SelectContent>
             {vendors.length === 0 ? (
               <SelectItem value="EMPTY" disabled>
-                No vendors in the directory yet
+                {t("No vendors in the directory yet")}
               </SelectItem>
             ) : (
               vendors.map((v) => (
@@ -224,23 +226,23 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
         </Select>
       </Field>
       <Field
-        label="Against invoice (optional)"
-        hint="Only approved and part-paid bills can be settled; the payment posts at today's date with the standard narration."
+        label={t("Against invoice (optional)")}
+        hint={t("Only approved and part-paid bills can be settled; the payment posts at today's date with the standard narration.")}
       >
         <Select value={linkedInvoiceId} onValueChange={pickInvoice}>
           <SelectTrigger className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NONE}>No invoice (direct payment)</SelectItem>
+            <SelectItem value={NONE}>{t("No invoice (direct payment)")}</SelectItem>
             {payableInvoices.length === 0 ? (
               <SelectItem value="EMPTY" disabled>
-                No payable bills{pickedVendor ? " for this vendor" : ""}
+                {pickedVendor ? t("No payable bills for this vendor") : t("No payable bills")}
               </SelectItem>
             ) : (
               payableInvoices.map((i) => (
                 <SelectItem key={i.id} value={i.id}>
-                  {i.invoiceNumber} &middot; {i.vendorName} (due {compactMoney(i.totalAmount - i.paidAmount)})
+                  {i.invoiceNumber} &middot; {i.vendorName} ({t("due")} {compactMoney(i.totalAmount - i.paidAmount)})
                 </SelectItem>
               ))
             )}
@@ -248,10 +250,10 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
         </Select>
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Amount (Rs)">
+        <Field label={t("Amount (Rs)")}>
           <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} min="0" placeholder="0" />
         </Field>
-        <Field label="Date">
+        <Field label={t("Date")}>
           <Input
             type="date"
             value={date}
@@ -260,7 +262,7 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
           />
         </Field>
       </div>
-      <Field label="Payment mode">
+      <Field label={t("Payment mode")}>
         <Select value={mode} onValueChange={setMode} disabled={!!linkedInvoice}>
           <SelectTrigger className="w-full">
             <SelectValue />
@@ -268,17 +270,17 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
           <SelectContent>
             {PAYMENT_MODES.map((m) => (
               <SelectItem key={m} value={m}>
-                {m}
+                {t(m)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </Field>
-      <Field label={linkedInvoice ? "Note (optional)" : "Narration (optional)"}>
+      <Field label={linkedInvoice ? t("Note (optional)") : t("Narration (optional)")}>
         <Input
           value={narration}
           onChange={(e) => setNarration(e.target.value)}
-          placeholder={linkedInvoice ? "e.g. NEFT ref 123456" : "e.g. Cement supplier weekly settlement"}
+          placeholder={linkedInvoice ? t("e.g. NEFT ref 123456") : t("e.g. Cement supplier weekly settlement")}
         />
       </Field>
       <Button
@@ -286,14 +288,14 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
         disabled={busy || !formValid}
         className="w-full h-11 bg-blue-800 hover:bg-blue-900"
       >
-        {busy ? "Saving..." : "Record payment"}
+        {busy ? t("Saving...") : t("Record payment")}
       </Button>
     </div>
   ) : (
     <p className="text-sm text-muted-foreground py-6 text-center">
       {readOnly
-        ? "Auditor view: vendor payments are recorded by the CEO or Finance team."
-        : "Recording payments is a money action reserved for the CEO or Finance team."}
+        ? t("Auditor view: vendor payments are recorded by the CEO or Finance team.")
+        : t("Recording payments is a money action reserved for the CEO or Finance team.")}
     </p>
   );
 
@@ -301,14 +303,14 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
     <div className="p-10 text-center">
       <Banknote className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
       <p className="text-sm text-muted-foreground">
-        Payment records are visible to the CEO, Finance team and Auditor only.
+        {t("Payment records are visible to the CEO, Finance team and Auditor only.")}
       </p>
     </div>
   ) : payments.length === 0 ? (
     <div className="p-10 text-center">
       <CreditCard className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
       <p className="text-sm text-muted-foreground">
-        No vendor payments yet. Settle an approved bill or record a direct payment.
+        {t("No vendor payments yet. Settle an approved bill or record a direct payment.")}
       </p>
     </div>
   ) : (
@@ -321,7 +323,7 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
               <CreditCard className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-foreground truncate">{vendor ?? "Vendor payment"}</p>
+              <p className="text-sm font-medium text-foreground truncate">{vendor ?? t("Vendor payment")}</p>
               <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-2">
                 <span>{fmtDate(p.date)}</span>
                 {p.voucherNo && (
@@ -353,20 +355,20 @@ export function VendorPaymentsSection({ session, projectId }: SectionProps) {
               <Banknote className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Paid this month (this project)</p>
+              <p className="text-xs text-muted-foreground">{t("Paid this month (this project)")}</p>
               <p className="text-lg font-bold tabular-nums text-foreground">{compactMoney(totals.thisMonth)}</p>
             </div>
           </div>
           <div className="bg-card rounded-xl border border-border px-4 py-3 min-w-40">
-            <p className="text-xs text-muted-foreground">Total vendor payments</p>
+            <p className="text-xs text-muted-foreground">{t("Total vendor payments")}</p>
             <p className="text-lg font-bold tabular-nums text-foreground">{compactMoney(totals.total)}</p>
           </div>
         </div>
       )}
 
       <Workbench
-        formTitle="Record a vendor payment"
-        historyTitle="Payment history"
+        formTitle={t("Record a vendor payment")}
+        historyTitle={t("Payment history")}
         historyCount={denied ? undefined : payments.length}
         form={leftColumn}
         history={historyColumn}

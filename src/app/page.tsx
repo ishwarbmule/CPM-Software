@@ -55,8 +55,10 @@ import { AnalystConsole } from "@/components/app/analyst-console";
 import { ManagerView } from "@/components/app/manager-view";
 import { EngineerView } from "@/components/app/engineer-view";
 import { OperatorView } from "@/components/app/operator-view";
+import { useT } from "@/lib/i18n";
 
 export default function Home() {
+  const t = useT();
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [current, setCurrent] = useState<SectionId>("project-hub");
@@ -126,7 +128,7 @@ export default function Home() {
       <div className="min-h-[100dvh] flex items-center justify-center bg-muted">
         <div className="animate-pulse flex flex-col items-center gap-3">
           <div className="h-12 w-12 rounded-xl bg-muted-foreground/20" />
-          <p className="text-sm text-muted-foreground">Loading DE-CPM...</p>
+          <p className="text-sm text-muted-foreground">{t("Loading DE-CPM...")}</p>
         </div>
       </div>
     );
@@ -167,7 +169,7 @@ export default function Home() {
         current={"dashboard" as SectionId}
         onNavChange={() => {}}
         onSignOut={signOut}
-        title="Site Engineer App"
+        title={t("Site Engineer App")}
         projects={[]}
         selectedProjectId={null}
         onProjectChange={() => {}}
@@ -185,7 +187,7 @@ export default function Home() {
         current={"dashboard" as SectionId}
         onNavChange={() => {}}
         onSignOut={signOut}
-        title="Operator App"
+        title={t("Operator App")}
         projects={[]}
         selectedProjectId={null}
         onProjectChange={() => {}}
@@ -234,7 +236,7 @@ export default function Home() {
           taxType={taxType}
           notice={
             safeCurrent !== "project-hub"
-              ? `Select a project to open ${SECTION_TITLES[safeCurrent]}. All its data will follow that project only.`
+              ? `${t("Select a project to open")} ${SECTION_TITLES[safeCurrent]}. ${t("All its data will follow that project only.")}`
               : undefined
           }
           refreshKey={hubRefresh}
@@ -377,7 +379,7 @@ export default function Home() {
           <TeamUsersSection {...shared} />
         ) : (
           <p className="text-sm text-muted-foreground bg-card rounded-lg border border-border px-4 py-6 text-center">
-            Team management is available to the CEO only.
+            {t("Team management is available to the CEO only.")}
           </p>
         );
       case "firm-settings":
@@ -388,9 +390,9 @@ export default function Home() {
   }
 
   const title = gate
-    ? "Select Project"
+    ? t("Select Project")
     : safeCurrent === "project-hub"
-      ? "Project Hub"
+      ? t("Project Hub")
       : SECTION_TITLES[safeCurrent];
 
   return (

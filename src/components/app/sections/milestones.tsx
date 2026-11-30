@@ -32,12 +32,19 @@ type MilestonesResponse = { milestones: MilestoneRow[]; projectName: string };
 
 const STATUS_OPTIONS = ["PENDING", "IN_PROGRESS", "COMPLETED"] as const;
 
+const STATUS_LABELS: Record<string, string> = {
+  PENDING: "Pending",
+  IN_PROGRESS: "In progress",
+  COMPLETED: "Completed",
+};
+
 function isMilestoneOverdue(m: MilestoneRow): boolean {
   return m.status !== "COMPLETED" && new Date(m.targetDate).getTime() < Date.now();
 }
 
 /** SECTION: Milestones. Left = add milestone (CEO), right = weighted milestone tracker. */
 export function MilestonesSection({ session, projectId }: SectionProps) {
+  const t = useT();
   const [data, setData] = useState<MilestonesResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,7 +66,7 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
       setData(d);
       setLoadError(null);
     } catch (e) {
-      setLoadError(e instanceof ApiCallError ? e.message : "Could not load milestones");
+      setLoadError(e instanceof ApiCallError ? e.message : t("Could not load milestones"));
     }
   }, [projectId]);
 
@@ -69,11 +76,11 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
 
   async function addMilestone() {
     const w = Number(weightage);
-    if (name.trim().length < 2) { toast.error("Milestone name is required"); return; }
-    if (!targetDate) { toast.error("Pick a target date"); return; }
-    if (!Number.isFinite(w) || w < 0 || w > 100) { toast.error("Weightage must be between 0 and 100"); return; }
+    if (name.trim().length < 2) { toast.error(t("Milestone name is required")); return; }
+    if (!targetDate) { toast.error(t("Pick a target date")); return; }
+    if (!Number.isFinite(w) || w < 0 || w > 100) { toast.error(t("Weightage must be between 0 and 100")); return; }
     if (order.trim() && (!Number.isFinite(Number(order)) || Number(order) < 0)) {
-      toast.error("Order must be a number (0 or more)");
+      toast.error(t("Order must be a number (0 or more)"));
       return;
     }
     setBusy(true);
@@ -87,14 +94,14 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
           order: order.trim() ? Number(order) : undefined,
         }),
       });
-      toast.success("Milestone added");
+      toast.success(t("Milestone added"));
       setName("");
       setTargetDate("");
       setWeightage("10");
       setOrder("");
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not add the milestone");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not add the milestone"));
     } finally {
       setBusy(false);
     }
@@ -107,10 +114,10 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
-      toast.success(`${m.name}: ${status.replace(/_/g, " ").toLowerCase()}`);
+      toast.success(t("{name}: {status}").replace("{name}", m.name).replace("{status}", t(STATUS_LABELS[status] ?? status).toLowerCase()));
       load();
     } catch (e) {
-      toast.error(e instanceof ApiCallError ? e.message : "Could not update the milestone");
+      toast.error(e instanceof ApiCallError ? e.message : t("Could not update the milestone"));
     } finally {
       setBusyStatusId(null);
     }
@@ -120,7 +127,7 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
     return (
       <div className="bg-card rounded-xl border border-border p-10 text-center max-w-lg mx-auto">
         <Layers className="h-9 w-9 text-muted-foreground/50 mx-auto mb-3" />
-        <p className="text-sm font-medium text-foreground">Could not open milestones</p>
+        <p className="text-sm font-medium text-foreground">{t("Could not open milestones")}</p>
         <p className="text-sm text-muted-foreground mt-1">{loadError}</p>
       </div>
     );
@@ -144,20 +151,20 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
 
   return (
     <Workbench
-      formTitle="Add milestone"
-      historyTitle={`Milestones \u2014 ${data.projectName || "project"}`}
+      formTitle={t("Add milestone")}
+      historyTitle={`${t("Milestones")} \u2014 ${data.projectName || t("project")}`}
       historyCount={milestones.length}
       form={
         canAdd ? (
           <div className="space-y-4">
-            <Field label="Milestone name">
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Plinth beam completed" />
+            <Field label={t("Milestone name")}>
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("e.g. Plinth beam completed")} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Target date">
+              <Field label={t("Target date")}>
                 <Input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
               </Field>
-              <Field label="Weightage (%)">
+              <Field label={t("Weightage (%)")}>
                 <Input
                   type="number"
                   inputMode="numeric"
@@ -168,30 +175,30 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
                 />
               </Field>
             </div>
-            <Field label="Order (optional)" hint="Position in the sequence. Leave blank to append at the end.">
+            <Field label={t("Order (optional)")} hint={t("Position in the sequence. Leave blank to append at the end.")}>
               <Input
                 type="number"
                 min={0}
                 value={order}
                 onChange={(e) => setOrder(e.target.value)}
-                placeholder="Auto"
+                placeholder={t("Auto")}
               />
             </Field>
             <p className="text-xs text-muted-foreground">
-              Weighted progress = completed weightage &divide; total weightage. Field engineers post
-              percent-complete against milestones from the site apps.
+              {t("Weighted progress = completed weightage ÷ total weightage. Field engineers post percent-complete against milestones from the site apps.")}
             </p>
             <Button
               onClick={addMilestone}
               disabled={busy}
               className="w-full h-11 bg-blue-800 hover:bg-blue-900"
             >
-              {busy ? "Adding..." : "Add milestone"}
+              {busy ? t("Adding...") : t("Add milestone")}
             </Button>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Milestones are added by the CEO{canUpdateStatus ? "; you can update their status from the list." : "."}
+            {t("Milestones are added by the CEO")}
+            {canUpdateStatus ? t("; you can update their status from the list.") : "."}
           </p>
         )
       }
@@ -199,17 +206,17 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
         <div className="p-4 space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-lg border border-border px-3 py-2.5">
-              <p className="text-xs text-muted-foreground">Weighted progress</p>
+              <p className="text-xs text-muted-foreground">{t("Weighted progress")}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-foreground">{weighted}%</p>
             </div>
             <div className="rounded-lg border border-border px-3 py-2.5">
-              <p className="text-xs text-muted-foreground">Milestones done</p>
+              <p className="text-xs text-muted-foreground">{t("Milestones done")}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
                 {doneCount}/{milestones.length}
               </p>
             </div>
             <div className="rounded-lg border border-border px-3 py-2.5">
-              <p className="text-xs text-muted-foreground">Total weightage</p>
+              <p className="text-xs text-muted-foreground">{t("Total weightage")}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-foreground">{Math.round(totalWeight)}%</p>
             </div>
             <div
@@ -217,7 +224,7 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
                 overdueCount > 0 ? "bg-red-500/10 border-red-500/30" : "border-border"
               }`}
             >
-              <p className="text-xs text-muted-foreground">Overdue</p>
+              <p className="text-xs text-muted-foreground">{t("Overdue")}</p>
               <p
                 className={`mt-1 text-lg font-bold tabular-nums ${
                   overdueCount > 0 ? "text-red-700 dark:text-red-300" : "text-foreground"
@@ -232,7 +239,7 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
             <div className="p-8 text-center">
               <Layers className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                No milestones yet. Add milestones with target dates and weightage to drive weighted progress.
+                {t("No milestones yet. Add milestones with target dates and weightage to drive weighted progress.")}
               </p>
             </div>
           ) : (
@@ -246,11 +253,11 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
                     </p>
                     <p className="text-xs text-muted-foreground flex items-center gap-1 flex-wrap mt-0.5">
                       <CalendarDays className="h-3 w-3" />
-                      Target {fmtDate(m.targetDate)}
-                      {isMilestoneOverdue(m) && <span className="text-red-600 dark:text-red-400 font-medium">&mdash; overdue</span>}
-                      {" \u00B7 "}weight {Math.round(m.weightage)}%
+                      {t("Target {x}").replace("{x}", fmtDate(m.targetDate))}
+                      {isMilestoneOverdue(m) && <span className="text-red-600 dark:text-red-400 font-medium">&mdash; {t("Overdue")}</span>}
+                      {" \u00B7 "}{t("weight")} {Math.round(m.weightage)}%
                       {m.status === "COMPLETED" && m.completionDate && (
-                        <span className="text-emerald-700 dark:text-emerald-300">{" \u00B7 "}completed {fmtDate(m.completionDate)}</span>
+                        <span className="text-emerald-700 dark:text-emerald-300">{" \u00B7 "}{t("completed")} {fmtDate(m.completionDate)}</span>
                       )}
                     </p>
                   </div>
@@ -277,7 +284,7 @@ export function MilestonesSection({ session, projectId }: SectionProps) {
                         <SelectContent>
                           {STATUS_OPTIONS.map((s) => (
                             <SelectItem key={s} value={s}>
-                              {s.replace(/_/g, " ")}
+                              {t(STATUS_LABELS[s] ?? s.replace(/_/g, " "))}
                             </SelectItem>
                           ))}
                         </SelectContent>
