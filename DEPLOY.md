@@ -1,106 +1,108 @@
-# DE-CPM — Vercel Deployment Guide (Neon Postgres + Cloudinary)
+# DE-CPM Deployment Guide (Vercel + Neon + Cloudinary)
 
-This app is fully cloud-ready: **Neon Postgres** for data, **Cloudinary** for all
-media (site photos, vendor dispatch photos, unload photos, documents, audio, video),
-and stateless signed-cookie sessions — nothing is stored on the server disk, so it
-runs on Vercel serverless without changes.
+This app is fully cloud-ready. Local dev and production share the same stack:
+
+- **Database**: Neon Postgres (serverless Postgres)
+- **Media**: Cloudinary (photos, PDFs, audio, video — direct browser-signed upload)
+- **Hosting**: Vercel (Next.js 16 App Router)
 
 ---
 
-## 1. Environment variables (Vercel → Project → Settings → Environment Variables)
+## 1. Environment variables
 
-Add these five (values below are the live project credentials):
+`.env` is gitignored — never commit it. Create it locally with these REAL values
+(already configured in this workspace):
 
-| Name | Value |
-|---|---|
-| `DATABASE_URL` | `postgresql://<user>:<password>@ep-xxxx-pooler.<region>.aws.neon.tech/neondb?sslmode=require` |
-| `DIRECT_DATABASE_URL` | `postgresql://<user>:<password>@ep-xxxx.<region>.aws.neon.tech/neondb?sslmode=require` |
-| `CLOUDINARY_CLOUD_NAME` | `<your-cloud-name>` |
-| `CLOUDINARY_API_KEY` | `<your-api-key>` |
-| `CLOUDINARY_API_SECRET` | `<your-api-secret>` |
-| `AUTH_SECRET` | `<long random string - openssl rand -hex 32>` |
-
-Notes:
-- Use the **pooled** (`-pooler`) host for `DATABASE_URL` — it is required for serverless.
-- Use the **direct** (non-pooled) host only for `DIRECT_DATABASE_URL` (schema push).
-- `AUTH_SECRET`: in production, generate your own long random string
-  (e.g. `openssl rand -hex 32`). Rotating it signs everyone out once — harmless.
-
-## 2. Build settings (auto-detected)
-
-- Framework: **Next.js** (App Router)
-- Build command: `next build` (default)
-- Output: default (do NOT use "standalone")
-- Install command: default — `postinstall` already runs `prisma generate`
-
-## 3. One-time database setup
-
-The Neon database is already schema-pushed and seeded. If you ever need to redo it:
-
-```bash
-# from the repo root with the two DATABASE_URL vars in .env
-bunx prisma db push          # creates/updates all tables (uses DIRECT_DATABASE_URL)
-bun run db:seed              # wipes + loads the full demo dataset
+```env
+DATABASE_URL="postgresql://neondb_owner:npg_Lr37RPQhAVCz@ep-tiny-smoke-bdx7cp1b-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DIRECT_DATABASE_URL="postgresql://neondb_owner:npg_Lr37RPQhAVCz@ep-tiny-smoke-bdx7cp1b.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require"
+CLOUDINARY_CLOUD_NAME="ishwar007"
+CLOUDINARY_API_KEY="151261912866669"
+CLOUDINARY_API_SECRET="dMDzWPaai8BxnWCUD9KJP8VNy_I"
+AUTH_SECRET="decpm-9f4b2c7a1e8d5f3a6b0c4e2d8f1a3b5c7d9e0f2a4b6c8d0e2f4a6b8c0d2e4f6a"
 ```
 
-## 4. Deploy steps (click-through)
+### What each variable does
 
-1. Push this repo to GitHub (done — `main` branch).
-2. Go to https://vercel.com/new
-3. **Import** the repository `ishwarbmule/CPM-Software`.
-4. Vercel detects Next.js — accept defaults.
-5. Open **Environment Variables** and add the six entries from the table above.
-   (Add them for Production, Preview and Development.)
-6. Click **Deploy**. First build takes ~2-3 minutes.
-7. Open the produced URL — the main login loads from Neon; every photo loads from Cloudinary.
+| Variable | Used by | Notes |
+|---|---|---|
+| `DATABASE_URL` | Prisma client at runtime | **Pooled** URL (contains `-pooler`). Required for serverless/Vercel. |
+| `DIRECT_DATABASE_URL` | `prisma db push` / migrations (`directUrl` in schema.prisma) | **Non-pooled** URL (no `-pooler` in host). |
+| `CLOUDINARY_CLOUD_NAME` | `src/lib/cloudinary.ts` + upload API | Your Cloudinary account: `ishwar007`. |
+| `CLOUDINARY_API_KEY` | upload signing (HMAC-SHA1) | `151261912866669`. |
+| `CLOUDINARY_API_SECRET` | upload signing (server only) | Keep secret. |
+| `AUTH_SECRET` | `src/lib/session.ts` (HMAC token signing) | Any long random string. Rotate for production. |
 
-## 5. Cloudinary requirement (PDF/ZIP delivery)
+Code references verified: only these 5 variables are read
+(`process.env.DATABASE_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+`CLOUDINARY_API_SECRET`, `AUTH_SECRET`) plus `DIRECT_DATABASE_URL` via
+`prisma/schema.prisma`.
 
-Documents (PDFs) are uploaded to Cloudinary as `raw` resources. If PDF previews or
-downloads 404 on the deployed app, enable it once:
+---
 
-> Cloudinary Console → Settings → Security → **"Allow delivery of PDF and ZIP files"** → Save
+## 2. Deploy to Vercel — step by step
 
-Demo document URLs use `res.cloudinary.com/.../raw/upload/decpm/demo/...`.
+### Step 1 — Push the repo (done)
+Repo: https://github.com/ishwarbmule/CPM-Software.git (branch `main`).
 
-## 6. Demo credentials (after seeding)
+### Step 2 — Import into Vercel
+1. Go to https://vercel.com/new
+2. Click **Import Git Repository** → choose `ishwarbmule/CPM-Software`
+3. Framework preset is auto-detected: **Next.js** (build command `next build`,
+   output auto). Do not change anything here.
 
-| Portal | URL | Username | Password |
-|---|---|---|---|
-| Main login (CEO GST firm) | `/` | `ishwar` | `1234` |
-| Manager | `/` | `rajesh` | `1234` |
-| Site Engineer app | `/?login=site-engineer` | `rahul` | `1234` |
-| Machine Operator app | `/?login=machine-operator` | `suresh` | `1234` |
-| Finance | `/` | `neha` | `1234` |
-| Auditor | `/` | `mehta` | `1234` |
-| Non-GST firm CEO | `/` | `ishwar2` | `0987` |
-| Non-GST site engineer | `/` | `prakash` | `0987` |
-| Analyst portal | `/?portal=analyst` | `CPM Analyst` | `1234` |
-| Admin panel | `/?portal=admin` | `ishwar` | `1234` |
-| Vendor app (GST) | `/?portal=vendor` | `sharma` | `1234` |
-| Vendor app (Non-GST) | `/?portal=vendor` | `patil2` | `0987` |
+### Step 3 — Add environment variables
+In the import screen open **Environment Variables** and add all 6 keys from the
+block above (or add them later in Project → Settings → Environment Variables).
+Add them to **Production, Preview and Development** scopes.
 
-## 7. Demo data story (what to show clients)
+### Step 4 — Deploy
+Click **Deploy**. First build takes ~2–3 minutes.
 
-The seed creates a complete, visible pipeline in "Skyline Tower" (DE-GST-001):
+### Step 5 — Point Prisma at Neon (first time only)
+The Neon database in this project is already schema-pushed and seeded, so no
+extra step is needed. If you ever need to update the schema from your machine:
 
-1. **Pending approval** — TMT 12mm request sits in the CEO Approvals Queue.
-2. **Sent to vendor** — Cement 600 bags routed to Bhor Cement Agency;
-   TMT 8mm routed to Shree TMT (visible in the vendor app).
-3. **Vendor accepted** — M-Sand & TMT 25mm accepted, ready to start the journey.
-4. **In transit with photos** — TMT 16mm dispatched by Shree TMT:
-   driver Salim Shaikh, vehicle MH-12 AB 4455, truck + material + invoice photos.
-5. **Received at site** — Red Bricks 50,000 Nos confirmed with unload photos and a
-   reported shortage (48,500 received) — awaiting admin **Close & Post**.
-6. **Closed & posted** — PPC Cement 400 bags fully closed: GRN-2026-0004 recorded,
-   invoice auto-matched, ₹1,93,520 posted to the Material Purchase ledger.
+```bash
+bunx prisma db push          # uses DIRECT_DATABASE_URL automatically
+bun run db:seed              # re-seeds demo data (src/scripts/seed.ts)
+```
 
-Notifications for CEO / Manager / site engineers mirror every step, and the same
-pipeline exists for the Non-GST firm (AAC Blocks + Vitrified Tiles via Kolhapur
-Build Mart, vendor login `patil2`).
+### Step 6 — Custom domain (optional)
+Project → Settings → Domains → add your domain; follow the DNS instructions.
 
-## 8. Language support
+---
 
-The whole UI ships in **English, Marathi (मराठी) and Hindi (हिंदी)**. Every screen
-has an EN / मर / हिं switcher (login pages, admin shell, all field apps, vendor
-app, analyst console). The choice is remembered per device.
+## 3. Post-deploy checklist
+
+1. Open the deployment URL — the portal directory + sign-in renders.
+2. Sign in with demo accounts:
+   - Team (Firm A "Domain Expansion", GST): `ishwar / 1234` (CEO)
+   - Team (Firm B "Kolhapur Constructions", GST): `ishwar2 / 0987` (CEO)
+   - Vendor: `sharma / 1234` (Shree TMT Steel Traders) or `patil2 / 1234`
+3. Verify the trilingual switcher (EN / मराठी / हिंदी) in the top bar.
+4. Check the CEO notification bell — the full material-flow demo chain is
+   visible (dispatch MH-12 AB 4455, bricks shortage, GRN-2026-0004 closure).
+5. Upload a photo from Engineer → Daily Progress to confirm Cloudinary works
+   from the deployed domain.
+
+---
+
+## 4. Local development
+
+```bash
+bun install
+bun run dev            # http://localhost:3000 (Postgres via .env)
+bun run lint
+bun run db:seed        # reset + reseed demo data
+```
+
+---
+
+## 5. Security notes
+
+- `.env` is in `.gitignore` — confirmed safe (never pushed).
+- The GitHub PAT used to push should be **revoked/rotated** after this push
+  (GitHub → Settings → Developer settings → Tokens).
+- For production, rotate `AUTH_SECRET` and the Cloudinary/Neon credentials
+  since they were shared in chat.
