@@ -9,7 +9,7 @@ import { type SectionProps } from "./workbench";
 /**
  * SECTION: team accounts & access (CEO only).
  * Wraps the shared TeamManager so the same create / edit / delete / access
- * controls live here and in the separate Admin Panel (/?portal=admin).
+ * controls live here and in the separate Admin Panel (/login/admin).
  */
 export function TeamUsersSection({ session }: SectionProps) {
   const t = useT();
@@ -21,7 +21,7 @@ export function TeamUsersSection({ session }: SectionProps) {
         <UserCog className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
         <p className="text-sm text-muted-foreground">
           {t("Team management is available to the CEO only. Ask your firm's CEO to add, edit or deactivate accounts - or open the Admin Panel at")}{" "}
-          /?portal=admin.
+          /login/admin.
         </p>
       </div>
     );

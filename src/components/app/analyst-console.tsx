@@ -81,7 +81,7 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 /**
- * REPORTS & ANALYSIS PORTAL (/?portal=analyst)
+ * REPORTS & ANALYSIS PORTAL (/login/analyst)
  * Read-only monetary analysis for the firm's analyst account:
  * pick a single project, several projects, or the whole firm - the console
  * aggregates billing, receipts, receivables, vendor spend, PO commitments

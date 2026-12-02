@@ -75,15 +75,21 @@ Project → Settings → Domains → add your domain; follow the DNS instruction
 
 ## 3. Post-deploy checklist
 
-1. Open the deployment URL — the portal directory + sign-in renders.
-2. Sign in with demo accounts:
+1. Open the deployment URL - the production landing page renders (features,
+   screenshots, pricing, FAQ and legal pages under /legal/...).
+2. Sign-in hub at `/login`, every team also has its own URL: `/login/admin`,
+   `/login/analyst`, `/login/vendor`, `/login/site-engineer`, `/login/manager`,
+   `/login/supervisor`, `/login/operator`, `/login/finance`, `/login/auditor`.
+   The workspace after sign-in lives at `/app`.
+3. Demo accounts:
    - Team (Firm A "Domain Expansion", GST): `ishwar / 1234` (CEO)
-   - Team (Firm B "Kolhapur Constructions", GST): `ishwar2 / 0987` (CEO)
+   - Team (Firm B "Domain Expansion 2", NON-GST): `ishwar2 / 0987` (CEO)
    - Vendor: `sharma / 1234` (Shree TMT Steel Traders) or `patil2 / 1234`
-3. Verify the trilingual switcher (EN / मराठी / हिंदी) in the top bar.
-4. Check the CEO notification bell — the full material-flow demo chain is
-   visible (dispatch MH-12 AB 4455, bricks shortage, GRN-2026-0004 closure).
-5. Upload a photo from Engineer → Daily Progress to confirm Cloudinary works
+4. Verify the trilingual switcher (EN / मराठी / हिंदी) in the top bar.
+5. Check the GST-to-non-GST one-way project mirror: Firm B's project hub shows
+   Skyline Tower and other Firm A projects badged "Mirrored" (read-only, no
+   monetary or GST data).
+6. Upload a photo from Engineer → Daily Progress to confirm Cloudinary works
    from the deployed domain.
 
 ---

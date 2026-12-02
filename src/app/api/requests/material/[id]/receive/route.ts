@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { syncProjectMirror } from "@/lib/mirror";
 import { audit, canAccessProject, err, handleError, notify, requireRoles } from "@/lib/server";
 import { z } from "zod";
 
@@ -119,6 +120,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         requestedBy: { select: { name: true, role: true } },
       },
     });
+    await syncProjectMirror(request.projectId);
     return NextResponse.json({ request: updated });
   } catch (e) {
     return handleError(e);

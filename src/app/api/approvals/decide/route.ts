@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { syncProjectMirror } from "@/lib/mirror";
 import { audit, err, handleError, notify, parseJson, requireRoles } from "@/lib/server";
 import { z } from "zod";
 
@@ -84,6 +85,7 @@ export async function POST(req: NextRequest) {
           },
         });
       }
+      if (materialRequest?.projectId) await syncProjectMirror(materialRequest.projectId);
     }
     if (approval.sourceType === "PURCHASE_ORDER" && approval.sourceId) {
       await db.purchaseOrder.update({

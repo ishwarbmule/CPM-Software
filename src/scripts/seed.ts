@@ -14,6 +14,7 @@ import { PrismaClient } from "@prisma/client";
 // NOTE: plain bun execution does not reliably resolve the "@" path alias,
 // so we import via a relative path. Hash format stays identical to the app.
 import { hashPassword } from "../lib/password";
+import { syncProjectMirrorWith } from "../lib/mirror";
 
 // Plain `bun run` does not auto-load .env; load it explicitly. Values from
 // .env WIN here because some sandboxes inject a stale DATABASE_URL pointing
@@ -2641,6 +2642,28 @@ async function seed() {
       { firmId: firmB.id, userId: kunal2.id, userName: "Ishwar Mule", action: "APPROVAL_DECIDE", entityType: "MATERIAL_REQUEST", entityId: mrTiles.id, detail: "APPROVED - Vitrified Tiles 850 SqM assigned to Kolhapur Build Mart", createdAt: daysAgo(2) },
     ],
   });
+
+  // =====================================================================
+  // ONE-WAY PROJECT MIRROR: GST firm -> non-GST firm
+  // Every GST-firm project is reflected into the non-GST firm with all
+  // details, tasks and material requests - without monetary or GST data.
+  // Non-GST projects (Riverdale Villas, Kagal Industrial Shed) are never
+  // mirrored back into the GST firm.
+  // =====================================================================
+  console.log('\n' + String.fromCodePoint(0x1F9EC) + '  Mirroring GST-firm projects into the non-GST firm ...');
+  const gstProjects = await prisma.project.findMany({
+    where: { firm: { taxType: 'GST' } },
+    select: { id: true, name: true },
+  });
+  let mirroredCount = 0;
+  for (const gp of gstProjects) {
+    const mirrorId = await syncProjectMirrorWith(prisma, gp.id);
+    if (mirrorId) {
+      mirroredCount++;
+      console.log('    mirrored: ' + gp.name);
+    }
+  }
+  console.log('    ' + mirroredCount + ' project(s) now visible in the non-GST firm (read-only, no money/GST).');
 }
 
 // =====================================================================

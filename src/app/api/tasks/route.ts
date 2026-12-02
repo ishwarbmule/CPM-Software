@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { isMirrorProject, syncProjectMirror } from "@/lib/mirror";
 import { audit, canAccessProject, err, handleError, notify, requireAuth, requireRoles } from "@/lib/server";
 import { z } from "zod";
 
@@ -76,6 +77,9 @@ export async function POST(req: NextRequest) {
     if (!(await canAccessProject(auth, body.projectId))) {
       return err("FORBIDDEN", "This project is not assigned to you", 403);
     }
+    if (await isMirrorProject(body.projectId)) {
+      return err("FORBIDDEN", "This is a mirrored read-only copy of a GST-firm project. Assign tasks from the original project in the GST firm.", 403);
+    }
     const users = await db.user.findMany({ where: { id: { in: body.assignTo }, firmId: auth.firm.id, active: true } });
     if (users.length !== body.assignTo.length) {
       return err("NOT_FOUND", "One or more assignees were not found in your firm", 404);
@@ -114,6 +118,7 @@ export async function POST(req: NextRequest) {
       entityId: task.id,
       detail: `${body.title} -> ${users.map((u) => u.name).join(", ")}`,
     });
+    await syncProjectMirror(body.projectId);
     return NextResponse.json({ task }, { status: 201 });
   } catch (e) {
     return handleError(e);

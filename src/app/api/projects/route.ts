@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { syncProjectMirror } from "@/lib/mirror";
 import { audit, err, handleError, isBlind, requireAuth, visibleProjectIds } from "@/lib/server";
 import { z } from "zod";
 
@@ -138,6 +139,7 @@ export async function GET() {
         clientName: p.clientName,
         clientType: p.clientType,
         status: p.status,
+        isMirror: p.isMirror,
         startDate: p.startDate,
         endDate: p.endDate,
         siteAddress: p.siteAddress,
@@ -207,6 +209,10 @@ export async function POST(req: NextRequest) {
       entityId: project.id,
       detail: `${project.name} (${project.code}) created`,
     });
+
+    // One-way mirror: a GST-firm project is automatically reflected in the
+    // non-GST firm (details + tasks + materials, without money or GST data).
+    await syncProjectMirror(project.id);
 
     return NextResponse.json({ project }, { status: 201 });
   } catch (e) {

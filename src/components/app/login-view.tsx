@@ -142,7 +142,7 @@ const ROLE_PORTALS: PortalDef[] = [
   },
 ];
 
-function resolvePortal(portal?: string | null): PortalDef | null {
+export function resolvePortal(portal?: string | null): PortalDef | null {
   if (!portal) return null;
   const special = SPECIAL_PORTALS[portal];
   if (special) return special;
@@ -150,7 +150,8 @@ function resolvePortal(portal?: string | null): PortalDef | null {
 }
 
 function portalUrl(p: PortalDef): string {
-  return p.kind === "role" ? `/?login=${p.key}` : `/?portal=${p.key}`;
+  // Every portal has its own sign-in URL under /login/...
+  return `/login/${p.key}`;
 }
 
 const DEMO_ACCOUNTS = [
@@ -294,7 +295,7 @@ export function LoginView({
                 </p>
               )}
             </div>
-            <a href="/" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors">
+            <a href="/login" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors">
               <ArrowLeft className="h-4 w-4" /> {t("All DE-CPM logins")}
             </a>
           </div>
@@ -436,7 +437,7 @@ export function LoginView({
                 </div>
               )}
 
-              <a href="/" className="block text-center text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline lg:hidden">
+              <a href="/login" className="block text-center text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline lg:hidden">
                 {t("All DE-CPM logins")}
               </a>
             </div>

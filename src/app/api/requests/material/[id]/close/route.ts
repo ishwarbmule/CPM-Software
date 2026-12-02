@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { syncProjectMirror } from "@/lib/mirror";
 import { audit, err, handleError, notify, requireRoles } from "@/lib/server";
 import { z } from "zod";
 
@@ -124,6 +125,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       detail: `${request.materialName} closed with ${result.grnNumber}${postedToLedger ? `; ledger posted (Inv ${request.dispatch?.invoiceNumber ?? "auto"})` : "; no vendor invoice to post"}`,
     });
 
+    await syncProjectMirror(request.projectId);
     return NextResponse.json({ ok: true, grnNumber: result.grnNumber, postedToLedger });
   } catch (e) {
     return handleError(e);

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * ANALYST CONSOLE DATA
- * Read-only monetary analysis for the firm's analyst (login: /?portal=analyst).
+ * Read-only monetary analysis for the firm's analyst (login: /login/analyst).
  * Supports single-project, multi-project or firm-wide aggregation. The analyst
  * can see money but cannot mutate anything, and never sees other firms' data.
  */

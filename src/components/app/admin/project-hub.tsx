@@ -13,6 +13,7 @@ import {
   Plus,
   ArrowRight,
   Building2,
+  Copy,
   MapPin,
   ClipboardList,
   AlertTriangle,
@@ -30,6 +31,7 @@ type ProjectSummary = {
   startDate: string;
   endDate: string;
   status: string;
+  isMirror?: boolean;
   siteAddress?: string | null;
   summary?: {
     spent?: number;
@@ -148,6 +150,9 @@ export function ProjectHub({
                     <div className="flex items-center gap-2">
                       <HealthDot health={sum?.health} />
                       <span className="text-[11px] font-mono text-muted-foreground">{p.code}</span>
+                      {p.isMirror && (
+                        <Badge className="bg-blue-950/10 text-blue-800 dark:text-blue-300 border border-blue-950/20 dark:border-blue-900/40 hover:bg-blue-950/10">{t("Mirrored")}</Badge>
+                      )}
                     </div>
                     <h3 className="font-semibold text-foreground mt-1 leading-snug line-clamp-2">{p.name}</h3>
                     <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
@@ -160,10 +165,20 @@ export function ProjectHub({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="bg-muted/50 rounded-lg px-2.5 py-2">
-                    <p className="text-muted-foreground">{t("Contract Value")}</p>
-                    <p className="font-semibold text-foreground mt-0.5">{money(p.contractValue)}</p>
-                  </div>
+                  {p.isMirror ? (
+                    <div className="bg-blue-950/5 dark:bg-blue-900/20 border border-blue-950/15 dark:border-blue-900/40 rounded-lg px-2.5 py-2 col-span-2">
+                      <p className="font-semibold text-foreground flex items-center gap-1.5">
+                        <Copy className="h-3.5 w-3.5 text-blue-800 dark:text-blue-300" />
+                        {t("Mirrored from the GST firm")}
+                      </p>
+                      <p className="text-muted-foreground mt-0.5">{t("View-only copy - details, tasks and materials sync automatically. No monetary or GST data.")}</p>
+                    </div>
+                  ) : (
+                    <div className="bg-muted/50 rounded-lg px-2.5 py-2">
+                      <p className="text-muted-foreground">{t("Contract Value")}</p>
+                      <p className="font-semibold text-foreground mt-0.5">{money(p.contractValue)}</p>
+                    </div>
+                  )}
                   <div className="bg-muted/50 rounded-lg px-2.5 py-2">
                     <p className="text-muted-foreground">{t("Physical Progress")}</p>
                     <p className="font-semibold text-foreground mt-0.5">{progress}%</p>

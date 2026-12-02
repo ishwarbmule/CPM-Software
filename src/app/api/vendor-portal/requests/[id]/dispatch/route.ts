@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { syncProjectMirror } from "@/lib/mirror";
 import { audit, err, handleError, notify } from "@/lib/server";
 import { requireVendor } from "@/lib/vendor-server";
 import { z } from "zod";
@@ -119,6 +120,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       detail: `${vendor.name} dispatched ${body.vehicleNumber} (driver ${body.driverName}) with ${request.qty} ${request.unit} ${request.materialName} for ${request.project.name}`,
     });
 
+    await syncProjectMirror(request.projectId);
     return NextResponse.json({ dispatch }, { status: 201 });
   } catch (e) {
     return handleError(e);

@@ -68,7 +68,7 @@ const ASSIGNABLE_ROLES = new Set(["MANAGER", "SITE_ENGINEER", "SUPERVISOR", "MAC
 
 /**
  * TEAM ACCOUNT MANAGEMENT (shared)
- * Used by the separate Admin Panel (/?portal=admin -> Team Accounts) and the
+ * Used by the separate Admin Panel (/login/admin -> Team Accounts) and the
  * main app's Team Users section. Create / edit / delete / activate accounts,
  * set the role (access level), reset passwords and control per-project access.
  */

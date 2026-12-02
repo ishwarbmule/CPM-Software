@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * VENDOR APP ACCESS (admin panel -> Vendor Access; CEO only)
- * Vendors sign in at /?portal=vendor with the credentials set here.
+ * Vendors sign in at /login/vendor with the credentials set here.
  * GET    -> directory of vendors + who has portal access
  * POST   -> grant / update portal credentials for a vendor
  * DELETE -> revoke portal access (?vendorId=...)

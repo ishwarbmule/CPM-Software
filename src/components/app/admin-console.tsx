@@ -59,7 +59,7 @@ type AuditRow = {
 };
 
 /**
- * SEPARATE ADMIN PANEL (/?portal=admin)
+ * SEPARATE ADMIN PANEL (/login/admin - the workspace marks ?portal=admin)
  * The firm owner's own console, kept apart from day-to-day operations:
  * overview, team accounts, vendor app access, firm details, project details
  * and password security. Only CEO accounts can sign in here.
@@ -386,7 +386,7 @@ function VendorAccessPanel() {
         <div className="text-sm">
           <p className="font-medium">{t("Vendor Partner App access")}</p>
           <p className="text-muted-foreground text-[13px] mt-0.5">
-            {t("Grant a vendor their login; they sign in at")} <code className="rounded bg-muted px-1.5 py-0.5 text-xs">/?portal=vendor</code> {t("and receive material requests with notifications, dispatch vehicles with photos and invoices, and track delivery status.")}
+            {t("Grant a vendor their login; they sign in at")} <code className="rounded bg-muted px-1.5 py-0.5 text-xs">/login/vendor</code> {t("and receive material requests with notifications, dispatch vehicles with photos and invoices, and track delivery status.")}
           </p>
         </div>
       </div>

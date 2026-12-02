@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { syncProjectMirror } from "@/lib/mirror";
 import { audit, err, handleError, notify } from "@/lib/server";
 import { requireVendor } from "@/lib/vendor-server";
 
@@ -47,6 +48,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
       detail: `${vendor.name} accepted ${request.qty} ${request.unit} ${request.materialName} for ${request.project.name}`,
     });
 
+    await syncProjectMirror(request.projectId);
     return NextResponse.json({ request: updated });
   } catch (e) {
     return handleError(e);

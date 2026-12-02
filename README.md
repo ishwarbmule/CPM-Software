@@ -38,16 +38,16 @@ data isolation between them.
 
 | Portal | URL | Who | Credentials (demo) |
 | --- | --- | --- | --- |
-| **Main sign-in** | `/` | Any team account + vendor tab | password chooses the firm |
-| **Admin Panel** (separate console) | [`/?portal=admin`](/?portal=admin) | CEO (Admin) only | `ishwar / 1234` · `ishwar2 / 0987` |
-| **Reports & Analysis** (separate portal) | [`/?portal=analyst`](/?portal=analyst) | CPM Analyst only | `CPM Analyst / 1234` · `CPM Analyst 2 / 0987` |
-| **Vendor Partner App** | [`/?portal=vendor`](/?portal=vendor) | Vendors | `sharma / 1234` · `patil / 1234` · `balaji / 1234` |
-| **Site Engineer login** | `/?login=site-engineer` | Site Engineers only | `rahul / 1234` · `prakash / 0987` |
-| **Project Manager login** | `/?login=manager` | Managers only | `rajesh / 1234` |
-| **Supervisor login** | `/?login=supervisor` | Supervisors only | — |
-| **Machine Operator login** | `/?login=operator` | Operators only | `suresh / 1234` |
-| **Finance login** | `/?login=finance` | Finance / Accounts only | `neha / 1234` |
-| **Auditor login** | `/?login=auditor` | Auditors (read-only) | `mehta / 1234` |
+| **Sign-in hub** | `/login` (landing at `/`) | Any team account + vendor tab | password chooses the firm |
+| **Admin Panel** (separate console) | [`/login/admin`](/login/admin) | CEO (Admin) only | `ishwar / 1234` · `ishwar2 / 0987` |
+| **Reports & Analysis** (separate portal) | [`/login/analyst`](/login/analyst) | CPM Analyst only | `CPM Analyst / 1234` · `CPM Analyst 2 / 0987` |
+| **Vendor Partner App** | [`/login/vendor`](/login/vendor) | Vendors | `sharma / 1234` · `patil / 1234` · `balaji / 1234` |
+| **Site Engineer login** | `/login/site-engineer` | Site Engineers only | `rahul / 1234` · `prakash / 0987` |
+| **Project Manager login** | `/login/manager` | Managers only | `rajesh / 1234` |
+| **Supervisor login** | `/login/supervisor` | Supervisors only | — |
+| **Machine Operator login** | `/login/operator` | Operators only | `suresh / 1234` |
+| **Finance login** | `/login/finance` | Finance / Accounts only | `neha / 1234` |
+| **Auditor login** | `/login/auditor` | Auditors (read-only) | `mehta / 1234` |
 
 Focused portals are **server-enforced**: credentials that belong to another team are
 rejected with a "wrong portal" hint — and never count toward the lockout counter.
@@ -104,7 +104,7 @@ login screens, admin panel, analyst charts, field apps. The choice is remembered
 ## The material pipeline (vendor ↔ site ↔ finance)
 
 1. **Request** — an admin or engineer raises a material request **selecting the vendor**.
-2. **Vendor App** — the vendor gets the request on `/?portal=vendor` with a notification
+2. **Vendor App** — the vendor gets the request on `/login/vendor` with a notification
    and accepts it.
 3. **Dispatch** — the vendor declares vehicle details and uploads **vehicle photos,
    material photos and the invoice**; admins and site engineers are notified that the
@@ -213,7 +213,7 @@ src/
   app/api/                      # REST API (auth, analyst, users, firms, projects, ...)
   components/app/
     login-view.tsx              # portal-aware login (main + focused role portals)
-    admin-console.tsx           # separate Admin Panel (/?portal=admin)
+    admin-console.tsx           # separate Admin Panel (/login/admin)
     analyst-console.tsx         # Reports & Analysis portal (/?portal=analyst)
     admin/team-manager.tsx      # shared team CRUD (admin panel + Team Users section)
     admin/project-details-editor.tsx

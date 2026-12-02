@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { isMirrorProject, syncProjectMirror } from "@/lib/mirror";
 import { audit, canAccessProject, err, handleError, isBlind, notify, requireAuth, requireRoles } from "@/lib/server";
 import { z } from "zod";
 
@@ -110,6 +111,9 @@ export async function POST(req: NextRequest) {
     if (!(await canAccessProject(auth, body.projectId))) {
       return err("FORBIDDEN", "This project is not assigned to you", 403);
     }
+    if (await isMirrorProject(body.projectId)) {
+      return err("FORBIDDEN", "This is a mirrored read-only copy of a GST-firm project. Raise material requests from the original project in the GST firm.", 403);
+    }
 
     // Only CEO/MANAGER may route a request to a vendor; the vendor must belong to this firm.
     let vendorName: string | null = null;
@@ -172,6 +176,7 @@ export async function POST(req: NextRequest) {
       entityId: request.id,
       detail: approval.title,
     });
+    await syncProjectMirror(body.projectId);
     return NextResponse.json({ request, approvalId: approval.id }, { status: 201 });
   } catch (e) {
     return handleError(e);

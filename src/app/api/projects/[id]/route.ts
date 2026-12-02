@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { syncProjectMirror } from "@/lib/mirror";
 import {
   audit,
   canAccessProject,
@@ -87,6 +88,9 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     const { id } = await params;
     const project = await db.project.findFirst({ where: { id, firmId: auth.firm.id } });
     if (!project) return err("NOT_FOUND", "Project not found", 404);
+    if (project.isMirror) {
+      return err("FORBIDDEN", "This is a mirrored read-only copy of a GST-firm project. It updates automatically from the GST firm.", 403);
+    }
 
     const body = (await req.json()) as {
       status?: string;
@@ -176,6 +180,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       entityId: id,
       detail: `${updated.name}: details edited`,
     });
+    await syncProjectMirror(id);
     return NextResponse.json({ project: updated });
   } catch (e) {
     return handleError(e);
