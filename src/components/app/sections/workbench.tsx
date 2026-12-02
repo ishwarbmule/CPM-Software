@@ -13,6 +13,8 @@ export type SectionProps = {
   session: Session;
   projectId: string;
   taxType: "GST" | "NON_GST";
+  /** True when the open project is a one-way mirror from the GST firm (read-only copy, no money/GST). */
+  isMirror?: boolean;
 };
 
 export const isAuditorOf = (session: Session) => session.user?.role === "AUDITOR";

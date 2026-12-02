@@ -79,7 +79,7 @@ function isOverdue(t: BroadcastTask): boolean {
 }
 
 /** SECTION: Broadcast Tasks - admin broadcasts a task to one member or the whole project team. */
-export function BroadcastTasksSection({ session, projectId }: SectionProps) {
+export function BroadcastTasksSection({ session, projectId, isMirror }: SectionProps) {
   const role = session.user?.role ?? "";
   const isAdminSide = role === "CEO" || role === "MANAGER";
 
@@ -204,11 +204,18 @@ export function BroadcastTasksSection({ session, projectId }: SectionProps) {
 
   return (
     <Workbench
-      formTitle={t("Broadcast a task")}
+      formTitle={isMirror ? t("Read-only mirrored project") : t("Broadcast a task")}
       historyTitle={t("Task history")}
       historyCount={data.tasks.length}
       form={
-        isAdminSide ? (
+        isMirror ? (
+          <div className="rounded-lg border border-border bg-muted/40 px-4 py-6 text-center">
+            <p className="text-sm font-medium">{t("Mirrored from the GST firm")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("This is a view-only copy - details, tasks and materials sync automatically from the original project. Raise requests from the GST firm.")}
+            </p>
+          </div>
+        ) : isAdminSide ? (
           <div className="space-y-4">
             <Field label={t("Task title")}>
               <Input

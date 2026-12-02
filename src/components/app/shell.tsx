@@ -375,7 +375,7 @@ type NotificationRow = {
   createdAt: string;
 };
 
-export type ProjectRef = { id: string; name: string; code: string };
+export type ProjectRef = { id: string; name: string; code: string; isMirror?: boolean };
 
 export function FirmBadge({ firm }: { firm: NonNullable<Session["firm"]> }) {
   const isGst = firm.taxType === "GST";

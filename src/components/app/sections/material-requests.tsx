@@ -213,7 +213,7 @@ function PhotoGrid({ urls, label }: { urls: PhotoUrls; label: string }) {
 }
 
 /** SECTION: Material Requests - quantity-only requests with the vendor delivery pipeline. */
-export function MaterialRequestsSection({ session, projectId }: SectionProps) {
+export function MaterialRequestsSection({ session, projectId, isMirror }: SectionProps) {
   const t = useT();
   const role = session.user?.role ?? "";
   const canEnter = role === "CEO" || role === "MANAGER";
@@ -322,11 +322,18 @@ export function MaterialRequestsSection({ session, projectId }: SectionProps) {
   return (
     <>
       <Workbench
-      formTitle={t("New material request")}
+      formTitle={isMirror ? t("Read-only mirrored project") : t("New material request")}
       historyTitle={t("Request history")}
       historyCount={data.requests.length}
       form={
-        canEnter ? (
+        isMirror ? (
+          <div className="rounded-lg border border-border bg-muted/40 px-4 py-6 text-center">
+            <p className="text-sm font-medium">{t("Mirrored from the GST firm")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("This is a view-only copy - details, tasks and materials sync automatically from the original project. Raise requests from the GST firm.")}
+            </p>
+          </div>
+        ) : canEnter ? (
           <div className="space-y-4">
             <Field label={t("Material")}>
               <Input

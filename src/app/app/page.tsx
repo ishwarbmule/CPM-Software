@@ -98,7 +98,14 @@ export default function AppWorkspace() {
     if (["SITE_ENGINEER", "SUPERVISOR", "MACHINE_OPERATOR"].includes(role)) return;
     try {
       const data = await api<{ projects: ProjectRef[] }>("/api/projects");
-      setProjects(data.projects.map((p: ProjectRef) => ({ id: p.id, name: p.name, code: p.code })));
+      setProjects(
+        data.projects.map((p: ProjectRef & { isMirror?: boolean }) => ({
+          id: p.id,
+          name: p.name,
+          code: p.code,
+          isMirror: p.isMirror ?? false,
+        }))
+      );
     } catch {
       /* silent */
     }
@@ -224,10 +231,15 @@ export default function AppWorkspace() {
   // project selector (one firm - one project - its own data, nothing mixed up).
   const gate = !selectedProjectId;
 
+  // The open project may be a one-way mirror from the GST firm (non-GST firms only):
+  // mirrored copies are read-only, so write forms switch to a clear notice.
+  const selectedIsMirror = projects.find((p) => p.id === selectedProjectId)?.isMirror ?? false;
+
   const shared = {
     session,
     projectId: selectedProjectId ?? "",
     taxType,
+    isMirror: selectedIsMirror,
   };
 
   function renderSection(): React.ReactNode {
