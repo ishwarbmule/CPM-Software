@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, ApiCallError, ROLE_LABELS, setStoredToken, type Session } from "@/lib/client";
+import { BrandMark } from "@/components/app/brand";
 import { VendorConsole, type VendorInfo } from "@/components/app/vendor-console";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { LanguageSwitcher, useT } from "@/lib/i18n";
@@ -454,9 +455,7 @@ export function LoginView({
       <div className="flex-1 grid lg:grid-cols-[1fr_460px]">
         <div className="hidden lg:flex flex-col justify-between bg-blue-950 text-white p-12">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/10">
-              <HardHat className="h-6 w-6" />
-            </div>
+            <BrandMark className="h-11 w-11" />
             <div>
               <p className="font-semibold text-lg tracking-tight">DE-CPM</p>
               <p className="text-xs text-white/60">{t("Construction Project Management")}</p>
@@ -501,9 +500,7 @@ export function LoginView({
           </div>
           <div className="w-full max-w-sm mx-auto space-y-8">
             <div className="lg:hidden flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-950 text-white">
-                <HardHat className="h-5 w-5" />
-              </div>
+              <BrandMark className="h-10 w-10" />
               <div>
                 <p className="font-semibold">DE-CPM</p>
                 <p className="text-xs text-muted-foreground">{t("Construction Project Management")}</p>

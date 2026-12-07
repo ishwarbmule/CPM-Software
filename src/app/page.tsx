@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/app/brand";
 import {
   ArrowRight,
   BadgeCheck,
@@ -205,9 +206,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-950 text-white">
-              <HardHat className="h-5 w-5" />
-            </span>
+            <BrandMark className="h-9 w-9" />
             <span className="leading-tight">
               <span className="block font-semibold tracking-tight">DE-CPM</span>
               <span className="block text-[11px] text-muted-foreground">Construction Project Management</span>
@@ -680,9 +679,7 @@ export default function LandingPage() {
           <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-950 text-white">
-                  <HardHat className="h-5 w-5" />
-                </span>
+                <BrandMark className="h-9 w-9" />
                 <span className="font-semibold tracking-tight">DE-CPM</span>
               </div>
               <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">

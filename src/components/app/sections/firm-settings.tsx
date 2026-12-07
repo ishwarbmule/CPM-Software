@@ -64,12 +64,12 @@ export function FirmSettingsSection({ session, taxType }: SectionProps) {
     try {
       const body: Record<string, string> = {};
       if (draft.name !== undefined) body.name = draft.name;
-      if (draft.gstin !== undefined) body.gstin = draft.gstin;
-      if (draft.pan !== undefined) body.pan = draft.pan;
-      if (draft.state !== undefined) body.state = draft.state;
-      if (draft.exemptionReason !== undefined) body.exemptionReason = draft.exemptionReason;
-      if (draft.exemptionReference !== undefined) body.exemptionReference = draft.exemptionReference;
-      if (draft.address !== undefined) body.address = draft.address;
+      if (draft.gstin !== undefined) body.gstin = draft.gstin ?? "";
+      if (draft.pan !== undefined) body.pan = draft.pan ?? "";
+      if (draft.state !== undefined) body.state = draft.state ?? "";
+      if (draft.exemptionReason !== undefined) body.exemptionReason = draft.exemptionReason ?? "";
+      if (draft.exemptionReference !== undefined) body.exemptionReference = draft.exemptionReference ?? "";
+      if (draft.address !== undefined) body.address = draft.address ?? "";
       await api("/api/firms", { method: "PATCH", body: JSON.stringify(body) });
       toast.success(t("Firm details updated"));
       load();

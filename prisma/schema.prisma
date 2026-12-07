@@ -115,6 +115,7 @@ model Project {
   assignments      ProjectAssignment[]
   workbookEntries  DailyWorkbookEntry[]
   broadcastTasks   BroadcastTask[]
+  vendorProjects   VendorProject[]
 }
 
 model ProjectSite {
@@ -190,13 +191,26 @@ model Document {
 
 // ============ MASTERS ============
 
+/**
+ * Material library. firmId = null rows are the shared prebuilt catalogue that
+ * every firm sees read-only; firms add their own entries (isCustom = true)
+ * from the Requirements & Masters panel when a prebuilt item is missing.
+ */
 model MaterialMaster {
-  id           String  @id @default(cuid())
-  name         String
-  category     String
-  primaryUom   String
-  secondaryUom String?
-  hsnCode      String?
+  id            String   @id @default(cuid())
+  name          String
+  category      String
+  primaryUom    String
+  secondaryUom  String?
+  hsnCode       String?
+  weightPerUnit Float? // weight of ONE primaryUom, e.g. 50 (kg per bag)
+  weightUnit    String? // kg | ton | g
+  firmId        String?  // null = shared prebuilt library, else firm-owned
+  isCustom      Boolean  @default(false)
+  createdById   String?
+  createdAt     DateTime @default(now())
+
+  @@index([firmId, name])
 }
 
 model LaborCategoryMaster {
@@ -205,11 +219,58 @@ model LaborCategoryMaster {
   subCategory String?
 }
 
+/**
+ * Machinery library. type = machinery class (Excavator, Transit Mixer...);
+ * name = the specific machine model when the admin registers one
+ * (e.g. "JCB 3DX"). firmId = null rows are shared prebuilt types.
+ */
 model MachineryMaster {
-  id             String @id @default(cuid())
+  id             String   @id @default(cuid())
   type           String
+  name           String?
   examples       String?
-  avgFuelPerHour Float  @default(0)
+  avgFuelPerHour Float    @default(0)
+  firmId         String?  // null = shared prebuilt library, else firm-owned
+  isCustom       Boolean  @default(false)
+  createdById    String?
+  createdAt      DateTime @default(now())
+
+  @@index([firmId, type])
+}
+
+/**
+ * Sourcing rule set by the admin: which material is picked from which vendor.
+ * projectId = null means the rule applies firm-wide; otherwise it is scoped to
+ * one project. materialName / vendorName are free text so fully custom pairs
+ * (no prebuilt master entry) are allowed.
+ */
+model MaterialSource {
+  id           String   @id @default(cuid())
+  firmId       String
+  projectId    String? // null = firm-wide rule
+  materialName String
+  vendorId     String?
+  vendorName   String
+  notes        String?
+  active       Boolean  @default(true)
+  createdById  String
+  createdAt    DateTime @default(now())
+
+  @@index([firmId, materialName])
+}
+
+/** Projects a vendor partner supplies to (admin sets this per vendor account). */
+model VendorProject {
+  id        String       @id @default(cuid())
+  firmId    String
+  vendorId  String
+  projectId String
+  createdAt DateTime     @default(now())
+  vendor    VendorMaster @relation(fields: [vendorId], references: [id])
+  project   Project      @relation(fields: [projectId], references: [id])
+
+  @@unique([vendorId, projectId])
+  @@index([firmId, projectId])
 }
 
 model VendorMaster {
@@ -217,6 +278,7 @@ model VendorMaster {
   firmId         String
   name           String
   category       String
+  active         Boolean  @default(true)
   gstin          String?
   pan            String?
   phone          String?
@@ -227,6 +289,7 @@ model VendorMaster {
   contactPerson  String?
   createdAt      DateTime @default(now())
   materialRequests MaterialRequest[]
+  vendorProjects   VendorProject[]
 }
 
 // ============ OPERATIONS ============

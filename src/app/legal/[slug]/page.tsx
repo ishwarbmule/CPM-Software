@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, HardHat } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/app/brand";
 import {
   COMPANY,
   LEGAL_SLUGS,
@@ -304,9 +305,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1000px] items-center gap-3 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-950 text-white">
-              <HardHat className="h-4 w-4" />
-            </span>
+            <BrandMark className="h-8 w-8" />
             <span className="font-semibold tracking-tight">DE-CPM</span>
           </Link>
           <Button asChild variant="ghost" size="sm" className="ml-auto gap-1.5">

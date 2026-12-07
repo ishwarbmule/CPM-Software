@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import {
-  HardHat,
   Bell,
   LogOut,
   Menu,
@@ -44,6 +43,8 @@ import {
   Recycle,
   UsersRound,
   Presentation,
+  PackageSearch,
+  UserCog,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -54,6 +55,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ShivAssistant } from "@/components/app/shiv-assistant";
+import { BrandMark } from "@/components/app/brand";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { LanguageSwitcher, useT } from "@/lib/i18n";
 
@@ -78,6 +80,7 @@ export type SectionId =
   | "milestones"
   | "subcontractors"
   | "project-team"
+  | "requirements"
   | "vendor-directory"
   | "purchase-orders"
   | "grn-matching"
@@ -110,6 +113,7 @@ export type SectionId =
   | "document-vault"
   | "alerts-notifications"
   | "team-users"
+  | "accounts"
   | "firm-settings";
 
 export type SidebarItem = {
@@ -155,6 +159,7 @@ export function navGroupsFor(taxType: "GST" | "NON_GST"): NavGroup[] {
         { section: "milestones", label: "Custom Milestone Tracker", icon: Layers },
         { section: "subcontractors", label: "Sub-Contractor Management", icon: Network },
         { section: "project-team", label: "Team & Project Assignment", icon: UsersRound },
+        { section: "requirements", label: "Requirements & Masters", icon: PackageSearch },
       ],
     },
     {
@@ -240,6 +245,7 @@ export function navGroupsFor(taxType: "GST" | "NON_GST"): NavGroup[] {
       label: "Settings",
       items: [
         { section: "team-users", label: "Users, Roles & Permissions", icon: Users },
+        { section: "accounts", label: "All Accounts & Logins", icon: UserCog },
         { section: "firm-settings", label: "Firm Profile & Preferences", icon: Settings },
       ],
     },
@@ -260,6 +266,7 @@ export const PROJECT_SECTIONS: ReadonlySet<string> = new Set([
   "milestones",
   "subcontractors",
   "project-team",
+  "requirements",
   "purchase-orders",
   "grn-matching",
   "vendor-invoices",
@@ -287,7 +294,7 @@ export function sectionsForRole(role: string): SectionId[] {
   const all = navGroupsFor("GST").flatMap((g) => g.items.map((i) => i.section));
   if (role === "CEO") return all;
   if (role === "FINANCE" || role === "AUDITOR") {
-    return all.filter((s) => s !== "team-users");
+    return all.filter((s) => s !== "team-users" && s !== "accounts");
   }
   if (role === "MANAGER") {
     return [
@@ -305,6 +312,7 @@ export function sectionsForRole(role: string): SectionId[] {
       "milestones",
       "subcontractors",
       "project-team",
+      "requirements",
       "vendor-directory",
       "purchase-orders",
       "grn-matching",
@@ -331,6 +339,7 @@ export const SECTION_TITLES: Record<SectionId, string> = {
   milestones: "Custom Milestone Tracker",
   subcontractors: "Sub-Contractor Management",
   "project-team": "Team & Project Assignment",
+  requirements: "Requirements & Masters",
   "vendor-directory": "Vendor Master Directory",
   "purchase-orders": "Rate Contracts & POs",
   "grn-matching": "GRN & 3-Way Matching",
@@ -363,6 +372,7 @@ export const SECTION_TITLES: Record<SectionId, string> = {
   "document-vault": "Document Vault",
   "alerts-notifications": "Alerts & Notifications",
   "team-users": "Users, Roles & Permissions",
+  accounts: "All Accounts & Logins",
   "firm-settings": "Firm Profile & Preferences",
 };
 
@@ -591,7 +601,7 @@ export function AppShell({
                 </SheetTrigger>
                 <SheetContent side="left" className="p-0 w-72 overflow-y-auto">
                   <SheetTitle className="flex items-center gap-2 px-4 pt-4">
-                    <HardHat className="h-5 w-5 text-blue-700 dark:text-blue-300" /> DE-CPM
+                    <BrandMark className="h-6 w-6" /> DE-CPM
                   </SheetTitle>
                   {sidebarNav}
                 </SheetContent>
@@ -600,14 +610,14 @@ export function AppShell({
           )}
 
           <div className="flex items-center gap-2 min-w-0">
-            <div className="hidden md:flex h-8 w-8 items-center justify-center rounded-lg bg-blue-950 text-white shrink-0">
-              <HardHat className="h-4 w-4" />
-            </div>
+            <BrandMark className="hidden md:block h-8 w-8 shrink-0" />
             <FirmBadge firm={firm} />
           </div>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-            <LanguageSwitcher className="shrink-0 hidden min-[420px]:inline-flex" />
+            <div className="hidden min-[420px]:inline-flex shrink-0">
+              <LanguageSwitcher />
+            </div>
             <ThemeToggle className="shrink-0" />
             {(gate || !hideSidebar) && projectSelector}
             {/* Back to project selection (only when a project is active) */}

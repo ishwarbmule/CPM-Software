@@ -42,6 +42,7 @@ const CAT_LABELS: Record<string, string> = {
 };
 
 function TypeChip({ type }: { type: string }) {
+  const t = useT();
   const inflow = type === "INFLOW";
   return (
     <span

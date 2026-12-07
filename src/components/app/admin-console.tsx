@@ -15,7 +15,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ThemeToggle } from "@/components/app/theme-toggle";
+import { BrandMark } from "@/components/app/brand";
 import { TeamManager } from "@/components/app/admin/team-manager";
+import { RequirementsSection } from "@/components/app/sections/requirements";
 import { ProjectDetailsEditor } from "@/components/app/admin/project-details-editor";
 import { FirmSettingsSection } from "@/components/app/sections/firm-settings";
 import {
@@ -26,6 +28,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  PackageSearch,
   ShieldCheck,
   Truck,
   UserPlus,
@@ -35,7 +38,7 @@ import {
 import { toast } from "sonner";
 import { useT, LanguageSwitcher } from "@/lib/i18n";
 
-type TabId = "overview" | "team" | "vendors" | "firm" | "projects" | "security";
+type TabId = "overview" | "team" | "vendors" | "firm" | "projects" | "security" | "masters";
 
 type VendorAccountRow = {
   id: string;
@@ -85,6 +88,7 @@ export function AdminConsole({
     { id: "vendors", label: t("Vendor Access"), icon: Truck },
     { id: "firm", label: t("Firm Details"), icon: Building2 },
     { id: "projects", label: t("Project Details"), icon: FolderKanban },
+    { id: "masters", label: t("Masters & Requirements"), icon: PackageSearch },
     { id: "security", label: t("Security"), icon: ShieldCheck },
   ];
 
@@ -94,9 +98,7 @@ export function AdminConsole({
       <header className="border-b border-border bg-card sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="h-10 w-10 rounded-xl bg-blue-950 text-white flex items-center justify-center shrink-0">
-              <LayoutDashboard className="h-5 w-5" />
-            </div>
+            <BrandMark className="h-10 w-10 shrink-0" />
             <div className="min-w-0">
               <p className="font-semibold leading-tight truncate">
                 {t("Admin Panel")} <span className="text-muted-foreground font-normal">/ {firmName}</span>
@@ -146,6 +148,9 @@ export function AdminConsole({
         {tab === "vendors" && <VendorAccessPanel />}
         {tab === "firm" && <FirmSettingsSection session={session} projectId="" taxType={taxType as "GST" | "NON_GST"} />}
         {tab === "projects" && <ProjectDetailsEditor session={session} />}
+        {tab === "masters" && (
+          <RequirementsSection session={session} projectId="" taxType={taxType as "GST" | "NON_GST"} />
+        )}
         {tab === "security" && <SecurityTab userName={userName} onGoTab={setTab} />}
       </main>
 

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Users } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type AttendanceRow = {

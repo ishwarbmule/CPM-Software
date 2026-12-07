@@ -532,14 +532,14 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
           <div className="p-4 space-y-5">
             {/* template gallery */}
             <div className="grid sm:grid-cols-2 gap-2.5">
-              {visibleTemplates.map((t) => {
-                const Icon = TEMPLATE_ICONS[t.icon] ?? Presentation;
-                const selected = templateId === t.id;
+              {visibleTemplates.map((tpl) => {
+                const Icon = TEMPLATE_ICONS[tpl.icon] ?? Presentation;
+                const selected = templateId === tpl.id;
                 return (
                   <button
-                    key={t.id}
+                    key={tpl.id}
                     type="button"
-                    onClick={() => setTemplateId(t.id)}
+                    onClick={() => setTemplateId(tpl.id)}
                     className={`text-left rounded-xl border p-3.5 transition-colors ${
                       selected
                         ? "border-primary ring-1 ring-primary bg-accent"
@@ -548,13 +548,13 @@ export function ProjectPptSection({ session, projectId }: SectionProps) {
                   >
                     <div className="flex items-center gap-2 mb-1.5">
                       <Icon className={`h-4 w-4 ${selected ? "text-primary" : "text-muted-foreground"}`} />
-                      <p className="text-sm font-semibold text-foreground">{t(t.name)}</p>
+                      <p className="text-sm font-semibold text-foreground">{t(tpl.name)}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{t(t.tagline)}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{t(tpl.tagline)}</p>
                     <div className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground/80">
-                      <span>{t(t.slideEstimate)}</span>
+                      <span>{t(tpl.slideEstimate)}</span>
                       <span>·</span>
-                      <span className="truncate">{t(t.forWhom)}</span>
+                      <span className="truncate">{t(tpl.forWhom)}</span>
                     </div>
                   </button>
                 );

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
-import { err, handleError, requireAuth } from "@/lib/server";
+import { err, handleError, requireAuth, HttpError } from "@/lib/server";
 import { getVendorAuth } from "@/lib/vendor-server";
 
 export const dynamic = "force-dynamic";

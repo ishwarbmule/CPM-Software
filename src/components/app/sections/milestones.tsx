@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from "@/components/app/shell";
 import { CalendarDays, Layers } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/lib/i18n";
 import { Field, Workbench, type SectionProps } from "./workbench";
 
 type MilestoneRow = {

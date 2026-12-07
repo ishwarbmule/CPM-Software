@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
-    type SumRow = { projectId: string; _sum: Record<string, number | null>; _count: number };
+    type SumRow = { projectId: string; _sum: Record<string, number | null>; _count?: number };
     const mapOf = <T extends SumRow>(rows: T[]) => new Map(rows.map((r) => [r.projectId, r]));
     const invMap = mapOf(invoices);
     const vInvMap = mapOf(vendorInvoices);
@@ -90,7 +90,8 @@ export async function GET(req: NextRequest) {
     const incomeCat = new Map<string, number>();
     for (const row of ledger) {
       const amount = row._sum.amount ?? 0;
-      const acc = ledgerByProject.get(row.projectId) ?? { income: 0, expense: 0 };
+      const pid = row.projectId as string;
+      const acc = ledgerByProject.get(pid) ?? { income: 0, expense: 0 };
       if (row.type === "INCOME") {
         acc.income += amount;
         incomeCat.set(row.category, (incomeCat.get(row.category) ?? 0) + amount);
@@ -98,7 +99,7 @@ export async function GET(req: NextRequest) {
         acc.expense += amount;
         expenseCat.set(row.category, (expenseCat.get(row.category) ?? 0) + amount);
       }
-      ledgerByProject.set(row.projectId, acc);
+      ledgerByProject.set(pid, acc);
     }
 
     const perProject = selected.map((p) => {

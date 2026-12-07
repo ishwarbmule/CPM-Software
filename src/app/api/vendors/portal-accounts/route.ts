@@ -20,7 +20,7 @@ export async function GET() {
       where: { firmId: auth.firm.id },
       orderBy: { name: "asc" },
       select: {
-        id: true, name: true, category: true, phone: true, contactPerson: true,
+        id: true, name: true, category: true, phone: true, contactPerson: true, active: true,
         portalUsername: true, portalPassword: true, createdAt: true,
       },
     });
@@ -31,6 +31,7 @@ export async function GET() {
         category: v.category,
         phone: v.phone,
         contactPerson: v.contactPerson,
+        active: v.active,
         portalUsername: v.portalUsername,
         hasPortalAccess: !!v.portalUsername && !!v.portalPassword,
         createdAt: v.createdAt,

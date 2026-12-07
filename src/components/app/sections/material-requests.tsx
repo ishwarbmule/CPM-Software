@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiCallError, fmtDate, fmtDateTime, money } from "@/lib/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,6 +78,8 @@ type MaterialRequestRow = {
 
 type MaterialResponse = { requests: MaterialRequestRow[] };
 type VendorOption = { id: string; name: string; category: string };
+type MaterialMasterOption = { id: string; name: string; category: string; primaryUom: string; secondaryUom: string | null; weightPerUnit: number | null; weightUnit: string | null };
+type MaterialSourceOption = { id: string; projectId: string | null; materialName: string; vendorId: string | null; vendorName: string };
 
 const URGENCIES: Array<[string, string]> = [
   ["NORMAL", "Normal"],
@@ -224,6 +226,8 @@ export function MaterialRequestsSection({ session, projectId, isMirror }: Sectio
   const [data, setData] = useState<MaterialResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [vendors, setVendors] = useState<VendorOption[]>([]);
+  const [materialOptions, setMaterialOptions] = useState<MaterialMasterOption[]>([]);
+  const [sources, setSources] = useState<MaterialSourceOption[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [receiveFor, setReceiveFor] = useState<MaterialRequestRow | null>(null);
 
@@ -249,13 +253,38 @@ export function MaterialRequestsSection({ session, projectId, isMirror }: Sectio
     load();
   }, [load]);
 
-  // Vendor picker (CEO/MANAGER only): /api/vendors is restricted to admin-side roles.
+  // Vendor picker + masters (CEO/MANAGER only): /api/vendors is restricted to admin-side roles.
   useEffect(() => {
     if (!canEnter) return;
     api<{ vendors: VendorOption[] }>("/api/vendors")
       .then((d) => setVendors(d.vendors))
       .catch(() => setVendors([]));
+    api<{ materials: MaterialMasterOption[] }>("/api/masters/materials")
+      .then((d) => setMaterialOptions(d.materials))
+      .catch(() => setMaterialOptions([]));
+    api<{ sources: MaterialSourceOption[] }>("/api/material-sources")
+      .then((d) => setSources(d.sources))
+      .catch(() => setSources([]));
   }, [canEnter]);
+
+  // Library match: auto-fill the unit + weight hint when the typed material exists in the master library.
+  const matchedMaterial = useMemo(() => {
+    const q = materialName.trim().toLowerCase();
+    if (!q) return null;
+    return materialOptions.find((m) => m.name.toLowerCase() === q) ?? null;
+  }, [materialName, materialOptions]);
+
+  useEffect(() => {
+    if (matchedMaterial?.primaryUom) setUnit(matchedMaterial.primaryUom);
+  }, [matchedMaterial]);
+
+  // Sourcing rule match: project rules win over firm-wide rules.
+  const suggestedSource = useMemo(() => {
+    const q = materialName.trim().toLowerCase();
+    if (!q) return null;
+    const hits = sources.filter((s) => s.materialName.toLowerCase() === q);
+    return hits.find((s) => s.projectId === projectId) ?? hits.find((s) => s.projectId === null) ?? null;
+  }, [materialName, sources, projectId]);
 
   async function submitRequest() {
     setBusy(true);
@@ -335,12 +364,31 @@ export function MaterialRequestsSection({ session, projectId, isMirror }: Sectio
           </div>
         ) : canEnter ? (
           <div className="space-y-4">
-            <Field label={t("Material")}>
+            <Field
+              label={t("Material")}
+              hint={
+                matchedMaterial?.weightPerUnit != null
+                  ? t("{w} {u} per {unit} - as per the material library")
+                      .replace("{w}", String(matchedMaterial.weightPerUnit))
+                      .replace("{u}", matchedMaterial.weightUnit ?? "kg")
+                      .replace("{unit}", matchedMaterial.primaryUom)
+                  : t("Pick from the library or type any custom material.")
+              }
+            >
               <Input
                 value={materialName}
                 onChange={(e) => setMaterialName(e.target.value)}
                 placeholder={t("e.g. Cement OPC 53")}
+                list="decpm-request-materials"
+                autoComplete="off"
               />
+              <datalist id="decpm-request-materials">
+                {materialOptions.map((m) => (
+                  <option key={m.id} value={m.name}>
+                    {m.category} · {m.primaryUom}
+                  </option>
+                ))}
+              </datalist>
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t("Quantity")}>
@@ -396,6 +444,29 @@ export function MaterialRequestsSection({ session, projectId, isMirror }: Sectio
                   ))}
                 </SelectContent>
               </Select>
+              {suggestedSource && !vendorId && (
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2">
+                  <p className="text-[11px] text-sky-700 dark:text-sky-300">
+                    <span className="font-semibold">{t("Sourcing rule:")}</span>{" "}
+                    {t("{material} is picked from {vendor}")
+                      .replace("{material}", suggestedSource.materialName)
+                      .replace("{vendor}", suggestedSource.vendorName)}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 shrink-0"
+                    onClick={() => {
+                      const match = vendors.find((v) => v.id === suggestedSource.vendorId);
+                      if (match) setVendorId(match.id);
+                    }}
+                    disabled={!suggestedSource.vendorId || !vendors.some((v) => v.id === suggestedSource.vendorId)}
+                  >
+                    {t("Use this vendor")}
+                  </Button>
+                </div>
+              )}
             </Field>
             <Field label={t("Remark (optional)")}>
               <Textarea

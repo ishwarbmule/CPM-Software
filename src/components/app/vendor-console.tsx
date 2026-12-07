@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/app/theme-toggle";
+import { BrandMark } from "@/components/app/brand";
 import { useT, LanguageSwitcher } from "@/lib/i18n";
 
 // ============ Vendor partner API helper (cookie + bearer, same error shape as api()) ============
@@ -450,9 +451,7 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
       <header className="sticky top-0 z-20 bg-card border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Truck className="h-5 w-5" />
-            </div>
+            <BrandMark className="h-9 w-9 shrink-0" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground truncate">{vendor.name}</p>
               <p className="text-[11px] text-muted-foreground">{t("Vendor Partner App")}</p>

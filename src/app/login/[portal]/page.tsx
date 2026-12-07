@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BrandMark } from "@/components/app/brand";
 import { useRouter } from "next/navigation";
 import { api, type Session } from "@/lib/client";
 import { LoginView, resolvePortal } from "@/components/app/login-view";
@@ -38,7 +39,7 @@ export default function FocusedLoginPage({ params }: { params: Promise<{ portal:
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-muted">
         <div className="animate-pulse flex flex-col items-center gap-3">
-          <div className="h-12 w-12 rounded-xl bg-muted-foreground/20" />
+          <BrandMark className="h-12 w-12" />
         </div>
       </div>
     );

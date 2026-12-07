@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect } from "react";
+import { BrandMark } from "@/components/app/brand";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, type Session } from "@/lib/client";
 import { LoginView } from "@/components/app/login-view";
@@ -35,7 +36,7 @@ export default function LoginPage() {
       fallback={
         <div className="min-h-[100dvh] flex items-center justify-center bg-muted">
           <div className="animate-pulse flex flex-col items-center gap-3">
-            <div className="h-12 w-12 rounded-xl bg-muted-foreground/20" />
+            <BrandMark className="h-12 w-12" />
           </div>
         </div>
       }

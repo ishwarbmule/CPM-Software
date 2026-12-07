@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { BrandMark } from "@/components/app/brand";
 import { api, compactMoney, fmtDate, money, type Session } from "@/lib/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -143,7 +144,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-background">
         <div className="animate-pulse flex flex-col items-center gap-3">
-          <div className="h-12 w-12 rounded-xl bg-muted-foreground/20" />
+          <BrandMark className="h-12 w-12" />
           <p className="text-sm text-muted-foreground">{t("Loading monetary analysis...")}</p>
         </div>
       </div>
@@ -156,9 +157,7 @@ export function AnalystConsole({ session, onSignOut }: { session: Session; onSig
       <header className="border-b border-border bg-card sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="h-10 w-10 rounded-xl bg-blue-950 text-white flex items-center justify-center shrink-0">
-              <LineChart className="h-5 w-5" />
-            </div>
+            <BrandMark className="h-10 w-10 shrink-0" />
             <div className="min-w-0">
               <p className="font-semibold leading-tight truncate">
                 {t("Reports & Analysis")} <span className="text-muted-foreground font-normal">/ {firmName}</span>

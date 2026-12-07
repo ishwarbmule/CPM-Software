@@ -19,9 +19,6 @@ export const metadata: Metadata = {
   title: "DE-CPM | Construction Project Management",
   description:
     "Dual-firm construction project management: projects, BOQ, labor hazri, machinery, petty cash, approvals, billing and compliance for Indian construction firms.",
-  icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
-  },
 };
 
 export const viewport: Viewport = {

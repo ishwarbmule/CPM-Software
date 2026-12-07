@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { BrandMark } from "@/components/app/brand";
 import { useRouter } from "next/navigation";
 import { api, clearStoredToken, type Session } from "@/lib/client";
 import { AppShell, SECTION_TITLES, sectionsForRole, type SectionId, type ProjectRef } from "@/components/app/shell";
@@ -49,6 +50,8 @@ import { EmiCalendarSection } from "@/components/app/sections/emi-calendar";
 import { ReportsCenterSection } from "@/components/app/sections/reports-center";
 import { ProjectPptSection } from "@/components/app/sections/project-ppt";
 import { TeamUsersSection } from "@/components/app/sections/team-users";
+import { RequirementsSection } from "@/components/app/sections/requirements";
+import { AccountsSection } from "@/components/app/sections/accounts";
 import { FirmSettingsSection } from "@/components/app/sections/firm-settings";
 import { AdminConsole } from "@/components/app/admin-console";
 import { AnalystConsole } from "@/components/app/analyst-console";
@@ -136,7 +139,7 @@ export default function AppWorkspace() {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-muted">
         <div className="animate-pulse flex flex-col items-center gap-3">
-          <div className="h-12 w-12 rounded-xl bg-muted-foreground/20" />
+          <BrandMark className="h-12 w-12" />
           <p className="text-sm text-muted-foreground">{t("Loading DE-CPM...")}</p>
         </div>
       </div>
@@ -151,7 +154,7 @@ export default function AppWorkspace() {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-muted">
         <div className="animate-pulse flex flex-col items-center gap-3">
-          <div className="h-12 w-12 rounded-xl bg-muted-foreground/20" />
+          <BrandMark className="h-12 w-12" />
           <p className="text-sm text-muted-foreground">{t("Loading DE-CPM...")}</p>
         </div>
       </div>
@@ -331,6 +334,8 @@ export default function AppWorkspace() {
         return <SubcontractorsSection {...shared} />;
       case "project-team":
         return <ProjectTeamSection {...shared} />;
+      case "requirements":
+        return <RequirementsSection {...shared} />;
       // Procurement
       case "vendor-directory":
         return <VendorDirectorySection {...shared} />;
@@ -406,6 +411,14 @@ export default function AppWorkspace() {
         ) : (
           <p className="text-sm text-muted-foreground bg-card rounded-lg border border-border px-4 py-6 text-center">
             {t("Team management is available to the CEO only.")}
+          </p>
+        );
+      case "accounts":
+        return role === "CEO" ? (
+          <AccountsSection {...shared} />
+        ) : (
+          <p className="text-sm text-muted-foreground bg-card rounded-lg border border-border px-4 py-6 text-center">
+            {t("Account management is available to the CEO only.")}
           </p>
         );
       case "firm-settings":
