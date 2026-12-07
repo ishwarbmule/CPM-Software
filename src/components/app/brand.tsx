@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * DE-CPM brand tile: the wordmark set in two stacked stencil lines, DE over
- * CPM, with the amber foundation line. Used as the app-wide logo in headers,
+ * CPM, with the sky-blue foundation line. Used as the app-wide logo in headers,
  * login screens, sidebars and loading states so every portal carries the
  * same hand-set identity.
  */

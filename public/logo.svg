@@ -4,7 +4,7 @@
     with a 13-unit stroke, cut with a stencil gap on every stem - the way
     site names are painted on crates and shutters. The hyphen is an I-beam.
   -->
-  <g transform="translate(6,6)" fill="#1B1917">
+  <g transform="translate(6,6)" fill="#1E40AF">
     <!-- D -->
     <rect x="0" y="0" width="13" height="26"/>
     <rect x="0" y="32" width="13" height="32"/>
@@ -20,7 +20,7 @@
       <rect x="13" y="51" width="31" height="13"/>
     </g>
     <!-- I-beam hyphen -->
-    <g transform="translate(118,25.5)" fill="#F59E0B">
+    <g transform="translate(118,25.5)" fill="#38BDF8">
       <rect x="0" y="0" width="30" height="3.5"/>
       <rect x="11.5" y="3.5" width="7" height="6"/>
       <rect x="0" y="9.5" width="30" height="3.5"/>

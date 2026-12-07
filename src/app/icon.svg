@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DE-CPM">
   <!--
-    DE-CPM brand tile. The wordmark set in two stacked lines on a charcoal
-    plate, DE over CPM, with the amber foundation line underneath - drawn
+    DE-CPM brand tile. The wordmark set in two stacked lines on a deep-blue
+    plate, DE over CPM, with the sky-blue foundation line underneath - drawn
     letter by letter, not typed, so it renders identically everywhere.
   -->
-  <rect width="64" height="64" rx="14" fill="#1B1917"/>
+  <rect width="64" height="64" rx="14" fill="#1E40AF"/>
   <!-- DE -->
-  <g fill="#FBBF24" transform="translate(18.75,14)">
+  <g fill="#38BDF8" transform="translate(18.75,14)">
     <rect x="0" y="0" width="3.25" height="6.5"/>
     <rect x="0" y="8" width="3.25" height="8"/>
     <rect x="3.25" y="0" width="6" height="3.25"/>
@@ -43,5 +43,5 @@
     </g>
   </g>
   <!-- foundation line, set to the CPM width -->
-  <rect x="10" y="54.5" width="44" height="2.5" rx="1.25" fill="#F59E0B"/>
+  <rect x="10" y="54.5" width="44" height="2.5" rx="1.25" fill="#38BDF8"/>
 </svg>
