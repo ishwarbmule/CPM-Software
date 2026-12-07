@@ -1,12 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 64" role="img" aria-label="DE-CPM">
-  <!-- DE-CPM horizontal lockup for light backgrounds -->
-  <g transform="translate(0,0)">
-    <rect width="64" height="64" rx="14" fill="#1B1917"/>
-    <rect x="24" y="17" width="16" height="7" rx="1.5" fill="#F59E0B"/>
-    <rect x="19" y="28" width="26" height="7" rx="1.5" fill="#FBBF24"/>
-    <rect x="14" y="39" width="36" height="7" rx="1.5" fill="#F59E0B"/>
-    <rect x="14" y="50" width="36" height="2.5" rx="1.25" fill="#FFFFFF" opacity="0.92"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 92" role="img" aria-label="DE-CPM">
+  <!--
+    DE-CPM wordmark. Hand-set squared letterforms drawn on a 64-unit cap grid
+    with a 13-unit stroke, cut with a stencil gap on every stem - the way
+    site names are painted on crates and shutters. The hyphen is an I-beam.
+  -->
+  <g transform="translate(6,6)" fill="#1B1917">
+    <!-- D -->
+    <rect x="0" y="0" width="13" height="26"/>
+    <rect x="0" y="32" width="13" height="32"/>
+    <rect x="13" y="0" width="24" height="13"/>
+    <rect x="13" y="51" width="24" height="13"/>
+    <rect x="37" y="0" width="13" height="64"/>
+    <!-- E -->
+    <g transform="translate(62,0)">
+      <rect x="0" y="0" width="13" height="26"/>
+      <rect x="0" y="32" width="13" height="32"/>
+      <rect x="13" y="0" width="31" height="13"/>
+      <rect x="13" y="25.5" width="26" height="13"/>
+      <rect x="13" y="51" width="31" height="13"/>
+    </g>
+    <!-- I-beam hyphen -->
+    <g transform="translate(118,25.5)" fill="#F59E0B">
+      <rect x="0" y="0" width="30" height="3.5"/>
+      <rect x="11.5" y="3.5" width="7" height="6"/>
+      <rect x="0" y="9.5" width="30" height="3.5"/>
+    </g>
+    <!-- C -->
+    <g transform="translate(160,0)">
+      <rect x="0" y="0" width="13" height="26"/>
+      <rect x="0" y="32" width="13" height="32"/>
+      <rect x="13" y="0" width="37" height="13"/>
+      <rect x="13" y="51" width="37" height="13"/>
+    </g>
+    <!-- P -->
+    <g transform="translate(222,0)">
+      <rect x="0" y="0" width="13" height="26"/>
+      <rect x="0" y="32" width="13" height="32"/>
+      <rect x="13" y="0" width="20" height="13"/>
+      <rect x="33" y="0" width="13" height="36"/>
+      <rect x="13" y="23" width="20" height="13"/>
+    </g>
+    <!-- M -->
+    <g transform="translate(280,0)">
+      <rect x="0" y="0" width="13" height="26"/>
+      <rect x="0" y="32" width="13" height="32"/>
+      <rect x="43" y="0" width="13" height="26"/>
+      <rect x="43" y="32" width="13" height="32"/>
+      <rect x="13" y="0" width="30" height="13"/>
+      <rect x="21.5" y="13" width="13" height="23"/>
+    </g>
   </g>
-  <text x="78" y="36" font-family="Arial, Helvetica, 'Segoe UI', sans-serif" font-size="26" font-weight="700" letter-spacing="0.5" fill="#1B1917">DE-CPM</text>
-  <text x="79" y="52" font-family="Arial, Helvetica, 'Segoe UI', sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.6" fill="#6B7280">CONSTRUCTION PROJECT MANAGEMENT</text>
+  <text x="6" y="88" font-family="Arial, Helvetica, 'Segoe UI', sans-serif" font-size="9.5" font-weight="600" fill="#6B7280" textLength="336" lengthAdjust="spacing">CONSTRUCTION PROJECT MANAGEMENT</text>
 </svg>

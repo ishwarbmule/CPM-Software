@@ -1,10 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DE-CPM">
-  <!-- DE-CPM brand mark: setback building rising over a foundation line -->
+  <!--
+    DE-CPM brand tile. The wordmark set in two stacked lines on a charcoal
+    plate, DE over CPM, with the amber foundation line underneath - drawn
+    letter by letter, not typed, so it renders identically everywhere.
+  -->
   <rect width="64" height="64" rx="14" fill="#1B1917"/>
-  <!-- building slabs (setback floors) -->
-  <rect x="24" y="17" width="16" height="7" rx="1.5" fill="#F59E0B"/>
-  <rect x="19" y="28" width="26" height="7" rx="1.5" fill="#FBBF24"/>
-  <rect x="14" y="39" width="36" height="7" rx="1.5" fill="#F59E0B"/>
-  <!-- foundation line -->
-  <rect x="14" y="50" width="36" height="2.5" rx="1.25" fill="#FFFFFF" opacity="0.92"/>
+  <!-- DE -->
+  <g fill="#FBBF24" transform="translate(18.75,14)">
+    <rect x="0" y="0" width="3.25" height="6.5"/>
+    <rect x="0" y="8" width="3.25" height="8"/>
+    <rect x="3.25" y="0" width="6" height="3.25"/>
+    <rect x="3.25" y="12.75" width="6" height="3.25"/>
+    <rect x="9.25" y="0" width="3.25" height="16"/>
+    <g transform="translate(15.5,0)">
+      <rect x="0" y="0" width="3.25" height="6.5"/>
+      <rect x="0" y="8" width="3.25" height="8"/>
+      <rect x="3.25" y="0" width="7.75" height="3.25"/>
+      <rect x="3.25" y="6.375" width="6.5" height="3.25"/>
+      <rect x="3.25" y="12.75" width="7.75" height="3.25"/>
+    </g>
+  </g>
+  <!-- CPM -->
+  <g fill="#FFFFFF" transform="translate(10,34)">
+    <rect x="0" y="0" width="3.25" height="6.5"/>
+    <rect x="0" y="8" width="3.25" height="8"/>
+    <rect x="3.25" y="0" width="9.25" height="3.25"/>
+    <rect x="3.25" y="12.75" width="9.25" height="3.25"/>
+    <g transform="translate(15.5,0)">
+      <rect x="0" y="0" width="3.25" height="6.5"/>
+      <rect x="0" y="8" width="3.25" height="8"/>
+      <rect x="3.25" y="0" width="5" height="3.25"/>
+      <rect x="8.25" y="0" width="3.25" height="9"/>
+      <rect x="3.25" y="5.75" width="5" height="3.25"/>
+    </g>
+    <g transform="translate(30,0)">
+      <rect x="0" y="0" width="3.25" height="6.5"/>
+      <rect x="0" y="8" width="3.25" height="8"/>
+      <rect x="10.75" y="0" width="3.25" height="6.5"/>
+      <rect x="10.75" y="8" width="3.25" height="8"/>
+      <rect x="3.25" y="0" width="7.5" height="3.25"/>
+      <rect x="5.375" y="3.25" width="3.25" height="5.75"/>
+    </g>
+  </g>
+  <!-- foundation line, set to the CPM width -->
+  <rect x="10" y="54.5" width="44" height="2.5" rx="1.25" fill="#F59E0B"/>
 </svg>

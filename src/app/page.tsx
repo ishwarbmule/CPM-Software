@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/app/brand";
+import { AppShowcase } from "@/components/landing/app-showcase";
 import {
   ArrowRight,
   BadgeCheck,
@@ -216,6 +217,7 @@ export default function LandingPage() {
             {[
               ["Features", "#features"],
               ["Material flow", "#flow"],
+              ["Team apps", "#apps"],
               ["Every team", "#portals"],
               ["Pricing", "#pricing"],
               ["FAQ", "#faq"],
@@ -523,8 +525,11 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* ---------------------------------------------------------- TEAM APPS (mobile mockups) */}
+        <AppShowcase />
+
         {/* ---------------------------------------------------------- PRICING */}
-        <section id="pricing" className="border-b border-border bg-muted/40">
+        <section id="pricing" className="border-b border-border">
           <div className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:py-24">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Pricing, plain and final</h2>
             <p className="mt-3 max-w-[65ch] text-muted-foreground">
@@ -633,7 +638,7 @@ export default function LandingPage() {
         </section>
 
         {/* ---------------------------------------------------------- FAQ */}
-        <section id="faq" className="border-b border-border">
+        <section id="faq" className="border-b border-border bg-muted/40">
           <div className="mx-auto max-w-[900px] px-4 py-16 sm:px-6 lg:py-24">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Frequently asked questions</h2>
             <Accordion type="single" collapsible className="mt-8">
