@@ -5,6 +5,13 @@ import { api, ApiCallError, fmtDate } from "@/lib/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Building2, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n";
@@ -159,19 +166,19 @@ export function MaterialSources({ projectId, canEdit }: { projectId?: string | n
                   </Button>
                 </div>
                 {vendorMode === "directory" ? (
-                  <select
-                    value={vendorId}
-                    onChange={(e) => setVendorId(e.target.value)}
-                    aria-label={t("Vendor")}
-                    className="mt-2 h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                  >
-                    <option value="">{t("Pick a vendor")}</option>
-                    {vendors.map((v) => (
-                      <option key={v.id} value={v.id} disabled={v.active === false}>
-                        {v.name}{v.active === false ? ` (${t("deactivated")})` : ""}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={vendorId} onValueChange={(v) => setVendorId(v === "none" ? "" : v)}>
+                    <SelectTrigger className="mt-2 w-full" aria-label={t("Vendor")}>
+                      <SelectValue placeholder={t("Pick a vendor")} />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      <SelectItem value="none">{t("Pick a vendor")}</SelectItem>
+                      {vendors.map((v) => (
+                        <SelectItem key={v.id} value={v.id} disabled={v.active === false}>
+                          {v.name}{v.active === false ? ` (${t("deactivated")})` : ""}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 ) : (
                   <Input
                     value={customVendor}
@@ -183,17 +190,17 @@ export function MaterialSources({ projectId, canEdit }: { projectId?: string | n
               </Field>
 
               <Field label={t("Applies to")} hint={t("Firm-wide rules apply to every project unless a project rule exists.")}>
-                <select
-                  value={scope}
-                  onChange={(e) => setScope(e.target.value)}
-                  aria-label={t("Applies to")}
-                  className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                >
-                  <option value="FIRM">{t("All projects (firm-wide)")}</option>
-                  {projects.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
+                <Select value={scope} onValueChange={setScope}>
+                  <SelectTrigger className="w-full" aria-label={t("Applies to")}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    <SelectItem value="FIRM">{t("All projects (firm-wide)")}</SelectItem>
+                    {projects.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
 
               <Field label={t("Note (optional)")} hint={t("e.g. Best rate as per March quotation.")}>

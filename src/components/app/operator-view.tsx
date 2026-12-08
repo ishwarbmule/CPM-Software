@@ -9,8 +9,10 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Mic, Play, Pause, OctagonAlert, Fuel, Wrench, Camera, CheckCircle2, Users, ChevronDown, Clock, ClipboardList } from "lucide-react";
+import { Mic, Play, Pause, OctagonAlert, Fuel, Wrench, Camera, CheckCircle2, Users, ChevronDown, Clock, ClipboardList, House, BookOpen } from "lucide-react";
 import { StatusBadge } from "@/components/app/shell";
+import { BottomTabBar } from "@/components/app/bottom-tabs";
+import { PortalManifest } from "@/components/app/pwa";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n";
 
@@ -43,6 +45,7 @@ export function OperatorView({ userName }: { userName: string }) {
   const [selectedId, setSelectedId] = useState<string>("");
   const [tick, setTick] = useState(0);
   const [dialog, setDialog] = useState<"diesel" | "breakdown" | "fuelreq" | null>(null);
+  const [tab, setTab] = useState<"shift" | "tasks" | "logbook">("shift");
   const t = useT();
 
   const load = useCallback(async () => {
@@ -98,7 +101,9 @@ export function OperatorView({ userName }: { userName: string }) {
   const shiftRunning = isActive || isPaused;
 
   return (
-    <div className="max-w-md mx-auto space-y-5">
+    <div className="max-w-md mx-auto space-y-5 pb-28">
+      <PortalManifest portal="operator" />
+      {tab === "shift" && (<>
       {/* Machine header */}
       <div className="bg-blue-950 text-white rounded-xl p-4">
         <div className="flex items-center justify-between">
@@ -196,16 +201,27 @@ export function OperatorView({ userName }: { userName: string }) {
           <p className="text-foreground">&ldquo;{log.voiceNoteText}&rdquo;</p>
         </div>
       )}
+      </>) }
 
       {/* Tasks broadcast to me by the site office */}
-      <OperatorTasks />
+      {tab === "tasks" && <OperatorTasks />}
 
       {/* Daily workbook */}
-      <OperatorWorkbook />
+      {tab === "logbook" && <OperatorWorkbook />}
 
       {dialog === "diesel" && null}
       {dialog === "fuelreq" && <FuelRequestDialog onClose={() => setDialog(null)} onSubmit={action} />}
       {dialog === "breakdown" && <BreakdownDialog onClose={() => { setDialog(null); load(); }} onSubmit={action} />}
+
+      <BottomTabBar
+        tabs={[
+          { key: "shift", label: "Shift", icon: Play },
+          { key: "tasks", label: "Tasks", icon: ClipboardList },
+          { key: "logbook", label: "Logbook", icon: BookOpen },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
     </div>
   );
 }

@@ -56,6 +56,8 @@ import {
 } from "@/components/ui/select";
 import { ShivAssistant } from "@/components/app/shiv-assistant";
 import { BrandMark } from "@/components/app/brand";
+import { BottomTabBar } from "@/components/app/bottom-tabs";
+import { PortalManifest } from "@/components/app/pwa";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { LanguageSwitcher, useT } from "@/lib/i18n";
 
@@ -112,7 +114,6 @@ export type SectionId =
   | "project-ppt"
   | "document-vault"
   | "alerts-notifications"
-  | "team-users"
   | "accounts"
   | "firm-settings";
 
@@ -148,18 +149,6 @@ export function navGroupsFor(taxType: "GST" | "NON_GST"): NavGroup[] {
         { section: "labor-attendance", label: "Labor & Mistri Hazri", icon: Users },
         { section: "machinery-logbook", label: "Machinery Logbook", icon: HardDrive },
         { section: "site-petty-cash", label: "Site Petty Cash", icon: Wallet },
-      ],
-    },
-    {
-      label: "Projects",
-      items: [
-        { section: "project-hub", label: "Project Hub", icon: FolderKanban },
-        { section: "new-project", label: "New Project", icon: FilePlus2 },
-        { section: "site-progress", label: "Site Progress & Photos", icon: MapPin },
-        { section: "milestones", label: "Custom Milestone Tracker", icon: Layers },
-        { section: "subcontractors", label: "Sub-Contractor Management", icon: Network },
-        { section: "project-team", label: "Team & Project Assignment", icon: UsersRound },
-        { section: "requirements", label: "Requirements & Masters", icon: PackageSearch },
       ],
     },
     {
@@ -242,9 +231,20 @@ export function navGroupsFor(taxType: "GST" | "NON_GST"): NavGroup[] {
       ],
     },
     {
+      label: "Projects",
+      items: [
+        { section: "project-hub", label: "Project Hub", icon: FolderKanban },
+        { section: "new-project", label: "New Project", icon: FilePlus2 },
+        { section: "site-progress", label: "Site Progress & Photos", icon: MapPin },
+        { section: "milestones", label: "Custom Milestone Tracker", icon: Layers },
+        { section: "subcontractors", label: "Sub-Contractor Management", icon: Network },
+        { section: "project-team", label: "Team & Project Assignment", icon: UsersRound },
+        { section: "requirements", label: "Requirements & Masters", icon: PackageSearch },
+      ],
+    },
+    {
       label: "Settings",
       items: [
-        { section: "team-users", label: "Users, Roles & Permissions", icon: Users },
         { section: "accounts", label: "All Accounts & Logins", icon: UserCog },
         { section: "firm-settings", label: "Firm Profile & Preferences", icon: Settings },
       ],
@@ -294,7 +294,7 @@ export function sectionsForRole(role: string): SectionId[] {
   const all = navGroupsFor("GST").flatMap((g) => g.items.map((i) => i.section));
   if (role === "CEO") return all;
   if (role === "FINANCE" || role === "AUDITOR") {
-    return all.filter((s) => s !== "team-users" && s !== "accounts");
+    return all.filter((s) => s !== "accounts");
   }
   if (role === "MANAGER") {
     return [
@@ -371,7 +371,6 @@ export const SECTION_TITLES: Record<SectionId, string> = {
   "project-ppt": "Project Report PPTs",
   "document-vault": "Document Vault",
   "alerts-notifications": "Alerts & Notifications",
-  "team-users": "Users, Roles & Permissions",
   accounts: "All Accounts & Logins",
   "firm-settings": "Firm Profile & Preferences",
 };
@@ -461,6 +460,8 @@ export function AppShell({
   allowedSections,
   gate,
   onExitProject,
+  mobileTabs,
+  portalKey,
   children,
 }: {
   session: Session;
@@ -478,6 +479,10 @@ export function AppShell({
   gate?: boolean;
   /** Header button that returns to the project-selection screen. */
   onExitProject?: () => void;
+  /** Phone app chrome: bottom tabs shown on small screens (desktop keeps the sidebar). */
+  mobileTabs?: Array<{ section: SectionId; label: string; icon: React.ComponentType<{ className?: string }> }>;
+  /** Portal key for the installed-app manifest (per-team app identity). */
+  portalKey?: string;
   children: React.ReactNode;
 }) {
   const t = useT();
@@ -691,7 +696,7 @@ export function AppShell({
         )}
 
         {/* Content */}
-        <main className="flex-1 min-w-0 px-4 sm:px-6 py-6">
+        <main className={mobileTabs ? "flex-1 min-w-0 px-4 sm:px-6 py-6 pb-28 md:pb-6" : "flex-1 min-w-0 px-4 sm:px-6 py-6"}>
           <div className="max-w-6xl mx-auto">
             {!gate && (
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-6">
@@ -709,7 +714,7 @@ export function AppShell({
       </div>
 
       {/* Sticky footer */}
-      <footer className="mt-auto border-t border-border bg-card px-4 sm:px-6 py-2.5 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+      <footer className="mt-auto border-t border-border bg-card px-4 sm:px-6 py-2.5 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2 mb-14 md:mb-0">
         <span>{t("DE-CPM — firm login, project selection, one command center. All actions are audit-logged.")}</span>
         <span className="flex items-center gap-3">
           <span className="flex items-center gap-1">
@@ -717,6 +722,9 @@ export function AppShell({
           </span>
         </span>
       </footer>
+
+      {/* Per-portal app identity when this shell hosts a team app */}
+      <PortalManifest portal={portalKey ?? "app"} />
 
       {/* Shiv AI drawer (right side) */}
       <ShivAssistant
@@ -726,6 +734,22 @@ export function AppShell({
         projectName={selectedProject?.name ?? null}
         canChat={["CEO", "FINANCE", "AUDITOR"].includes(role)}
       />
+
+      {/* Phone bottom tabs (manager pocket app); More opens the full nav sheet */}
+      {mobileTabs && (
+        <BottomTabBar
+          className="md:hidden"
+          tabs={[
+            ...mobileTabs.map((m) => ({ key: m.section as string, label: m.label, icon: m.icon })),
+            { key: "__more", label: t("More"), icon: Menu },
+          ]}
+          active={mobileTabs.some((m) => m.section === current) ? (current as string) : "__more"}
+          onChange={(k) => {
+            if (k === "__more") setMobileOpen(true);
+            else onNavChange(k as SectionId);
+          }}
+        />
+      )}
 
       {/* Notifications */}
       {openNotif && (

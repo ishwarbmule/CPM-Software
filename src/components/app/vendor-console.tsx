@@ -25,6 +25,8 @@ import {
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { BrandMark } from "@/components/app/brand";
+import { BottomTabBar } from "@/components/app/bottom-tabs";
+import { PortalManifest } from "@/components/app/pwa";
 import { useT, LanguageSwitcher } from "@/lib/i18n";
 
 // ============ Vendor partner API helper (cookie + bearer, same error shape as api()) ============
@@ -444,9 +446,11 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
   const accepted = (requests ?? []).filter((r) => r.status === "ACCEPTED_BY_VENDOR");
   const transit = (requests ?? []).filter((r) => r.status === "IN_TRANSIT");
   const history = (requests ?? []).filter((r) => r.status === "RECEIVED_AT_SITE" || r.status === "CLOSED");
+  const [tab, setTab] = useState<"requests" | "dispatch" | "history">("requests");
 
   return (
     <div className="min-h-[100dvh] bg-background">
+      <PortalManifest portal="vendor" />
       {/* Top bar */}
       <header className="sticky top-0 z-20 bg-card border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
@@ -517,7 +521,8 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-5 space-y-8">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-5 pb-28 space-y-8">
+        {tab === "requests" && (<>
         {/* a) New delivery requests */}
         <section aria-label="New delivery requests">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
@@ -573,7 +578,9 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
             </div>
           )}
         </section>
+        </>) }
 
+        {tab === "dispatch" && (<>
         {/* b) Start vehicle journey */}
         <section aria-label="Start vehicle journey">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
@@ -626,7 +633,9 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
             </div>
           )}
         </section>
+        </>) }
 
+        {tab === "history" && (<>
         {/* d) Delivery history */}
         <section aria-label="Delivery history">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
@@ -671,7 +680,18 @@ export function VendorConsole({ vendor, onSignOut }: { vendor: VendorInfo; onSig
             </div>
           )}
         </section>
+        </>) }
       </main>
+
+      <BottomTabBar
+        tabs={[
+          { key: "requests", label: "Requests", icon: Inbox, badge: newRequests.length },
+          { key: "dispatch", label: "Dispatch", icon: Truck, badge: accepted.length + transit.length },
+          { key: "history", label: "History", icon: ClipboardCheck },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
     </div>
   );
 }

@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { BrandMark } from "@/components/app/brand";
+import { BottomTabBar } from "@/components/app/bottom-tabs";
+import { PortalManifest } from "@/components/app/pwa";
 import { TeamManager } from "@/components/app/admin/team-manager";
 import { RequirementsSection } from "@/components/app/sections/requirements";
 import { ProjectDetailsEditor } from "@/components/app/admin/project-details-editor";
@@ -28,6 +30,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Menu,
   PackageSearch,
   ShieldCheck,
   Truck,
@@ -35,6 +38,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import { useT, LanguageSwitcher } from "@/lib/i18n";
 
@@ -92,8 +96,12 @@ export function AdminConsole({
     { id: "security", label: t("Security"), icon: ShieldCheck },
   ];
 
+  const [moreOpen, setMoreOpen] = useState(false);
+  const MOBILE_TAB_IDS: TabId[] = ["overview", "team", "vendors", "projects"];
+
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background">
+      <PortalManifest portal="admin" />
       {/* Header */}
       <header className="border-b border-border bg-card sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -142,7 +150,7 @@ export function AdminConsole({
       </header>
 
       {/* Body */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-6">
         {tab === "overview" && <AdminOverview onGoTab={setTab} />}
         {tab === "team" && <TeamManager session={session} />}
         {tab === "vendors" && <VendorAccessPanel />}
@@ -154,10 +162,49 @@ export function AdminConsole({
         {tab === "security" && <SecurityTab userName={userName} onGoTab={setTab} />}
       </main>
 
-      <footer className="border-t border-border bg-card px-6 py-3 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2 mt-auto">
+      <footer className="border-t border-border bg-card px-6 py-3 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2 mt-auto pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3">
         <span>DE-CPM {t("Admin Panel")} · {firmName} ({taxType === "GST" ? t("GST firm") : t("Non-GST firm")})</span>
         <span>{t("Every change is audit-logged.")}</span>
       </footer>
+
+      {/* Phone app chrome: bottom tabs + More sheet (desktop keeps the top nav) */}
+      <BottomTabBar
+        className="md:hidden"
+        tabs={[
+          ...TABS.filter((x) => MOBILE_TAB_IDS.includes(x.id)).map((x) => ({ key: x.id, label: x.label, icon: x.icon })),
+          { key: "more", label: t("More"), icon: Menu },
+        ]}
+        active={MOBILE_TAB_IDS.includes(tab as TabId) ? (tab as string) : "more"}
+        onChange={(k) => {
+          if (k === "more") setMoreOpen(true);
+          else setTab(k as TabId);
+        }}
+      />
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+        <SheetContent side="bottom" className="p-0">
+          <SheetTitle className="px-4 pt-4 pb-1 text-sm font-semibold">{t("All admin sections")}</SheetTitle>
+          <div className="px-2 pb-4">
+            {TABS.map((x) => {
+              const Icon = x.icon;
+              return (
+                <button
+                  key={x.id}
+                  type="button"
+                  onClick={() => {
+                    setTab(x.id);
+                    setMoreOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-left transition-colors ${
+                    tab === x.id ? "bg-accent font-medium" : "hover:bg-muted"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 text-muted-foreground" /> {x.label}
+                </button>
+              );
+            })}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

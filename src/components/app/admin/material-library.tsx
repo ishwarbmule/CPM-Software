@@ -15,6 +15,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PackageSearch, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n";
@@ -150,16 +157,16 @@ export function MaterialLibrary({ canEdit, canDelete }: { canEdit: boolean; canD
                   <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("e.g. Cement OPC 53")} />
                 </Field>
                 <Field label={t("Category")}>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    aria-label={t("Category")}
-                    className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>{t(c)}</option>
-                    ))}
-                  </select>
+                  <Select value={category} onValueChange={setCategory}>
+                    <SelectTrigger className="w-full" aria-label={t("Category")}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {CATEGORIES.map((c) => (
+                        <SelectItem key={c} value={c}>{t(c)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label={t("Unit (UOM)")} hint={t("How it is counted: Bags, Nos, Cum, Ton...")}>
@@ -194,16 +201,16 @@ export function MaterialLibrary({ canEdit, canDelete }: { canEdit: boolean; canD
                     />
                   </Field>
                   <Field label={t("Weight unit")}>
-                    <select
-                      value={weightUnit}
-                      onChange={(e) => setWeightUnit(e.target.value)}
-                      aria-label={t("Weight unit")}
-                      className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                    >
-                      {WEIGHT_UNITS.map((w) => (
-                        <option key={w} value={w}>{w}</option>
-                      ))}
-                    </select>
+                    <Select value={weightUnit} onValueChange={setWeightUnit}>
+                      <SelectTrigger className="w-full" aria-label={t("Weight unit")}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {WEIGHT_UNITS.map((w) => (
+                          <SelectItem key={w} value={w}>{w}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                 </div>
                 <p className="text-[11px] text-muted-foreground/70">

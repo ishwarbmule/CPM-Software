@@ -5,6 +5,13 @@ import { api, ApiCallError, fmtDate } from "@/lib/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -273,28 +280,28 @@ export function VendorAccounts({ isGst }: { isGst: boolean }) {
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t("Category")}>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                aria-label={t("Category")}
-                className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-              >
-                {VENDOR_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{t(c)}</option>
-                ))}
-              </select>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger className="w-full" aria-label={t("Category")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {VENDOR_CATEGORIES.map((c) => (
+                    <SelectItem key={c} value={c}>{t(c)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
             <Field label={t("Payment terms")}>
-              <select
-                value={paymentTerms}
-                onChange={(e) => setPaymentTerms(e.target.value)}
-                aria-label={t("Payment terms")}
-                className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-              >
-                {PAYMENT_TERMS.map((p) => (
-                  <option key={p} value={p}>{t(p)}</option>
-                ))}
-              </select>
+              <Select value={paymentTerms} onValueChange={setPaymentTerms}>
+                <SelectTrigger className="w-full" aria-label={t("Payment terms")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAYMENT_TERMS.map((p) => (
+                    <SelectItem key={p} value={p}>{t(p)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -600,28 +607,34 @@ export function VendorAccounts({ isGst }: { isGst: boolean }) {
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t("Category")}>
-                <select
+                <Select
                   value={editForm.category}
-                  onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value }))}
-                  aria-label={t("Category")}
-                  className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                  onValueChange={(v) => setEditForm((f) => ({ ...f, category: v }))}
                 >
-                  {VENDOR_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{t(c)}</option>
-                  ))}
-                </select>
+                  <SelectTrigger className="w-full" aria-label={t("Category")}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {VENDOR_CATEGORIES.map((c) => (
+                      <SelectItem key={c} value={c}>{t(c)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
               <Field label={t("Payment terms")}>
-                <select
+                <Select
                   value={editForm.paymentTerms}
-                  onChange={(e) => setEditForm((f) => ({ ...f, paymentTerms: e.target.value }))}
-                  aria-label={t("Payment terms")}
-                  className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                  onValueChange={(v) => setEditForm((f) => ({ ...f, paymentTerms: v }))}
                 >
-                  {PAYMENT_TERMS.map((p) => (
-                    <option key={p} value={p}>{t(p)}</option>
-                  ))}
-                </select>
+                  <SelectTrigger className="w-full" aria-label={t("Payment terms")}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_TERMS.map((p) => (
+                      <SelectItem key={p} value={p}>{t(p)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">

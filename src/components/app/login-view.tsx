@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, ApiCallError, ROLE_LABELS, setStoredToken, type Session } from "@/lib/client";
 import { BrandMark } from "@/components/app/brand";
+import { InstallAppCard, PortalManifest } from "@/components/app/pwa";
 import { VendorConsole, type VendorInfo } from "@/components/app/vendor-console";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { LanguageSwitcher, useT } from "@/lib/i18n";
@@ -277,6 +278,7 @@ export function LoginView({
 
     return (
       <div className="min-h-[100dvh] flex flex-col bg-background">
+        <PortalManifest portal={focused.key} />
         <div className="flex-1 grid lg:grid-cols-[1fr_460px]">
           <div className="hidden lg:flex flex-col justify-between bg-blue-950 text-white p-12">
             <div className="flex items-center gap-3">
@@ -437,6 +439,8 @@ export function LoginView({
                   ))}
                 </div>
               )}
+
+              <InstallAppCard portalTitle={t(focused.title)} compact />
 
               <a href="/login" className="block text-center text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline lg:hidden">
                 {t("All DE-CPM logins")}
@@ -646,6 +650,8 @@ export function LoginView({
               <CreateFirmDialog />
             </div>
 
+            <InstallAppCard portalTitle={t(focused.title)} compact />
+
             <div className="lg:hidden rounded-lg border border-border divide-y divide-border">
               <p className="px-4 py-2.5 text-xs font-medium text-muted-foreground">{t("Separate logins for every team")}</p>
               {[...Object.values(SPECIAL_PORTALS), ...ROLE_PORTALS].map((p) => {
@@ -789,6 +795,23 @@ function DownloadsDialog() {
               })}
             </ul>
           )}
+        </div>
+        <div className="rounded-lg border border-border bg-muted/40 p-3">
+          <p className="text-xs font-semibold text-foreground">{t("Mobile apps for every team")}</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
+            {t("Each team installs its own app from its own sign-in page. Open the page on the phone and tap Install.")}
+          </p>
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {[...Object.values(SPECIAL_PORTALS), ...ROLE_PORTALS].map((p) => (
+              <a
+                key={p.key}
+                href={`/login/${p.key}`}
+                className="text-[11px] rounded-full border border-border bg-card px-2.5 py-1 font-medium text-foreground hover:bg-accent transition-colors"
+              >
+                {t(p.title)}
+              </a>
+            ))}
+          </div>
         </div>
         <p className="text-xs text-muted-foreground">
           {t("The user guide covers every portal and team app; the presentation and video mirror it with screenshots.")}

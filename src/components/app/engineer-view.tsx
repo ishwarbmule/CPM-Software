@@ -10,9 +10,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/app/shell";
-import { Camera, Package, Users, Image as ImageIcon, Wallet, MapPin, CircleDot, CheckCircle2, ClipboardList, Play, ChevronDown, ChevronRight, Clock, Truck } from "lucide-react";
+import { Camera, Package, Users, Image as ImageIcon, Wallet, MapPin, CircleDot, CheckCircle2, ClipboardList, Play, ChevronDown, ChevronRight, Clock, Truck, House, Zap, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 import { ReceiveMaterialDialog, type ReceiveDialogRequest } from "@/components/app/material/receive-dialog";
+import { BottomTabBar } from "@/components/app/bottom-tabs";
+import { PortalManifest } from "@/components/app/pwa";
 import { useT } from "@/lib/i18n";
 
 type ProjectLite = { id: string; name: string; progress: number };
@@ -91,6 +93,7 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
 
   const myTasks = tasks.filter((t) => t.status !== "COMPLETED");
   const openVerifications = verifications.filter((v) => v.status === "OPEN");
+  const [tab, setTab] = useState<"home" | "actions" | "requests" | "workbook">("home");
 
   if (!loaded) {
     return <div className="space-y-4">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 rounded-lg" />)}</div>;
@@ -105,7 +108,9 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-28">
+      <PortalManifest portal={isSupervisor ? "supervisor" : "site-engineer"} />
+      {tab === "home" && (<>
       {/* Incoming vendor deliveries - compact, prominent, near the top */}
       <MaterialDeliveriesCard />
 
@@ -129,7 +134,9 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
 
       {/* Team tasks broadcast to me by the office */}
       <TeamTasksSection />
+      </>) }
 
+      {tab === "actions" && (<>
       {/* Quick actions */}
       <section aria-label="Field actions">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("Field actions")}</h2>
@@ -154,17 +161,22 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
           {location ? `${t("Location sharing on")}: ${location.lat.toFixed(4)}, ${location.lng.toFixed(4)} ${t("(attached to photos and attendance)")}` : t("Location not shared. Enable browser location for GPS stamps.")}
         </p>
       </section>
+      </>) }
 
+      {tab === "requests" && (<>
       {/* My requests */}
       <section aria-label="My requests">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("My recent requests")}</h2>
         <MyRequests onRefreshKey={dialog} />
       </section>
+      </>) }
 
-      {/* Daily workbook */}
+      {tab === "workbook" && (
       <WorkbookSection projects={projects} />
+      )}
 
       {/* Verification responses */}
+      {tab === "requests" && (
       <section aria-label="Verification requests for me">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("Verification requests")} ({openVerifications.length} {t("open")})</h2>
         <div className="bg-card rounded-lg border border-border divide-y divide-border/60 max-w-2xl max-h-60 overflow-y-auto">
@@ -183,6 +195,7 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
           ))}
         </div>
       </section>
+      )}
 
       {/* Dialogs */}
       {dialog === "material" && (
@@ -201,6 +214,17 @@ export function EngineerView({ userId, isSupervisor }: { userId: string; isSuper
         <VerifyDialog userId={userId} verifications={verifications} onClose={() => { setDialog(null); load(); }} />
       )}
       <p className="hidden">{isSupervisor ? "supervisor" : "engineer"}</p>
+
+      <BottomTabBar
+        tabs={[
+          { key: "home", label: "Home", icon: House, badge: myTasks.length },
+          { key: "actions", label: "Actions", icon: Zap },
+          { key: "requests", label: "Requests", icon: Package, badge: openVerifications.length },
+          { key: "workbook", label: "Workbook", icon: BookOpen },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
     </div>
   );
 }

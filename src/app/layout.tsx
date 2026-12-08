@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LanguageProvider } from "@/lib/i18n";
+import { PwaRegister } from "@/components/app/pwa";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,6 +20,13 @@ export const metadata: Metadata = {
   title: "DE-CPM | Construction Project Management",
   description:
     "Dual-firm construction project management: projects, BOQ, labor hazri, machinery, petty cash, approvals, billing and compliance for Indian construction firms.",
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -49,6 +57,7 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <LanguageProvider>
+            <PwaRegister />
             {children}
             <Toaster position="top-right" richColors closeButton />
           </LanguageProvider>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BrandMark } from "@/components/app/brand";
+import { Boxes, ClipboardCheck, LayoutDashboard, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api, clearStoredToken, type Session } from "@/lib/client";
 import { AppShell, SECTION_TITLES, sectionsForRole, type SectionId, type ProjectRef } from "@/components/app/shell";
@@ -49,7 +50,6 @@ import { LoanManagementSection } from "@/components/app/sections/loan-management
 import { EmiCalendarSection } from "@/components/app/sections/emi-calendar";
 import { ReportsCenterSection } from "@/components/app/sections/reports-center";
 import { ProjectPptSection } from "@/components/app/sections/project-ppt";
-import { TeamUsersSection } from "@/components/app/sections/team-users";
 import { RequirementsSection } from "@/components/app/sections/requirements";
 import { AccountsSection } from "@/components/app/sections/accounts";
 import { FirmSettingsSection } from "@/components/app/sections/firm-settings";
@@ -405,14 +405,6 @@ export default function AppWorkspace() {
       // Top-level
       case "alerts-notifications":
         return <AlertsNotificationsSection {...shared} />;
-      case "team-users":
-        return role === "CEO" ? (
-          <TeamUsersSection {...shared} />
-        ) : (
-          <p className="text-sm text-muted-foreground bg-card rounded-lg border border-border px-4 py-6 text-center">
-            {t("Team management is available to the CEO only.")}
-          </p>
-        );
       case "accounts":
         return role === "CEO" ? (
           <AccountsSection {...shared} />
@@ -452,6 +444,17 @@ export default function AppWorkspace() {
       taxType={taxType}
       allowedSections={allowed}
       gate={gate}
+      mobileTabs={
+        role === "MANAGER"
+          ? [
+              { section: "dashboard" as const, label: "Home", icon: LayoutDashboard },
+              { section: "approvals-queue" as const, label: "Approvals", icon: ClipboardCheck },
+              { section: "material-requests" as const, label: "Materials", icon: Boxes },
+              { section: "labor-attendance" as const, label: "Attendance", icon: Users },
+            ]
+          : undefined
+      }
+      portalKey={role === "MANAGER" ? "manager" : undefined}
       onExitProject={() => {
         setSelectedProjectId(null);
         setCurrent("project-hub");

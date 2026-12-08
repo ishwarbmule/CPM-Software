@@ -7,6 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -381,16 +388,16 @@ export function MachineryLibrary({ canEdit, canDelete }: { canEdit: boolean; can
                   </Field>
                   <div className="grid grid-cols-2 gap-3">
                     <Field label={t("Ownership")}>
-                      <select
-                        value={ownership}
-                        onChange={(e) => setOwnership(e.target.value)}
-                        aria-label={t("Ownership")}
-                        className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                      >
-                        {OWNERSHIP.map((o) => (
-                          <option key={o} value={o}>{o === "OWNED" ? t("Owned") : o === "RENTED" ? t("Rented") : t("Hired")}</option>
-                        ))}
-                      </select>
+                      <Select value={ownership} onValueChange={setOwnership}>
+                        <SelectTrigger className="w-full" aria-label={t("Ownership")}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {OWNERSHIP.map((o) => (
+                            <SelectItem key={o} value={o}>{o === "OWNED" ? t("Owned") : o === "RENTED" ? t("Rented") : t("Hired")}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </Field>
                     <Field label={t("Avg diesel/hour (L)")}>
                       <Input type="number" value={mFuel} onChange={(e) => setMFuel(e.target.value)} placeholder={t("e.g. 8")} min="0" step="0.5" />
@@ -398,30 +405,30 @@ export function MachineryLibrary({ canEdit, canDelete }: { canEdit: boolean; can
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <Field label={t("Allocate operator")} hint={t("Machine Operator accounts only.")}>
-                      <select
-                        value={mOperator}
-                        onChange={(e) => setMOperator(e.target.value)}
-                        aria-label={t("Allocate operator")}
-                        className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                      >
-                        <option value="">{t("Unassigned")}</option>
-                        {operators.map((o) => (
-                          <option key={o.id} value={o.id}>{o.name}</option>
-                        ))}
-                      </select>
+                      <Select value={mOperator} onValueChange={(v) => setMOperator(v === "none" ? "" : v)}>
+                        <SelectTrigger className="w-full" aria-label={t("Allocate operator")}>
+                          <SelectValue placeholder={t("Unassigned")} />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-72">
+                          <SelectItem value="none">{t("Unassigned")}</SelectItem>
+                          {operators.map((o) => (
+                            <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </Field>
                     <Field label={t("Station at project")}>
-                      <select
-                        value={mProject}
-                        onChange={(e) => setMProject(e.target.value)}
-                        aria-label={t("Station at project")}
-                        className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                      >
-                        <option value="">{t("Not stationed")}</option>
-                        {projects.map((p) => (
-                          <option key={p.id} value={p.id}>{p.name}</option>
-                        ))}
-                      </select>
+                      <Select value={mProject} onValueChange={(v) => setMProject(v === "none" ? "" : v)}>
+                        <SelectTrigger className="w-full" aria-label={t("Station at project")}>
+                          <SelectValue placeholder={t("Not stationed")} />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-72">
+                          <SelectItem value="none">{t("Not stationed")}</SelectItem>
+                          {projects.map((p) => (
+                            <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </Field>
                   </div>
                   <Button onClick={registerMachine} disabled={busy || !machineValid} className="w-full h-11 bg-blue-800 hover:bg-blue-900">
@@ -502,31 +509,37 @@ export function MachineryLibrary({ canEdit, canDelete }: { canEdit: boolean; can
                           <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto] items-end">
                             <label className="block">
                               <span className="text-[11px] font-medium text-muted-foreground">{t("Operator")}</span>
-                              <select
+                              <Select
                                 value={draft.operatorId}
-                                onChange={(e) => setAlloc((s) => ({ ...s, [mc.id]: { ...draft, operatorId: e.target.value } }))}
-                                aria-label={`${t("Operator for")} ${mc.code}`}
-                                className="mt-1 h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-xs shadow-xs"
+                                onValueChange={(v) => setAlloc((s) => ({ ...s, [mc.id]: { ...draft, operatorId: v === "none" ? "" : v } }))}
                               >
-                                <option value="">{t("Unassigned")}</option>
-                                {operators.map((o) => (
-                                  <option key={o.id} value={o.id}>{o.name}</option>
-                                ))}
-                              </select>
+                                <SelectTrigger size="sm" className="mt-1 w-full px-2 text-xs" aria-label={`${t("Operator for")} ${mc.code}`}>
+                                  <SelectValue placeholder={t("Unassigned")} />
+                                </SelectTrigger>
+                                <SelectContent className="max-h-72">
+                                  <SelectItem value="none">{t("Unassigned")}</SelectItem>
+                                  {operators.map((o) => (
+                                    <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
                             </label>
                             <label className="block">
                               <span className="text-[11px] font-medium text-muted-foreground">{t("Stationed at")}</span>
-                              <select
+                              <Select
                                 value={draft.currentProjectId}
-                                onChange={(e) => setAlloc((s) => ({ ...s, [mc.id]: { ...draft, currentProjectId: e.target.value } }))}
-                                aria-label={`${t("Project for")} ${mc.code}`}
-                                className="mt-1 h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-xs shadow-xs"
+                                onValueChange={(v) => setAlloc((s) => ({ ...s, [mc.id]: { ...draft, currentProjectId: v === "none" ? "" : v } }))}
                               >
-                                <option value="">{t("Not stationed")}</option>
-                                {projects.map((p) => (
-                                  <option key={p.id} value={p.id}>{p.name}</option>
-                                ))}
-                              </select>
+                                <SelectTrigger size="sm" className="mt-1 w-full px-2 text-xs" aria-label={`${t("Project for")} ${mc.code}`}>
+                                  <SelectValue placeholder={t("Not stationed")} />
+                                </SelectTrigger>
+                                <SelectContent className="max-h-72">
+                                  <SelectItem value="none">{t("Not stationed")}</SelectItem>
+                                  {projects.map((p) => (
+                                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
                             </label>
                             <Button
                               size="sm"
