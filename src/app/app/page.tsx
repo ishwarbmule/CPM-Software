@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { BrandMark } from "@/components/app/brand";
 import { Boxes, ClipboardCheck, LayoutDashboard, Users } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api, clearStoredToken, type Session } from "@/lib/client";
 import { AppShell, SECTION_TITLES, sectionsForRole, type SectionId, type ProjectRef } from "@/components/app/shell";
 import { ProjectHub } from "@/components/app/admin/project-hub";
@@ -60,7 +60,25 @@ import { EngineerView } from "@/components/app/engineer-view";
 import { OperatorView } from "@/components/app/operator-view";
 import { useT } from "@/lib/i18n";
 
-export default function AppWorkspace() {
+export default function AppPage() {
+  // useSearchParams needs a Suspense boundary for static prerendering.
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[100dvh] flex items-center justify-center bg-muted">
+          <div className="animate-pulse flex flex-col items-center gap-3">
+            <BrandMark className="h-12 w-12" />
+            <p className="text-sm text-muted-foreground">Loading DE-CPM...</p>
+          </div>
+        </div>
+      }
+    >
+      <AppWorkspace />
+    </Suspense>
+  );
+}
+
+function AppWorkspace() {
   const t = useT();
   const router = useRouter();
   const [session, setSession] = useState<Session | null>(null);
@@ -71,13 +89,9 @@ export default function AppWorkspace() {
   const [hubRefresh, setHubRefresh] = useState(0);
   // Dedicated portal URL the visitor arrived on (/app?portal=admin). Drives the
   // separate admin console; analyst accounts always land in their own console.
-  const [portal, setPortal] = useState<string | null>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const p = params.get("portal") ?? params.get("login");
-    if (p) setPortal(p);
-  }, []);
+  // Reactive: read from the router so soft navigations (sign-in redirects) work.
+  const searchParams = useSearchParams();
+  const portal = searchParams.get("portal") ?? searchParams.get("login");
 
   const refreshSession = useCallback(async () => {
     try {
@@ -178,7 +192,7 @@ export default function AppWorkspace() {
         session={session}
         onSignOut={signOut}
         onExitPanel={() => {
-          setPortal(null);
+          router.replace("/app");
           setCurrent("project-hub");
         }}
       />

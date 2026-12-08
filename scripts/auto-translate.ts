@@ -80,18 +80,36 @@ Respond with ONLY valid JSON: an object mapping each input string to {"mr": "...
 
 const zai = await ZAI.create();
 
+async function createOnce(zaiInstance: Awaited<ReturnType<typeof ZAI.create>>, payload: Record<string, string>) {
+  return zaiInstance.chat.completions.create({
+    messages: [
+      { role: "assistant", content: SYSTEM },
+      { role: "user", content: JSON.stringify(payload) },
+    ],
+    thinking: { type: "disabled" },
+  });
+}
+
 async function translateChunk(chunk: string[]): Promise<boolean> {
   const payload: Record<string, string> = {};
   for (const k of chunk) payload[k] = k;
+  // Retry with backoff - the LLM endpoint occasionally rate-limits (429).
+  let completion: Awaited<ReturnType<typeof createOnce>> | null = null;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      completion = await createOnce(zai, payload);
+      break;
+    } catch (e) {
+      const msg = String(e);
+      const retriable = msg.includes("429") || msg.includes("status 5");
+      if (!retriable || attempt === 5) throw e;
+      const waitMs = 20000 * attempt;
+      console.log(`rate-limited, retry ${attempt}/5 after ${waitMs / 1000}s...`);
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
   try {
-    const completion = await zai.chat.completions.create({
-      messages: [
-        { role: "assistant", content: SYSTEM },
-        { role: "user", content: JSON.stringify(payload) },
-      ],
-      thinking: { type: "disabled" },
-    });
-    const raw = completion.choices[0]?.message?.content ?? "";
+    const raw = completion!.choices[0]?.message?.content ?? "";
     const cleaned = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     const parsed = JSON.parse(cleaned) as Record<string, { mr?: string; hi?: string }>;
     for (const k of chunk) {

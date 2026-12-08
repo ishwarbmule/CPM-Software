@@ -3,16 +3,19 @@
  * and every legal page picks them up.
  */
 export const COMPANY = {
-  name: "DE-CPM Technologies",
+  name: "Domain Expansion",
   product: "DE-CPM (Construction Project Management Software)",
   proprietor: "Ishwar Mule",
+  proprietorRole: "Founder & CEO",
+  gstin: "27DSRPM4459M1ZQ",
   address: "Kolhapur, Maharashtra, India",
-  supportEmail: "support@decpm.in",
-  grievanceEmail: "grievance@decpm.in",
-  phone: "+91 98220 10001",
+  website: "https://domainexpansion.in",
+  supportEmail: "ishwar@domainexpansion.in",
+  grievanceEmail: "ishwar@domainexpansion.in",
+  phone: "+91 95294 33664",
   hours: "Monday to Saturday, 10:00 to 18:00 IST",
   jurisdiction: "Kolhapur, Maharashtra, India",
-  lastUpdated: "2 December 2026",
+  lastUpdated: "8 December 2026",
 };
 
 export type LegalSlug =

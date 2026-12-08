@@ -51,5 +51,10 @@ export default function FocusedLoginPage({ params }: { params: Promise<{ portal:
     return null;
   }
 
-  return <LoginView portal={portalKey} onSignedIn={() => router.replace("/app")} />;
+  return (
+    <LoginView
+      portal={portalKey}
+      onSignedIn={() => router.replace(portalKey === "admin" ? "/app?portal=admin" : "/app")}
+    />
+  );
 }

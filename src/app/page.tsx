@@ -37,6 +37,10 @@ import {
   Users,
   Copy,
   Workflow,
+  Megaphone,
+  Code2,
+  Palette,
+  Bot,
 } from "lucide-react";
 
 // ---------------------------------------------------------------------------
@@ -57,14 +61,6 @@ const SCREENSHOTS = {
   analyst: "/screenshots/analyst.jpg",
   mirror: "/screenshots/mirror-non-gst.jpg",
 };
-
-const PRICE_ONE_TIME = 250000; // lifetime licence, one firm
-const PRICE_MONTHLY = 12000; // per month, plus GST
-const GST_RATE = 0.18;
-
-function inr(n: number): string {
-  return "₹" + n.toLocaleString("en-IN");
-}
 
 function Screenshot({
   src,
@@ -182,7 +178,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "How does the subscription billing cycle work?",
-    a: "The subscription is ₹12,000 per month plus GST, billed in 6-month or yearly blocks as shown in the pricing section. A GST invoice is issued for every billing cycle, and renewal reminders go out 15 days before the block ends.",
+    a: "DE-CPM runs on subscription billing blocks (6-month or 12-month) with a GST invoice for every cycle, or a one-time lifetime licence. Write to ishwar@domainexpansion.in or use the Contact section above for a quote for your firm - renewal reminders go out 15 days before each block ends.",
   },
   {
     q: "Can my vendors and site staff use it without training?",
@@ -195,12 +191,6 @@ const FAQS: Array<{ q: string; a: string }> = [
 ];
 
 export default function LandingPage() {
-  const [cycle, setCycle] = useState<6 | 12>(6);
-  const months = cycle;
-  const base = PRICE_MONTHLY * months;
-  const gst = Math.round(base * GST_RATE);
-  const total = base + gst;
-
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background">
       {/* ---------------------------------------------------------- NAV */}
@@ -219,7 +209,7 @@ export default function LandingPage() {
               ["Material flow", "#flow"],
               ["Team apps", "#apps"],
               ["Every team", "#portals"],
-              ["Pricing", "#pricing"],
+              ["Contact", "#contact"],
               ["FAQ", "#faq"],
             ].map(([label, href]) => (
               <a
@@ -266,7 +256,7 @@ export default function LandingPage() {
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="h-12 px-6">
-                  <a href="#pricing">See Pricing</a>
+                  <a href="#contact">Contact us</a>
                 </Button>
               </div>
               <p className="mt-4 text-sm text-muted-foreground">
@@ -528,112 +518,111 @@ export default function LandingPage() {
         {/* ---------------------------------------------------------- TEAM APPS (mobile mockups) */}
         <AppShowcase />
 
-        {/* ---------------------------------------------------------- PRICING */}
-        <section id="pricing" className="border-b border-border">
+        {/* ---------------------------------------------------------- CONTACT & THE AGENCY BEHIND */}
+        <section id="contact" className="border-b border-border">
           <div className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:py-24">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Pricing, plain and final</h2>
-            <p className="mt-3 max-w-[65ch] text-muted-foreground">
-              One licence covers one firm with all its projects, users and vendor
-              accounts. Choose a lifetime purchase or run it as an operating expense.
-            </p>
-            <div className="mt-10 grid gap-6 lg:grid-cols-2">
-              {/* One-time */}
-              <div className="flex flex-col rounded-2xl border border-border bg-card p-8">
-                <Badge className="w-fit bg-muted text-foreground border border-border hover:bg-muted">Lifetime licence</Badge>
-                <p className="mt-6 text-4xl font-bold tracking-tighter sm:text-5xl">
-                  {inr(PRICE_ONE_TIME)}
+            <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+              {/* Contact us */}
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-widest text-blue-800 dark:text-blue-300">Contact us</p>
+                <h2 className="mt-3 text-3xl font-bold tracking-tighter sm:text-4xl">
+                  Talk to the team that built it
+                </h2>
+                <p className="mt-4 max-w-[60ch] text-muted-foreground">
+                  DE-CPM is built and supported by Domain Expansion. Call or write
+                  directly to the founder - no ticket queues, no account managers.
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">one-time purchase, own it forever</p>
-                <ul className="mt-7 space-y-3 text-sm">
-                  {[
-                    "All 42 modules for your whole firm",
-                    "All 9 team apps plus the Vendor Partner App",
-                    "Marathi and Hindi included from day one",
-                    "GST to non-GST project mirror included",
-                    "Deployment on your domain, data yours to export",
-                  ].map((li) => (
-                    <li key={li} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                      <span className="text-muted-foreground">{li}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button asChild size="lg" className="mt-8 h-12 w-full bg-blue-950 text-white hover:bg-blue-900 gap-2">
-                  <Link href="/legal/contact-grievance">
-                    Request the one-time licence <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <p className="mt-3 text-center text-xs text-muted-foreground">GST invoiced as applicable</p>
-              </div>
 
-              {/* Subscription with live math */}
-              <div className="flex flex-col rounded-2xl border-2 border-blue-950 bg-card p-8">
-                <div className="flex items-center justify-between gap-3">
-                  <Badge className="w-fit bg-blue-950 text-white hover:bg-blue-950">Subscription</Badge>
-                  <div className="flex rounded-lg border border-border p-0.5" role="group" aria-label="Billing cycle">
-                    {([6, 12] as const).map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setCycle(c)}
-                        aria-pressed={cycle === c}
-                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                          cycle === c ? "bg-blue-950 text-white" : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {c === 6 ? "6 months" : "12 months"}
-                      </button>
-                    ))}
+                <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+                  <div className="border-b border-border bg-blue-950 px-6 py-5 text-white">
+                    <p className="text-xs uppercase tracking-[0.14em] text-white/60">Name of agency</p>
+                    <p className="mt-1 text-xl font-bold tracking-tight">Domain Expansion</p>
+                    <p className="mt-0.5 text-xs text-white/70">Digital marketing, development, design &amp; AI - Kolhapur, Maharashtra</p>
                   </div>
-                </div>
-                <p className="mt-6 text-4xl font-bold tracking-tighter sm:text-5xl">
-                  {inr(PRICE_MONTHLY)}
-                  <span className="text-lg font-medium text-muted-foreground"> / month + GST</span>
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  billed as one {cycle}-month block, minimum commitment {cycle} months
-                </p>
-                <div className="mt-7 rounded-xl border border-border bg-muted/50 p-5 text-sm">
-                  <p className="font-semibold text-foreground">
-                    {cycle}-month block calculation
-                  </p>
-                  <dl className="mt-3 space-y-2">
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-muted-foreground">
-                        {inr(PRICE_MONTHLY)} × {months} months
-                      </dt>
-                      <dd className="font-medium text-foreground">{inr(base)}</dd>
+                  <dl className="divide-y divide-border text-sm">
+                    {[
+                      { label: "Founder & CEO", value: "Ishwar Mule" },
+                      { label: "GSTIN", value: "27DSRPM4459M1ZQ" },
+                    ].map((row) => (
+                      <div key={row.label} className="flex items-center justify-between gap-4 px-6 py-3.5">
+                        <dt className="text-muted-foreground">{row.label}</dt>
+                        <dd className="font-medium text-foreground">{row.value}</dd>
+                      </div>
+                    ))}
+                    <div className="flex items-center justify-between gap-4 px-6 py-3.5">
+                      <dt className="text-muted-foreground">Contact number</dt>
+                      <dd className="font-medium">
+                        <a href="tel:+919529433664" className="text-blue-800 underline-offset-4 hover:underline dark:text-blue-300">+91 95294 33664</a>
+                      </dd>
                     </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-muted-foreground">GST @ 18%</dt>
-                      <dd className="font-medium text-foreground">{inr(gst)}</dd>
+                    <div className="flex items-center justify-between gap-4 px-6 py-3.5">
+                      <dt className="text-muted-foreground">Mail id</dt>
+                      <dd className="font-medium">
+                        <a href="mailto:ishwar@domainexpansion.in" className="text-blue-800 underline-offset-4 hover:underline dark:text-blue-300">ishwar@domainexpansion.in</a>
+                      </dd>
                     </div>
-                    <div className="flex items-center justify-between gap-4 border-t border-border pt-2">
-                      <dt className="font-semibold text-foreground">Total payable now</dt>
-                      <dd className="text-lg font-bold text-blue-950 dark:text-blue-200">{inr(total)}</dd>
+                    <div className="flex items-center justify-between gap-4 px-6 py-3.5">
+                      <dt className="text-muted-foreground">Office hours</dt>
+                      <dd className="font-medium text-foreground">Mon - Sat, 10:00 to 18:00 IST</dd>
                     </div>
                   </dl>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    Works out to {inr(PRICE_MONTHLY)} + GST per month for every month of the block.
-                  </p>
+                  <div className="border-t border-border px-6 py-4">
+                    <Button asChild className="w-full gap-2 bg-blue-950 text-white hover:bg-blue-900">
+                      <a href="https://domainexpansion.in" target="_blank" rel="noopener noreferrer">
+                        Visit domainexpansion.in <ArrowRight className="h-4 w-4" />
+                      </a>
+                    </Button>
+                  </div>
                 </div>
-                <Button asChild size="lg" className="mt-7 h-12 w-full bg-blue-950 text-white hover:bg-blue-900 gap-2">
-                  <Link href="/legal/contact-grievance">
-                    Start the subscription <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <p className="mt-3 text-center text-xs text-muted-foreground">
-                  GST invoice for every block. Renewal reminder 15 days before it ends.
+              </div>
+
+              {/* About Domain Expansion */}
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-widest text-blue-800 dark:text-blue-300">The agency behind DE-CPM</p>
+                <h2 className="mt-3 text-3xl font-bold tracking-tighter sm:text-4xl">
+                  Domain Expansion - Think Outside The Box
+                </h2>
+                <p className="mt-4 max-w-[60ch] text-muted-foreground">
+                  Domain Expansion is India&apos;s growth-driven digital agency:
+                  creative strategy, premium design, engineered software and
+                  AI-powered automation for businesses across India and beyond.
+                  DE-CPM is the agency&apos;s own construction-technology product,
+                  built side by side with its client work - the same engineering
+                  standards, applied to the site, the ledger and the file.
                 </p>
+
+                <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                  {[
+                    { icon: Megaphone, title: "Marketing Expansion", desc: "SEO, performance ads and WhatsApp & email lifecycle systems that compound." },
+                    { icon: Code2, title: "Development Expansion", desc: "Next.js web apps, e-commerce and API integrations - fast, conversion-ready builds." },
+                    { icon: Palette, title: "Design Expansion", desc: "UI/UX product design, ad creative systems and brand guidelines." },
+                    { icon: Bot, title: "AI Expansion", desc: "LLM features, RAG chatbots and n8n/Make automations that cut operating costs." },
+                  ].map((p) => (
+                    <div key={p.title} className="rounded-xl border border-border bg-card p-5">
+                      <p.icon className="h-5 w-5 text-blue-800 dark:text-blue-300" />
+                      <p className="mt-3 text-sm font-semibold text-foreground">{p.title}</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{p.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 rounded-xl border border-border bg-muted/40 px-5 py-4 text-[13px] leading-relaxed text-muted-foreground">
+                  <span className="font-semibold text-foreground">Founder-led quality:</span>{" "}
+                  Ishwar Mule personally reviews and code-approves every delivery -
+                  the same hands that built DE-CPM. Remote-first, outcome-driven,
+                  100% accountable.
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                  <a href="https://domainexpansion.in" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-blue-800 underline-offset-4 hover:underline dark:text-blue-300">
+                    domainexpansion.in <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
+                  <Link href="/legal/contact-grievance" className="inline-flex items-center gap-1.5 font-medium text-blue-800 underline-offset-4 hover:underline dark:text-blue-300">
+                    Contact &amp; grievance details <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
             </div>
-            <p className="mt-8 text-center text-sm text-muted-foreground">
-              Prices exclude GST unless stated. Read the{" "}
-              <Link href="/legal/refund-cancellation" className="font-medium text-blue-800 underline-offset-4 hover:underline dark:text-blue-300">
-                refund and cancellation policy
-              </Link>{" "}
-              before you buy.
-            </p>
           </div>
         </section>
 
@@ -689,17 +678,23 @@ export default function LandingPage() {
               </div>
               <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
                 Construction project management for Indian firms: the site, the ledger
-                and the file in one system. Made in Kolhapur, Maharashtra.
+                and the file in one system. A product of Domain Expansion - made in
+                Kolhapur, Maharashtra.
               </p>
               <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-                <Building2 className="h-4 w-4" /> DE-CPM Technologies, Kolhapur, Maharashtra
+                <Building2 className="h-4 w-4" /> Domain Expansion · Kolhapur, Maharashtra · GSTIN 27DSRPM4459M1ZQ
+              </p>
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <a href="tel:+919529433664" className="hover:text-foreground">+91 95294 33664</a>
+                <a href="mailto:ishwar@domainexpansion.in" className="hover:text-foreground">ishwar@domainexpansion.in</a>
+                <a href="https://domainexpansion.in" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">domainexpansion.in</a>
               </p>
             </div>
             <div>
               <p className="text-sm font-semibold">Product</p>
               <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                 <li><a href="#features" className="hover:text-foreground">Features</a></li>
-                <li><a href="#pricing" className="hover:text-foreground">Pricing</a></li>
+                <li><a href="#contact" className="hover:text-foreground">Contact us</a></li>
                 <li><Link href="/login" className="hover:text-foreground">Sign in</Link></li>
                 <li><Link href="/login/vendor" className="hover:text-foreground">Vendor App</Link></li>
               </ul>
@@ -716,7 +711,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} DE-CPM Technologies. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Domain Expansion. All rights reserved. DE-CPM is a Domain Expansion product.</p>
             <p className="flex items-center gap-1.5">
               <Lock className="h-3.5 w-3.5" /> Data on encrypted cloud Postgres, media on signed Cloudinary delivery
             </p>

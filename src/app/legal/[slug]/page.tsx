@@ -244,13 +244,16 @@ const CONTENT: Record<LegalSlug, Section[]> = {
       h: "1. Contact us",
       p: [
         `For sales, onboarding or product questions: email ${COMPANY.supportEmail} or call ${COMPANY.phone} (${COMPANY.hours}).`,
+        `Agency: ${COMPANY.name} - digital marketing, web development, design and AI automation (domainexpansion.in). DE-CPM is a Domain Expansion product, built alongside the agency's client work.`,
+        `Founder & CEO: ${COMPANY.proprietor}.`,
+        `GSTIN: ${COMPANY.gstin} (GST-registered, Kolhapur, Maharashtra).`,
         `Postal address: ${COMPANY.name}, ${COMPANY.address}.`,
       ],
     },
     {
       h: "2. Grievance Officer (required under the IT Act, 2000 and IT Rules, 2021)",
       p: [
-        `Name: ${COMPANY.proprietor}`,
+        `Name: ${COMPANY.proprietor} (${COMPANY.proprietorRole})`,
         `Email: ${COMPANY.grievanceEmail}`,
         `Phone: ${COMPANY.phone} (${COMPANY.hours})`,
         `Address: ${COMPANY.name}, ${COMPANY.address}`,
