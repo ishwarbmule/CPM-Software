@@ -650,7 +650,7 @@ export function LoginView({
               <CreateFirmDialog />
             </div>
 
-            <InstallAppCard portalTitle={t(focused.title)} compact />
+            <InstallAppCard portalTitle={focused ? t(focused.title) : t("DE-CPM")} compact />
 
             <div className="lg:hidden rounded-lg border border-border divide-y divide-border">
               <p className="px-4 py-2.5 text-xs font-medium text-muted-foreground">{t("Separate logins for every team")}</p>
