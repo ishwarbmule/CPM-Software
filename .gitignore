@@ -66,6 +66,7 @@ tool-results/
 # build intermediates inside the folder stay ignored.
 /download/*
 !/download/DE-CPM-Presentation.pptx
+!/download/DE-CPM-Presentation.pdf
 !/download/DE-CPM-Demo-Video.mp4
 !/download/DE-CPM-User-Guide.pdf
 !/download/DE-CPM-User-Guide.html

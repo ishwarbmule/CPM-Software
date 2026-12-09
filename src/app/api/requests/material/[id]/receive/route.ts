@@ -6,7 +6,12 @@ import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
-const uploadUrl = z.string().refine((u) => u.startsWith("/uploads/"), "Photos must be uploaded files");
+const uploadUrl = z
+  .string()
+  .refine(
+    (u) => u.startsWith("/uploads/") || /^https:\/\//.test(u),
+    "Photos must be uploaded files"
+  );
 
 const bodySchema = z
   .object({

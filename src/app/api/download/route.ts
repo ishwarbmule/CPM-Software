@@ -16,6 +16,10 @@ const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
 };
 
+const FILE_LABELS: Record<string, string> = {
+  "DE-CPM-Presentation.pdf": "Presentation (PDF)",
+};
+
 const EXT_LABELS: Record<string, string> = {
   ".pdf": "User guide (document)",
   ".pptx": "Presentation (PowerPoint)",
@@ -28,11 +32,13 @@ const DESCRIPTIONS: Record<string, string> = {
   "DE-CPM-User-Guide.pdf":
     "16-page illustrated manual — every door, every role, the material-to-money pipeline and quick fixes.",
   "DE-CPM-Presentation.pptx":
-    "15-slide visual walkthrough with real screenshots of every portal and team app.",
+    "45-slide sales deck: every admin section, all nine team apps with real phone screens, the 6-stage material flow and the value ledger.",
+  "DE-CPM-Presentation.pdf":
+    "The same 45-slide deck as a pixel-perfect PDF — the one to email or print.",
   "DE-CPM-Demo-Video.mp4":
     "~1:15 video tour: portal map, sign in, project gate, dashboard, approvals, material flow, vendor, admin, analyst, PPT studio.",
   "DE-CPM-Screenshots.zip":
-    "All 20 full-resolution app screenshots used in the guide and deck.",
+    "All 70+ full-resolution app screenshots used in the guide and deck — every admin section plus every team app.",
   "DE-CPM-User-Guide.html":
     "The same illustrated guide as a single web page — open in any browser.",
 };
@@ -60,7 +66,10 @@ export async function GET(req: NextRequest) {
             name: n,
             size: st.size,
             sizeLabel: formatSize(st.size),
-            type: EXT_LABELS[path.extname(n).toLowerCase()] ?? "Download",
+            type:
+              FILE_LABELS[n] ??
+              EXT_LABELS[path.extname(n).toLowerCase()] ??
+              "Download",
             description: DESCRIPTIONS[n] ?? "",
             modified: st.mtime.toISOString(),
           };
