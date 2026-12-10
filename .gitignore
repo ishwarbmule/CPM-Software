@@ -88,3 +88,7 @@ dev.log
 # cloud credentials (local copy that survives sandbox boots - never commit)
 /.env.cloud
 scripts/i18n-progress.json
+
+# deck build workspace: heavy backup stays local
+/ppt-build/deck-light-backup.pptx
+/ppt-build/map-verify.png

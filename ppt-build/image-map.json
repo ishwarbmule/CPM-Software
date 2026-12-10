@@ -1,0 +1,769 @@
+[
+ {
+  "sha1": "572377e7fd8185eda64e1763a8fe1ad34caf8bba",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   5,
+   13
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6065,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6843,
+  "confident": false
+ },
+ {
+  "sha1": "3fa4432b2d76febd74743b5a6dbe02f3b43718c2",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   7
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.5988,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6876,
+  "confident": false
+ },
+ {
+  "sha1": "7a43a8f6de8e79c1be7389674d7bd1c6212ec8e5",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   9
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.5988,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6876,
+  "confident": false
+ },
+ {
+  "sha1": "b0e74aaa9c6eecdddc93cf6249b43b80fbb7baed",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   11
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6036,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6878,
+  "confident": false
+ },
+ {
+  "sha1": "4da17528e8f74202daac879fcfaf9af6a069e57e",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   12
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.5873,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6929,
+  "confident": false
+ },
+ {
+  "sha1": "a9758a7b7a79be938aa1d58b9dde6ba57b705b8e",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   14
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6019,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6838,
+  "confident": false
+ },
+ {
+  "sha1": "c6a323a6550fddbdbea9cd810ae1059e324ee650",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   14
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6051,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6874,
+  "confident": false
+ },
+ {
+  "sha1": "528dd921e2fb768b7ee4293bd0ac1cbc0cb8fe1c",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   15
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6029,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6837,
+  "confident": false
+ },
+ {
+  "sha1": "1f8f1867f0c1834fc3272a639d1f2a1d266fee7d",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   15
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6055,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6857,
+  "confident": false
+ },
+ {
+  "sha1": "8648f354e015e5d64306fa3fbd943ad8b3c8de58",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   16
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6062,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6874,
+  "confident": false
+ },
+ {
+  "sha1": "f0c1e5450e24a30b8fbfea60b14a09cc7b4afa4f",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   16
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6004,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6868,
+  "confident": false
+ },
+ {
+  "sha1": "569544f666ca63e7adc882b40920cbe4dc61258a",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   16
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6076,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6892,
+  "confident": false
+ },
+ {
+  "sha1": "8066acdfb06e533e55231d53f4de5decf3371269",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   18
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6146,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6869,
+  "confident": false
+ },
+ {
+  "sha1": "e3e2ca8fca048a5c0d170f71f76f358c2466ebd9",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   18
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6039,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6856,
+  "confident": false
+ },
+ {
+  "sha1": "08b8ecda6fc27a540ed0e76d2a8e6c3d8784e1a4",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   19
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6007,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6844,
+  "confident": false
+ },
+ {
+  "sha1": "e15f84160b20861083afb14841b540f8bf00b324",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   19
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6053,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6879,
+  "confident": false
+ },
+ {
+  "sha1": "bf03b51556527c96367f119b84cb11de599ba3d7",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   19
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6104,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6803,
+  "confident": false
+ },
+ {
+  "sha1": "b5bc1f2aebb82004861a776e8e7dabaa5b0b9502",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   21
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6089,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6815,
+  "confident": false
+ },
+ {
+  "sha1": "61a2abfc1810568d2818bfb978eff697b928d00d",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   21
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6023,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6854,
+  "confident": false
+ },
+ {
+  "sha1": "9c4d14a762f7ae7c2e06c2de281b97d5e47761d7",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   22
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6062,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.683,
+  "confident": false
+ },
+ {
+  "sha1": "1f8ac5ab7570356494d38da688501ab456e52149",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   23
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6008,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6815,
+  "confident": false
+ },
+ {
+  "sha1": "1d8351085910dcd1054bd8f489b4d4fa06f41d27",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   23
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.5999,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6859,
+  "confident": false
+ },
+ {
+  "sha1": "6af11150b1b0e604df262c70c28d0a738d31ba50",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   25
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6053,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6903,
+  "confident": false
+ },
+ {
+  "sha1": "feb40c62444503dfc1b09d3462b4c38ecdf52e3e",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   25
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6064,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6858,
+  "confident": false
+ },
+ {
+  "sha1": "c5587bef2bd1b7dbb339d684350ae4aebae47037",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   26
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6095,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6989,
+  "confident": false
+ },
+ {
+  "sha1": "b22640c34e4ec5caea72868842e68a2e9478a103",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   27
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6108,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6955,
+  "confident": false
+ },
+ {
+  "sha1": "f31b10d261dfd9be6d5502eeafb8970c724a02d6",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   28
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6054,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6916,
+  "confident": false
+ },
+ {
+  "sha1": "f3e983c4bb81f5725bd3e42ac1aa2a17ac441593",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   28
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6021,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6923,
+  "confident": false
+ },
+ {
+  "sha1": "8639c99143a91fb98c10db69fc5c50fe7979a895",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   30
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.603,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6877,
+  "confident": false
+ },
+ {
+  "sha1": "c8b51e13d6b9dcb514b818f752c6ce23bf7978eb",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   30
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6048,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.69,
+  "confident": false
+ },
+ {
+  "sha1": "a2403ea4f8465c21fc78177fdb7f721886677227",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   31
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.5848,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6742,
+  "confident": false
+ },
+ {
+  "sha1": "9d44a3a30c99b2202b2082299a79c78374c9fe47",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   32
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6132,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.692,
+  "confident": false
+ },
+ {
+  "sha1": "202913f57957301e2f1f238b1490a8ce812879de",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   32
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6052,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.693,
+  "confident": false
+ },
+ {
+  "sha1": "d3e972d8c64bf9170f752d90155e294013afb075",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   33
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6094,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6873,
+  "confident": false
+ },
+ {
+  "sha1": "5e7856e6b718b15e18f9d1d7b298406376128ee5",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   33
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.5988,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6862,
+  "confident": false
+ },
+ {
+  "sha1": "70693df29a4aef0cd1acbaa96b43b4c8be7c09d4",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   33
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.611,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.6891,
+  "confident": false
+ },
+ {
+  "sha1": "c41b8bde5d30441d092d2ee3cf05198c794edc57",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   34
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6226,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.7052,
+  "confident": false
+ },
+ {
+  "sha1": "8ab430a68dfeb39e4d8c29a2eedbae14db1da052",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   34
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6197,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.707,
+  "confident": false
+ },
+ {
+  "sha1": "99c55fb7f951d134a8703f1747c378d9d43c3a8b",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   37
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0234,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0645,
+  "confident": false
+ },
+ {
+  "sha1": "243be3cb36deb05e3181f950d76f1be7ed3a631b",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   37
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.002,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0665,
+  "confident": true
+ },
+ {
+  "sha1": "226552cd4fa8c0824bad0cf06ba99a9e7ac02e0b",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   37
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0245,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0658,
+  "confident": false
+ },
+ {
+  "sha1": "971c6501eae8198d322f1172d79b1d9c40006b7c",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   38
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0549,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0949,
+  "confident": false
+ },
+ {
+  "sha1": "82fc6503b41200631dd88712e91e239e9f767a96",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   38
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0505,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0852,
+  "confident": false
+ },
+ {
+  "sha1": "06f1f859bb680d1d7e6e2ea317954b78db312c57",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   38
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0464,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.083,
+  "confident": false
+ },
+ {
+  "sha1": "ca6a3c7a5e7b4b2ae99e4db87228880f3d736390",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   39
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0444,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0856,
+  "confident": false
+ },
+ {
+  "sha1": "1c0e594cae3cad7f1bee3f9c7cd4572e0b0d4061",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   39
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0426,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0816,
+  "confident": false
+ },
+ {
+  "sha1": "17da42efb7d7e9cafbf850566330fd670bc1acd5",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   39
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0422,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0826,
+  "confident": false
+ },
+ {
+  "sha1": "497d3ca3c2263ef7184e5c07c1fff5de041f2c4c",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   40
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0595,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0969,
+  "confident": false
+ },
+ {
+  "sha1": "db6489cbb56745971ff7ee6ee00a10795b087d5d",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   40
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0568,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.103,
+  "confident": false
+ },
+ {
+  "sha1": "56022bc25a539ee9d139b9fbde22590213925bda",
+  "dims": [
+   390,
+   844
+  ],
+  "slides": [
+   40,
+   41
+  ],
+  "file": "ppt-build/shots/mobile/m-vendor-dispatch.png",
+  "score": 0.0472,
+  "second": "ppt-build/shots/mobile/m-vendor-dispatch-form.png",
+  "second_score": 0.0941,
+  "confident": false
+ },
+ {
+  "sha1": "5938a412be04f76ca11f63e44235b39dedc8e330",
+  "dims": [
+   1440,
+   900
+  ],
+  "slides": [
+   41
+  ],
+  "file": "ppt-build/shots/desktop/landing-portals.png",
+  "score": 0.6176,
+  "second": "ppt-build/shots/desktop/landing-hero.png",
+  "second_score": 0.7018,
+  "confident": false
+ }
+]
