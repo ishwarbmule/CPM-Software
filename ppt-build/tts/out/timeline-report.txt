@@ -1,0 +1,38 @@
+fps=30 totalFrames=18000 totalSeconds=600.00
+ch1 "The Problem — Four Registers, Four Truths" start=0.00s dur=50.00s (target 50)
+   1a start=0.00 dur=14.10 audio=13.27 caps=4
+   1b start=14.10 dur=16.87 audio=16.01 caps=5
+   1c start=30.97 dur=19.03 audio=18.14 caps=7
+ch2 "How It Works — End-to-End Flow & Project Hub" start=50.00s dur=50.00s (target 50)
+   2a start=0.00 dur=23.23 audio=22.66 caps=9
+   2b start=23.23 dur=26.77 audio=26.21 caps=9
+ch3 "Admin Panel — The Owner's Control Room" start=100.00s dur=75.00s (target 75)
+   3a start=0.00 dur=18.00 audio=16.75 caps=7
+   3b start=18.00 dur=19.50 audio=18.24 caps=7
+   3c start=37.50 dur=20.47 audio=19.18 caps=8
+   3d start=57.97 dur=17.03 audio=15.82 caps=5
+ch4 "Daily Site Operations — Retiring the Site Diary" start=175.00s dur=110.00s (target 110)
+   4a start=0.00 dur=20.23 audio=17.33 caps=6
+   4b start=20.23 dur=19.13 audio=16.37 caps=6
+   4c start=39.37 dur=17.60 audio=15.00 caps=6
+   4d start=56.97 dur=21.40 audio=18.38 caps=7
+   4e start=78.37 dur=12.67 audio=10.58 caps=3
+   4f start=91.03 dur=18.97 audio=16.20 caps=7
+ch5 "Procurement — Indent to Invoice to Payment" start=285.00s dur=80.00s (target 80)
+   5a start=0.00 dur=21.77 audio=18.26 caps=8
+   5b start=21.77 dur=25.03 audio=21.12 caps=7
+   5c start=46.80 dur=33.20 audio=28.25 caps=10
+ch6 "Client Billing, P&L, GST & Finance" start=365.00s dur=75.00s (target 75)
+   6a start=0.00 dur=22.27 audio=20.59 caps=8
+   6b start=22.27 dur=19.80 audio=18.24 caps=5
+   6c start=42.07 dur=17.87 audio=16.39 caps=5
+   6d start=59.93 dur=15.07 audio=13.70 caps=5
+ch7 "Role-Based & Mobile Apps — Hard Walls" start=440.00s dur=90.00s (target 90)
+   7a start=0.00 dur=22.60 audio=18.07 caps=7
+   7b start=22.60 dur=17.27 audio=13.63 caps=5
+   7c start=39.87 dur=24.20 audio=19.39 caps=8
+   7d start=64.07 dur=25.93 audio=20.86 caps=6
+ch8 "Trust, Before vs After & Rollout" start=530.00s dur=70.00s (target 70)
+   8a start=0.00 dur=23.40 audio=21.43 caps=8
+   8b start=23.40 dur=21.60 audio=19.73 caps=6
+   8c start=45.00 dur=25.00 audio=22.99 caps=8

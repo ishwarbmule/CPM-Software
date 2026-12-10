@@ -1,0 +1,1272 @@
+{
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "totalFrames": 18000,
+ "chapters": [
+  {
+   "id": "ch1",
+   "index": 1,
+   "title": "The Problem — Four Registers, Four Truths",
+   "startFrame": 0,
+   "durFrames": 1500,
+   "beats": [
+    {
+     "id": "1a",
+     "startFrame": 0,
+     "durFrames": 423,
+     "audioDur": 13.272,
+     "captions": [
+      {
+       "startFrame": 0,
+       "endFrame": 81,
+       "text": "Every contractor runs on registers."
+      },
+      {
+       "startFrame": 86,
+       "endFrame": 189,
+       "text": "The hazri book, the diesel bhaiya's notebook, the chowkidar's"
+      },
+      {
+       "startFrame": 191,
+       "endFrame": 295,
+       "text": "gate diary, and the accountant's month-end scramble."
+      },
+      {
+       "startFrame": 301,
+       "endFrame": 387,
+       "text": "Four books, four versions of the truth."
+      }
+     ]
+    },
+    {
+     "id": "1b",
+     "startFrame": 423,
+     "durFrames": 506,
+     "audioDur": 16.008,
+     "captions": [
+      {
+       "startFrame": 423,
+       "endFrame": 526,
+       "text": "Ghost workers draw wages for shifts they never worked."
+      },
+      {
+       "startFrame": 532,
+       "endFrame": 624,
+       "text": "Fuel disappears between the pump and the tank."
+      },
+      {
+       "startFrame": 630,
+       "endFrame": 730,
+       "text": "Weighbridge readings are approximate, and March closes with a"
+      },
+      {
+       "startFrame": 731,
+       "endFrame": 816,
+       "text": "two crore surprise nobody can explain."
+      },
+      {
+       "startFrame": 821,
+       "endFrame": 892,
+       "text": "That shortfall is real money."
+      }
+     ]
+    },
+    {
+     "id": "1c",
+     "startFrame": 929,
+     "durFrames": 571,
+     "audioDur": 18.144,
+     "captions": [
+      {
+       "startFrame": 929,
+       "endFrame": 1025,
+       "text": "DE-CPM by Domain Expansion replaces all of it with"
+      },
+      {
+       "startFrame": 1026,
+       "endFrame": 1095,
+       "text": "one system for the site, the ledger and the"
+      },
+      {
+       "startFrame": 1097,
+       "endFrame": 1127,
+       "text": "file."
+      },
+      {
+       "startFrame": 1133,
+       "endFrame": 1205,
+       "text": "Forty seven working sections."
+      },
+      {
+       "startFrame": 1210,
+       "endFrame": 1263,
+       "text": "Nine role apps."
+      },
+      {
+       "startFrame": 1268,
+       "endFrame": 1382,
+       "text": "GST and Non-GST firms kept strictly separate."
+      },
+      {
+       "startFrame": 1388,
+       "endFrame": 1462,
+       "text": "English, Hindi and Marathi."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch2",
+   "index": 2,
+   "title": "How It Works — End-to-End Flow & Project Hub",
+   "startFrame": 1500,
+   "durFrames": 1500,
+   "beats": [
+    {
+     "id": "2a",
+     "startFrame": 0,
+     "durFrames": 697,
+     "audioDur": 22.656,
+     "captions": [
+      {
+       "startFrame": 0,
+       "endFrame": 85,
+       "text": "Here is how it works, end to end."
+      },
+      {
+       "startFrame": 91,
+       "endFrame": 154,
+       "text": "The owner opens the doors."
+      },
+      {
+       "startFrame": 160,
+       "endFrame": 250,
+       "text": "Every person gets their own login, their own URL"
+      },
+      {
+       "startFrame": 252,
+       "endFrame": 306,
+       "text": "and their own permissions."
+      },
+      {
+       "startFrame": 312,
+       "endFrame": 381,
+       "text": "No shared passwords, ever."
+      },
+      {
+       "startFrame": 387,
+       "endFrame": 485,
+       "text": "Site entries are recorded once, from site phones, with"
+      },
+      {
+       "startFrame": 486,
+       "endFrame": 521,
+       "text": "photos."
+      },
+      {
+       "startFrame": 526,
+       "endFrame": 594,
+       "text": "The owner approves with proof."
+      },
+      {
+       "startFrame": 600,
+       "endFrame": 668,
+       "text": "And the books close themselves."
+      }
+     ]
+    },
+    {
+     "id": "2b",
+     "startFrame": 697,
+     "durFrames": 803,
+     "audioDur": 26.208,
+     "captions": [
+      {
+       "startFrame": 697,
+       "endFrame": 782,
+       "text": "Log in at cpm dot domainexpansion dot in and"
+      },
+      {
+       "startFrame": 783,
+       "endFrame": 822,
+       "text": "pick your firm."
+      },
+      {
+       "startFrame": 827,
+       "endFrame": 941,
+       "text": "GST and Non-GST companies never share a page."
+      },
+      {
+       "startFrame": 946,
+       "endFrame": 1030,
+       "text": "The Project Hub shows every contract."
+      },
+      {
+       "startFrame": 1036,
+       "endFrame": 1135,
+       "text": "Skyline Tower at 182 crore."
+      },
+      {
+       "startFrame": 1141,
+       "endFrame": 1252,
+       "text": "N H 48 Package 3 at 96 crore."
+      },
+      {
+       "startFrame": 1258,
+       "endFrame": 1353,
+       "text": "Metro Station U 4 at 58 crore."
+      },
+      {
+       "startFrame": 1359,
+       "endFrame": 1434,
+       "text": "Click a project, and the whole system switches to"
+      },
+      {
+       "startFrame": 1436,
+       "endFrame": 1472,
+       "text": "its books."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch3",
+   "index": 3,
+   "title": "Admin Panel — The Owner's Control Room",
+   "startFrame": 3000,
+   "durFrames": 2250,
+   "beats": [
+    {
+     "id": "3a",
+     "startFrame": 0,
+     "durFrames": 540,
+     "audioDur": 16.752,
+     "captions": [
+      {
+       "startFrame": 0,
+       "endFrame": 39,
+       "text": "Chapter one."
+      },
+      {
+       "startFrame": 45,
+       "endFrame": 94,
+       "text": "The admin panel."
+      },
+      {
+       "startFrame": 99,
+       "endFrame": 172,
+       "text": "This is the owner's control room."
+      },
+      {
+       "startFrame": 178,
+       "endFrame": 277,
+       "text": "The Overview shows every project, every account and every"
+      },
+      {
+       "startFrame": 278,
+       "endFrame": 351,
+       "text": "pending decision on one screen."
+      },
+      {
+       "startFrame": 356,
+       "endFrame": 440,
+       "text": "From here, the owner runs the whole firm, not"
+      },
+      {
+       "startFrame": 441,
+       "endFrame": 491,
+       "text": "just one site."
+      }
+     ]
+    },
+    {
+     "id": "3b",
+     "startFrame": 540,
+     "durFrames": 585,
+     "audioDur": 18.24,
+     "captions": [
+      {
+       "startFrame": 540,
+       "endFrame": 622,
+       "text": "Team Accounts enforces the first wall."
+      },
+      {
+       "startFrame": 628,
+       "endFrame": 728,
+       "text": "One account, one role, one project scope."
+      },
+      {
+       "startFrame": 733,
+       "endFrame": 834,
+       "text": "Passwords are stored hashed, wrong attempts lock the account,"
+      },
+      {
+       "startFrame": 835,
+       "endFrame": 918,
+       "text": "and every session is signed and expires in twelve"
+      },
+      {
+       "startFrame": 919,
+       "endFrame": 950,
+       "text": "hours."
+      },
+      {
+       "startFrame": 956,
+       "endFrame": 1045,
+       "text": "Your site engineer literally cannot see what your accountant"
+      },
+      {
+       "startFrame": 1047,
+       "endFrame": 1076,
+       "text": "sees."
+      }
+     ]
+    },
+    {
+     "id": "3c",
+     "startFrame": 1125,
+     "durFrames": 614,
+     "audioDur": 19.176,
+     "captions": [
+      {
+       "startFrame": 1125,
+       "endFrame": 1208,
+       "text": "Vendor Access is where suppliers get in, and only"
+      },
+      {
+       "startFrame": 1210,
+       "endFrame": 1235,
+       "text": "in."
+      },
+      {
+       "startFrame": 1241,
+       "endFrame": 1307,
+       "text": "Grant a vendor their app login."
+      },
+      {
+       "startFrame": 1312,
+       "endFrame": 1400,
+       "text": "Reset it when a supervisor changes."
+      },
+      {
+       "startFrame": 1406,
+       "endFrame": 1468,
+       "text": "Revoke it the day they leave."
+      },
+      {
+       "startFrame": 1473,
+       "endFrame": 1562,
+       "text": "Vendors see their orders and their dispatches."
+      },
+      {
+       "startFrame": 1567,
+       "endFrame": 1653,
+       "text": "Not your rates, not your margins, not your other"
+      },
+      {
+       "startFrame": 1654,
+       "endFrame": 1689,
+       "text": "projects."
+      }
+     ]
+    },
+    {
+     "id": "3d",
+     "startFrame": 1739,
+     "durFrames": 511,
+     "audioDur": 15.816,
+     "captions": [
+      {
+       "startFrame": 1739,
+       "endFrame": 1826,
+       "text": "Firm Details holds the legal identity."
+      },
+      {
+       "startFrame": 1832,
+       "endFrame": 1925,
+       "text": "GSTIN, PAN, state and address."
+      },
+      {
+       "startFrame": 1930,
+       "endFrame": 2030,
+       "text": "And the Security Audit Log remembers everything."
+      },
+      {
+       "startFrame": 2035,
+       "endFrame": 2127,
+       "text": "Who logged in, what they changed, and when."
+      },
+      {
+       "startFrame": 2133,
+       "endFrame": 2203,
+       "text": "Disputes end at this screen."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch4",
+   "index": 4,
+   "title": "Daily Site Operations — Retiring the Site Diary",
+   "startFrame": 5250,
+   "durFrames": 3300,
+   "beats": [
+    {
+     "id": "4a",
+     "startFrame": 0,
+     "durFrames": 607,
+     "audioDur": 17.328,
+     "captions": [
+      {
+       "startFrame": 0,
+       "endFrame": 39,
+       "text": "Chapter two."
+      },
+      {
+       "startFrame": 45,
+       "endFrame": 173,
+       "text": "Daily site operations, where the site diary finally retires."
+      },
+      {
+       "startFrame": 179,
+       "endFrame": 271,
+       "text": "The Daily Workbook and Task Broadcast send each day's"
+      },
+      {
+       "startFrame": 273,
+       "endFrame": 367,
+       "text": "work to the right phone, with priority, deadline, and"
+      },
+      {
+       "startFrame": 368,
+       "endFrame": 435,
+       "text": "a mandatory completion photo."
+      },
+      {
+       "startFrame": 440,
+       "endFrame": 509,
+       "text": "No photo, no closure."
+      }
+     ]
+    },
+    {
+     "id": "4b",
+     "startFrame": 607,
+     "durFrames": 574,
+     "audioDur": 16.368,
+     "captions": [
+      {
+       "startFrame": 607,
+       "endFrame": 683,
+       "text": "Labor and Mistri Hazri counts the gang the way"
+      },
+      {
+       "startFrame": 685,
+       "endFrame": 746,
+       "text": "the site actually works."
+      },
+      {
+       "startFrame": 751,
+       "endFrame": 840,
+       "text": "By mistri, by gang, by shift."
+      },
+      {
+       "startFrame": 846,
+       "endFrame": 947,
+       "text": "Counts are verified, corrections stay logged with reasons, and"
+      },
+      {
+       "startFrame": 949,
+       "endFrame": 1041,
+       "text": "the wage bill flows to accounts without anyone re-typing"
+      },
+      {
+       "startFrame": 1043,
+       "endFrame": 1087,
+       "text": "a single number."
+      }
+     ]
+    },
+    {
+     "id": "4c",
+     "startFrame": 1181,
+     "durFrames": 528,
+     "audioDur": 15,
+     "captions": [
+      {
+       "startFrame": 1181,
+       "endFrame": 1275,
+       "text": "The Machinery Logbook tracks hours run, fuel filled and"
+      },
+      {
+       "startFrame": 1276,
+       "endFrame": 1345,
+       "text": "idle time for every machine."
+      },
+      {
+       "startFrame": 1350,
+       "endFrame": 1440,
+       "text": "When JCB 04 burns more diesel per hour than"
+      },
+      {
+       "startFrame": 1442,
+       "endFrame": 1523,
+       "text": "its own history, the variance flag opens on its"
+      },
+      {
+       "startFrame": 1524,
+       "endFrame": 1551,
+       "text": "own."
+      },
+      {
+       "startFrame": 1557,
+       "endFrame": 1620,
+       "text": "Theft has nowhere to hide."
+      }
+     ]
+    },
+    {
+     "id": "4d",
+     "startFrame": 1709,
+     "durFrames": 642,
+     "audioDur": 18.384,
+     "captions": [
+      {
+       "startFrame": 1709,
+       "endFrame": 1789,
+       "text": "Material Receipt and Issue meets the Gate and Weighbridge"
+      },
+      {
+       "startFrame": 1791,
+       "endFrame": 1836,
+       "text": "Log at the gate."
+      },
+      {
+       "startFrame": 1842,
+       "endFrame": 1919,
+       "text": "Every truck gets an inward pass."
+      },
+      {
+       "startFrame": 1925,
+       "endFrame": 2022,
+       "text": "Gross, tare and net weights are captured with photos,"
+      },
+      {
+       "startFrame": 2023,
+       "endFrame": 2098,
+       "text": "and a shortfall is flagged the same day, not"
+      },
+      {
+       "startFrame": 2100,
+       "endFrame": 2151,
+       "text": "discovered in March."
+      },
+      {
+       "startFrame": 2157,
+       "endFrame": 2248,
+       "text": "What entered the gate is what entered the ledger."
+      }
+     ]
+    },
+    {
+     "id": "4e",
+     "startFrame": 2351,
+     "durFrames": 380,
+     "audioDur": 10.584,
+     "captions": [
+      {
+       "startFrame": 2351,
+       "endFrame": 2442,
+       "text": "Site Petty Cash records chai to clamps."
+      },
+      {
+       "startFrame": 2448,
+       "endFrame": 2562,
+       "text": "Every expense categorised, running total on top, and refill"
+      },
+      {
+       "startFrame": 2563,
+       "endFrame": 2657,
+       "text": "requests raised the moment the box runs low."
+      }
+     ]
+    },
+    {
+     "id": "4f",
+     "startFrame": 2731,
+     "durFrames": 569,
+     "audioDur": 16.2,
+     "captions": [
+      {
+       "startFrame": 2731,
+       "endFrame": 2793,
+       "text": "And when a decision is needed, it lands in"
+      },
+      {
+       "startFrame": 2795,
+       "endFrame": 2833,
+       "text": "one place."
+      },
+      {
+       "startFrame": 2839,
+       "endFrame": 2890,
+       "text": "The Approvals Queue."
+      },
+      {
+       "startFrame": 2896,
+       "endFrame": 3004,
+       "text": "Every request arrives with full context and photos."
+      },
+      {
+       "startFrame": 3010,
+       "endFrame": 3087,
+       "text": "Approve or reject with a comment, and the trail"
+      },
+      {
+       "startFrame": 3088,
+       "endFrame": 3128,
+       "text": "is permanent."
+      },
+      {
+       "startFrame": 3134,
+       "endFrame": 3206,
+       "text": "Nothing waits in a WhatsApp thread."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch5",
+   "index": 5,
+   "title": "Procurement — Indent to Invoice to Payment",
+   "startFrame": 8550,
+   "durFrames": 2400,
+   "beats": [
+    {
+     "id": "5a",
+     "startFrame": 0,
+     "durFrames": 653,
+     "audioDur": 18.264,
+     "captions": [
+      {
+       "startFrame": 0,
+       "endFrame": 41,
+       "text": "Chapter three."
+      },
+      {
+       "startFrame": 47,
+       "endFrame": 88,
+       "text": "Procurement."
+      },
+      {
+       "startFrame": 94,
+       "endFrame": 178,
+       "text": "It starts at the Vendor Master Directory."
+      },
+      {
+       "startFrame": 184,
+       "endFrame": 284,
+       "text": "Every supplier, rate contract and blacklist note in one"
+      },
+      {
+       "startFrame": 285,
+       "endFrame": 319,
+       "text": "register."
+      },
+      {
+       "startFrame": 325,
+       "endFrame": 426,
+       "text": "Rate Contracts and Purchase Orders lock prices before the"
+      },
+      {
+       "startFrame": 427,
+       "endFrame": 507,
+       "text": "truck moves, so the negotiated rate is the billed"
+      },
+      {
+       "startFrame": 508,
+       "endFrame": 536,
+       "text": "rate."
+      }
+     ]
+    },
+    {
+     "id": "5b",
+     "startFrame": 653,
+     "durFrames": 751,
+     "audioDur": 21.12,
+     "captions": [
+      {
+       "startFrame": 653,
+       "endFrame": 708,
+       "text": "Then the three-way match."
+      },
+      {
+       "startFrame": 714,
+       "endFrame": 796,
+       "text": "The Purchase Order says what you ordered."
+      },
+      {
+       "startFrame": 802,
+       "endFrame": 907,
+       "text": "The Gate and Weighbridge log says what physically arrived."
+      },
+      {
+       "startFrame": 913,
+       "endFrame": 1016,
+       "text": "The GRN says what the site actually accepted."
+      },
+      {
+       "startFrame": 1022,
+       "endFrame": 1122,
+       "text": "Three documents, matched line by line, before a single"
+      },
+      {
+       "startFrame": 1124,
+       "endFrame": 1171,
+       "text": "rupee is released."
+      },
+      {
+       "startFrame": 1177,
+       "endFrame": 1275,
+       "text": "Short deliveries surface here, automatically."
+      }
+     ]
+    },
+    {
+     "id": "5c",
+     "startFrame": 1404,
+     "durFrames": 996,
+     "audioDur": 28.248,
+     "captions": [
+      {
+       "startFrame": 1404,
+       "endFrame": 1508,
+       "text": "Vendor invoices are matched against those same documents, so"
+      },
+      {
+       "startFrame": 1509,
+       "endFrame": 1592,
+       "text": "there is no more paying for phantom cement."
+      },
+      {
+       "startFrame": 1597,
+       "endFrame": 1678,
+       "text": "Payment Management runs the discipline."
+      },
+      {
+       "startFrame": 1684,
+       "endFrame": 1751,
+       "text": "Prepared, approved, paid."
+      },
+      {
+       "startFrame": 1757,
+       "endFrame": 1848,
+       "text": "TDS is deducted at line level, not guessed at"
+      },
+      {
+       "startFrame": 1849,
+       "endFrame": 1885,
+       "text": "month-end."
+      },
+      {
+       "startFrame": 1891,
+       "endFrame": 1978,
+       "text": "Aging shows which supplier is waiting how long, so"
+      },
+      {
+       "startFrame": 1979,
+       "endFrame": 2074,
+       "text": "you protect the vendors who keep your sites running."
+      },
+      {
+       "startFrame": 2080,
+       "endFrame": 2144,
+       "text": "Indent to invoice to payment."
+      },
+      {
+       "startFrame": 2150,
+       "endFrame": 2241,
+       "text": "One unbroken chain, zero re-entry."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch6",
+   "index": 6,
+   "title": "Client Billing, P&L, GST & Finance",
+   "startFrame": 10950,
+   "durFrames": 2250,
+   "beats": [
+    {
+     "id": "6a",
+     "startFrame": 0,
+     "durFrames": 668,
+     "audioDur": 20.592,
+     "captions": [
+      {
+       "startFrame": 0,
+       "endFrame": 40,
+       "text": "Chapter four."
+      },
+      {
+       "startFrame": 46,
+       "endFrame": 99,
+       "text": "Billing and vasuli."
+      },
+      {
+       "startFrame": 105,
+       "endFrame": 186,
+       "text": "RA bills go out in proper GST format with"
+      },
+      {
+       "startFrame": 187,
+       "endFrame": 265,
+       "text": "retention money held per contract."
+      },
+      {
+       "startFrame": 270,
+       "endFrame": 364,
+       "text": "Receivables Aging shows who owes what since when, and"
+      },
+      {
+       "startFrame": 366,
+       "endFrame": 445,
+       "text": "the Government File Movement Tracker follows the bill through"
+      },
+      {
+       "startFrame": 447,
+       "endFrame": 505,
+       "text": "the client's departments."
+      },
+      {
+       "startFrame": 511,
+       "endFrame": 606,
+       "text": "Follow-ups happen on facts, not memory."
+      }
+     ]
+    },
+    {
+     "id": "6b",
+     "startFrame": 668,
+     "durFrames": 594,
+     "audioDur": 18.24,
+     "captions": [
+      {
+       "startFrame": 668,
+       "endFrame": 815,
+       "text": "Project-wise P&L, excluding GST, splits every rupee into Material,"
+      },
+      {
+       "startFrame": 817,
+       "endFrame": 972,
+       "text": "Labor, Machinery, Subcontractor, Fuel and Petty Cash, with WIP,"
+      },
+      {
+       "startFrame": 974,
+       "endFrame": 1067,
+       "text": "advances and EMD accounted properly."
+      },
+      {
+       "startFrame": 1073,
+       "endFrame": 1143,
+       "text": "Which site is profitable and which is bleeding is"
+      },
+      {
+       "startFrame": 1144,
+       "endFrame": 1203,
+       "text": "now a one-glance answer."
+      }
+     ]
+    },
+    {
+     "id": "6c",
+     "startFrame": 1262,
+     "durFrames": 536,
+     "audioDur": 16.392,
+     "captions": [
+      {
+       "startFrame": 1262,
+       "endFrame": 1371,
+       "text": "GST Filing prepares GSTR 1, 3B and 9 from"
+      },
+      {
+       "startFrame": 1372,
+       "endFrame": 1442,
+       "text": "the same entries your site made."
+      },
+      {
+       "startFrame": 1448,
+       "endFrame": 1553,
+       "text": "Bank and Cash Management reconciles the accounts."
+      },
+      {
+       "startFrame": 1559,
+       "endFrame": 1650,
+       "text": "Staff Payroll runs from approved hazri."
+      },
+      {
+       "startFrame": 1656,
+       "endFrame": 1742,
+       "text": "One source of truth, end to end."
+      }
+     ]
+    },
+    {
+     "id": "6d",
+     "startFrame": 1798,
+     "durFrames": 452,
+     "audioDur": 13.704,
+     "captions": [
+      {
+       "startFrame": 1798,
+       "endFrame": 1880,
+       "text": "And for the owner on the move, Executive MIS"
+      },
+      {
+       "startFrame": 1882,
+       "endFrame": 1983,
+       "text": "Reports filter by project, period or vendor, and export"
+      },
+      {
+       "startFrame": 1984,
+       "endFrame": 2070,
+       "text": "to Excel, PDF or PowerPoint."
+      },
+      {
+       "startFrame": 2076,
+       "endFrame": 2133,
+       "text": "Board meeting in an hour?"
+      },
+      {
+       "startFrame": 2139,
+       "endFrame": 2197,
+       "text": "The deck builds itself."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch7",
+   "index": 7,
+   "title": "Role-Based & Mobile Apps — Hard Walls",
+   "startFrame": 13200,
+   "durFrames": 2700,
+   "beats": [
+    {
+     "id": "7a",
+     "startFrame": 0,
+     "durFrames": 678,
+     "audioDur": 18.072,
+     "captions": [
+      {
+       "startFrame": 0,
+       "endFrame": 43,
+       "text": "Chapter five."
+      },
+      {
+       "startFrame": 48,
+       "endFrame": 157,
+       "text": "The role apps, where hard walls replace promises."
+      },
+      {
+       "startFrame": 163,
+       "endFrame": 264,
+       "text": "The Site Engineer's app shows deliveries, tasks and photo"
+      },
+      {
+       "startFrame": 266,
+       "endFrame": 296,
+       "text": "proof."
+      },
+      {
+       "startFrame": 302,
+       "endFrame": 405,
+       "text": "No rates, no margins, no other projects."
+      },
+      {
+       "startFrame": 410,
+       "endFrame": 489,
+       "text": "He records the truth, and the system decides who"
+      },
+      {
+       "startFrame": 491,
+       "endFrame": 531,
+       "text": "may see it."
+      }
+     ]
+    },
+    {
+     "id": "7b",
+     "startFrame": 678,
+     "durFrames": 518,
+     "audioDur": 13.632,
+     "captions": [
+      {
+       "startFrame": 678,
+       "endFrame": 760,
+       "text": "The Machine Operator gets a shift timer, a fuel"
+      },
+      {
+       "startFrame": 762,
+       "endFrame": 843,
+       "text": "request button and a breakdown pause."
+      },
+      {
+       "startFrame": 849,
+       "endFrame": 948,
+       "text": "When JCB 04's fuel per hour drifts, the alert"
+      },
+      {
+       "startFrame": 949,
+       "endFrame": 1039,
+       "text": "reaches the operator's phone before it reaches your month-end"
+      },
+      {
+       "startFrame": 1040,
+       "endFrame": 1075,
+       "text": "P&L."
+      }
+     ]
+    },
+    {
+     "id": "7c",
+     "startFrame": 1196,
+     "durFrames": 726,
+     "audioDur": 19.392,
+     "captions": [
+      {
+       "startFrame": 1196,
+       "endFrame": 1292,
+       "text": "The Manager approves hazri, tasks and payments from his"
+      },
+      {
+       "startFrame": 1293,
+       "endFrame": 1326,
+       "text": "pocket."
+      },
+      {
+       "startFrame": 1331,
+       "endFrame": 1391,
+       "text": "And the Vendor Partner app."
+      },
+      {
+       "startFrame": 1397,
+       "endFrame": 1494,
+       "text": "Vendors accept a request, dispatch the vehicle with driver"
+      },
+      {
+       "startFrame": 1495,
+       "endFrame": 1589,
+       "text": "number, ETA and photos, and see only their own"
+      },
+      {
+       "startFrame": 1591,
+       "endFrame": 1623,
+       "text": "history."
+      },
+      {
+       "startFrame": 1630,
+       "endFrame": 1715,
+       "text": "Your vendor knows exactly what to deliver."
+      },
+      {
+       "startFrame": 1720,
+       "endFrame": 1766,
+       "text": "And nothing more."
+      }
+     ]
+    },
+    {
+     "id": "7d",
+     "startFrame": 1922,
+     "durFrames": 778,
+     "audioDur": 20.856,
+     "captions": [
+      {
+       "startFrame": 1922,
+       "endFrame": 2002,
+       "text": "Behind them, three quiet watchers."
+      },
+      {
+       "startFrame": 2008,
+       "endFrame": 2112,
+       "text": "The CPM Analyst sees numbers, never names."
+      },
+      {
+       "startFrame": 2118,
+       "endFrame": 2206,
+       "text": "The Auditor gets strict read-only access."
+      },
+      {
+       "startFrame": 2211,
+       "endFrame": 2299,
+       "text": "Every register, zero edit buttons."
+      },
+      {
+       "startFrame": 2305,
+       "endFrame": 2398,
+       "text": "And Finance works inside a scoped ledger."
+      },
+      {
+       "startFrame": 2404,
+       "endFrame": 2536,
+       "text": "Nine apps, one database, and walls between every role."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch8",
+   "index": 8,
+   "title": "Trust, Before vs After & Rollout",
+   "startFrame": 15900,
+   "durFrames": 2100,
+   "beats": [
+    {
+     "id": "8a",
+     "startFrame": 0,
+     "durFrames": 702,
+     "audioDur": 21.432,
+     "captions": [
+      {
+       "startFrame": 0,
+       "endFrame": 45,
+       "text": "Underneath it all."
+      },
+      {
+       "startFrame": 50,
+       "endFrame": 133,
+       "text": "A full audit log on every action."
+      },
+      {
+       "startFrame": 138,
+       "endFrame": 220,
+       "text": "Photo and GPS proof on entries."
+      },
+      {
+       "startFrame": 226,
+       "endFrame": 288,
+       "text": "Twelve-hour signed sessions."
+      },
+      {
+       "startFrame": 294,
+       "endFrame": 379,
+       "text": "And GST and Non-GST firms that never share a"
+      },
+      {
+       "startFrame": 381,
+       "endFrame": 412,
+       "text": "page."
+      },
+      {
+       "startFrame": 418,
+       "endFrame": 506,
+       "text": "Hosted on Vercel with Neon Postgres."
+      },
+      {
+       "startFrame": 512,
+       "endFrame": 632,
+       "text": "Bank-grade infrastructure, without buying a single server."
+      }
+     ]
+    },
+    {
+     "id": "8b",
+     "startFrame": 702,
+     "durFrames": 648,
+     "audioDur": 19.728,
+     "captions": [
+      {
+       "startFrame": 702,
+       "endFrame": 787,
+       "text": "So, today versus with DE-CPM."
+      },
+      {
+       "startFrame": 793,
+       "endFrame": 912,
+       "text": "Attendance reconciliation, half a day becomes five minutes."
+      },
+      {
+       "startFrame": 918,
+       "endFrame": 1021,
+       "text": "Fuel theft, hidden, then flagged per machine."
+      },
+      {
+       "startFrame": 1027,
+       "endFrame": 1140,
+       "text": "Billing follow-ups, phone calls, then a file tracker."
+      },
+      {
+       "startFrame": 1146,
+       "endFrame": 1249,
+       "text": "Month-end, a three-day surprise, then books that are simply"
+      },
+      {
+       "startFrame": 1251,
+       "endFrame": 1283,
+       "text": "closed."
+      }
+     ]
+    },
+    {
+     "id": "8c",
+     "startFrame": 1350,
+     "durFrames": 750,
+     "audioDur": 22.992,
+     "captions": [
+      {
+       "startFrame": 1350,
+       "endFrame": 1431,
+       "text": "Rollout takes days, not months."
+      },
+      {
+       "startFrame": 1436,
+       "endFrame": 1521,
+       "text": "Day one, firm and projects set up."
+      },
+      {
+       "startFrame": 1526,
+       "endFrame": 1617,
+       "text": "Day two, team accounts and vendor logins."
+      },
+      {
+       "startFrame": 1622,
+       "endFrame": 1731,
+       "text": "Day three, first site entries from real phones."
+      },
+      {
+       "startFrame": 1737,
+       "endFrame": 1836,
+       "text": "Week two, first RA bill out of the system."
+      },
+      {
+       "startFrame": 1842,
+       "endFrame": 1922,
+       "text": "DE-CPM by Domain Expansion."
+      },
+      {
+       "startFrame": 1927,
+       "endFrame": 1997,
+       "text": "One system for the site, the ledger and the"
+      },
+      {
+       "startFrame": 1998,
+       "endFrame": 2028,
+       "text": "file."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -67,7 +67,9 @@ tool-results/
 /download/*
 !/download/DE-CPM-Presentation.pptx
 !/download/DE-CPM-Presentation.pdf
-!/download/DE-CPM-Demo-Video.mp4
+!/download/DE-CPM-Demo-Walkthrough.mp4
+!/download/DE-CPM-Demo-Walkthrough.srt
+!/download/DE-CPM-Demo-Chapters.txt
 !/download/DE-CPM-User-Guide.pdf
 !/download/DE-CPM-User-Guide.html
 !/download/DE-CPM-Screenshots.zip
@@ -92,3 +94,5 @@ scripts/i18n-progress.json
 # deck build workspace: heavy backup stays local
 /ppt-build/deck-light-backup.pptx
 /ppt-build/map-verify.png
+/ppt-build/video/out/
+ppt-build/video/node_modules
