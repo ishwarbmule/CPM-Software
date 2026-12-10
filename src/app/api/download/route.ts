@@ -32,13 +32,13 @@ const DESCRIPTIONS: Record<string, string> = {
   "DE-CPM-User-Guide.pdf":
     "16-page illustrated manual — every door, every role, the material-to-money pipeline and quick fixes.",
   "DE-CPM-Presentation.pptx":
-    "45-slide sales deck: every admin section, all nine team apps with real phone screens, the 6-stage material flow and the value ledger.",
+    "38-slide sales deck: every admin section, all nine team apps with real dark-mode phone screens, the 6-stage material flow and the value ledger.",
   "DE-CPM-Presentation.pdf":
-    "The same 45-slide deck as a pixel-perfect PDF — the one to email or print.",
+    "The same 38-slide deck as a pixel-perfect PDF — the one to email or print.",
   "DE-CPM-Demo-Video.mp4":
     "~1:15 video tour: portal map, sign in, project gate, dashboard, approvals, material flow, vendor, admin, analyst, PPT studio.",
   "DE-CPM-Screenshots.zip":
-    "All 70+ full-resolution app screenshots used in the guide and deck — every admin section plus every team app.",
+    "All 80+ full-resolution app screenshots used in the deck — every admin section plus every team app, all in dark mode.",
   "DE-CPM-User-Guide.html":
     "The same illustrated guide as a single web page — open in any browser.",
 };
