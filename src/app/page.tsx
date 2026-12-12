@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/app/brand";
 import { AppShowcase } from "@/components/landing/app-showcase";
+import { GetTheSoftware } from "@/components/landing/get-the-software";
 import {
   ArrowRight,
   BadgeCheck,
@@ -641,6 +642,9 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* ---------------------------------------------------------- GET THE SOFTWARE */}
+        <GetTheSoftware />
+
         {/* ---------------------------------------------------------- FINAL CTA */}
         <section>
           <div className="mx-auto max-w-[1400px] px-4 py-20 sm:px-6 lg:py-28">
@@ -697,6 +701,9 @@ export default function LandingPage() {
                 <li><a href="#contact" className="hover:text-foreground">Contact us</a></li>
                 <li><Link href="/login" className="hover:text-foreground">Sign in</Link></li>
                 <li><Link href="/login/vendor" className="hover:text-foreground">Vendor App</Link></li>
+                <li><Link href="/real/one-time/login" className="hover:text-foreground">One-Time License</Link></li>
+                <li><Link href="/real/saas/login" className="hover:text-foreground">DE-CPM Cloud</Link></li>
+                <li><Link href="/real/saas/super" className="hover:text-foreground">Cloud Super Admin</Link></li>
               </ul>
             </div>
             <div>

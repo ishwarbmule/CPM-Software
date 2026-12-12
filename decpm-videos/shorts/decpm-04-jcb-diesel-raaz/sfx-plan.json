@@ -1,0 +1,66 @@
+{
+  "id": "decpm-04-jcb-diesel-raaz",
+  "note": "auto: scene-change whooshes + reveal pops + close chime",
+  "cues": [
+    {
+      "at_s": 0.05,
+      "clip": "impact-deep-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 10.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 22.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 48.2,
+      "clip": "riser-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 50.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 62.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 74.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 74.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 86.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 98.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 98.0,
+      "clip": "impact-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 109.0,
+      "clip": "chime-reward",
+      "gain_db": -3
+    }
+  ]
+}

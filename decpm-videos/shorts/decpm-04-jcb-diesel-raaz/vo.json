@@ -1,0 +1,82 @@
+{
+  "id": "decpm-04-jcb-diesel-raaz",
+  "title": "JCB-04 का diesel राज़",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 10.0
+    },
+    {
+      "name": "stakes",
+      "start": 10.0,
+      "end": 22.0
+    },
+    {
+      "name": "system",
+      "start": 22.0,
+      "end": 50.0
+    },
+    {
+      "name": "flag",
+      "start": 50.0,
+      "end": 74.0
+    },
+    {
+      "name": "proof",
+      "start": 74.0,
+      "end": 98.0
+    },
+    {
+      "name": "close",
+      "start": 98.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "JCB-04 ने आज सिर्फ चार घंटे काम किया. लेकिन diesel bill बोल रहा है — बाईस लीटर."
+    },
+    {
+      "beat": "stakes",
+      "text": "लीटर के हिसाब से सोलह हज़ार से ज़्यादा. सवाल एक ही है — बारह लीटर कहाँ गया?"
+    },
+    {
+      "beat": "system",
+      "text": "Site पर सब कहते हैं — machine ज़्यादा खाती है. Excel में सबूत किसी के पास नहीं."
+    },
+    {
+      "beat": "system",
+      "text": "DE-CPM की Machinery Logbook में हर machine का पूरा record — hours भी, diesel भी, operator का नाम भी."
+    },
+    {
+      "beat": "system",
+      "text": "Operator shift के hours डालता है. Fuel-in site engineer करता है — लीटर और rate के साथ."
+    },
+    {
+      "beat": "flag",
+      "text": "और system खुद हिसाब लगाता है — इतने घंटे में इतना diesel सही है या नहीं. नहीं? Deviation flag."
+    },
+    {
+      "beat": "flag",
+      "text": "JCB-04 पर flag उठ चुका है — तीन दिन लगातार, hours से ज़्यादा fuel. Owner के dashboard पर लाल alert."
+    },
+    {
+      "beat": "proof",
+      "text": "Month के अंत में report ready — machine-wise, operator-wise, hours-versus-liters."
+    },
+    {
+      "beat": "proof",
+      "text": "सबूत अब Excel में नहीं — system में है, तारीख के साथ, नाम के साथ."
+    },
+    {
+      "beat": "close",
+      "text": "जब हर लीटर का हिसाब होता है, तो diesel की चोरी अपने आप बंद. डर machine का नहीं — data का होना चाहिए."
+    },
+    {
+      "beat": "close",
+      "text": "अगली बार — gate पर कटती है तो कैसे पकड़ें. Follow करो."
+    }
+  ]
+}

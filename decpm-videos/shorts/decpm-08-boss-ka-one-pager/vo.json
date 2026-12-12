@@ -1,0 +1,86 @@
+{
+  "id": "decpm-08-boss-ka-one-pager",
+  "title": "Boss का one-pager",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 9.0
+    },
+    {
+      "name": "stakes",
+      "start": 9.0,
+      "end": 20.0
+    },
+    {
+      "name": "pnl",
+      "start": 20.0,
+      "end": 52.0
+    },
+    {
+      "name": "mis",
+      "start": 52.0,
+      "end": 80.0
+    },
+    {
+      "name": "proof",
+      "start": 80.0,
+      "end": 100.0
+    },
+    {
+      "name": "close",
+      "start": 100.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "महीने का पहला दिन. Boss का एक message — 'project का P&L आज चाहिए.'"
+    },
+    {
+      "beat": "stakes",
+      "text": "Accountant की दिन भर की तैयारी — चार Excel, दो बही. और शाम को भी फर्क रह जाता है."
+    },
+    {
+      "beat": "pnl",
+      "text": "DE-CPM में वही P&L live है — boss के phone पर, इसी वक्त."
+    },
+    {
+      "beat": "pnl",
+      "text": "Project-wise P&L, ex-GST — छह cost heads में बँटा: labor, material, machinery, subcontract, site expense, overhead."
+    },
+    {
+      "beat": "pnl",
+      "text": "आज की hazri कल के P&L में. कल का GRN आज के P&L में. Numbers जिंदा हैं — कागज़ वाले नहीं."
+    },
+    {
+      "beat": "pnl",
+      "text": "WIP, advance, EMD, retention — ऊपर से नीचे तक पूरा financial picture."
+    },
+    {
+      "beat": "mis",
+      "text": "और Executive MIS — एक click में Excel, PDF, PPT. Board meeting से पहले बस एक button."
+    },
+    {
+      "beat": "mis",
+      "text": "Operational reports — hazri, machinery, material. Financial — P&L, aging, cash. Analyst console — गहराई में जाने के लिए."
+    },
+    {
+      "beat": "proof",
+      "text": "Boss को चाहिए एक पन्ना. DE-CPM देता है पूरा नियंत्रण — और one-pager खुद बना देता है."
+    },
+    {
+      "beat": "proof",
+      "text": "क्योंकि असली control वहाँ है जहाँ number जिंदा होते हैं."
+    },
+    {
+      "beat": "close",
+      "text": "Live P&L, live MIS, live निर्णय — यही DE-CPM का फर्क है."
+    },
+    {
+      "beat": "close",
+      "text": "अगली बार — नौ apps, एक control room. Follow करना मत भूलो."
+    }
+  ]
+}

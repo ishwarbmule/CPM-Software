@@ -1,0 +1,82 @@
+{
+  "id": "decpm-05-gate-par-kata",
+  "title": "Gate पर कटता है",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 9.0
+    },
+    {
+      "name": "stakes",
+      "start": 9.0,
+      "end": 20.0
+    },
+    {
+      "name": "system",
+      "start": 20.0,
+      "end": 50.0
+    },
+    {
+      "name": "grn",
+      "start": 50.0,
+      "end": 78.0
+    },
+    {
+      "name": "proof",
+      "start": 78.0,
+      "end": 100.0
+    },
+    {
+      "name": "close",
+      "start": 100.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "Truck gate पर आया. Slip बोली अट्ठाईस टन. Weighbridge बोला अठत्तर. दस प्रतिशत कहाँ गया?"
+    },
+    {
+      "beat": "stakes",
+      "text": "Roz का shortage, महीने में टनों का नुकसान — और किताब में कहीं लिखा ही नहीं."
+    },
+    {
+      "beat": "system",
+      "text": "DE-CPM का Gate और Weighbridge module हर entry पकड़ में लेता है."
+    },
+    {
+      "beat": "system",
+      "text": "Gate पर gross weight, tare weight, net weight — तीनों अपने आप दर्ज."
+    },
+    {
+      "beat": "system",
+      "text": "Supplier की slip के साथ खुद compare — slip अट्ठाईस, gate अठत्तर? Day-end shortage report में लाल."
+    },
+    {
+      "beat": "grn",
+      "text": "Material Receipt में GRN बनता है — कितना आया, कितना quality pass हुआ, कितना site पर issue हुआ."
+    },
+    {
+      "beat": "grn",
+      "text": "Stock register खुद update होता है — project-wise, material-wise. Ledger में material cost भी खुद."
+    },
+    {
+      "beat": "proof",
+      "text": "Month-end पर owner के पास एक ही जवाब — कौन सा supplier, कितनी बार, कितना फर्क. नाम के साथ."
+    },
+    {
+      "beat": "proof",
+      "text": "अगली delivery से पहले ही supplier को पता चल जाता है — इस site पर हिसाब होता है."
+    },
+    {
+      "beat": "close",
+      "text": "Gate की चोरी बंद — क्योंकि हर टन अब नाम के साथ दर्ज है."
+    },
+    {
+      "beat": "close",
+      "text": "अगली बार — PO से payment तक की पूरी chain. Follow करो."
+    }
+  ]
+}

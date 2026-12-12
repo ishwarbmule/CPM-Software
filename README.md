@@ -148,51 +148,65 @@ re-downloadable.
 ## Tech stack
 
 - **Next.js 16 (App Router) + TypeScript 5** — one client app, REST API routes
-- **Prisma ORM + Neon Postgres** — 45+ models, firm-scoped queries everywhere
-  (older commits used SQLite; the database now runs on Neon, see DEPLOY.md)
-- **Cloudinary** — all uploaded media (site photos, vendor proofs, documents,
-  audio) is stored in Cloudinary under firm-isolated folders; local-disk
-  fallback keeps zero-config local development working
+- **Prisma ORM + SQLite** — 45+ models, firm-scoped queries everywhere; each
+  edition resolves to its own SQLite file in `db/` (Neon Postgres remains
+  optional for very large teams, see DEPLOY.md)
+- **Cloudinary (optional)** — uploaded media (site photos, vendor proofs,
+  documents, audio) goes to Cloudinary under firm-isolated folders when
+  configured; local-disk fallback (`public/uploads/`) keeps zero-config local
+  development working
 - **Tailwind CSS 4 + shadcn/ui** (New York) + Lucide icons + sonner
 - **Auth** — HMAC-signed httpOnly session cookies with a bearer-token fallback for
-  embedded previews; separate signed cookie for vendor sessions
+  embedded previews; separate signed cookie for vendor sessions; every token
+  carries an edition claim ("ed") with per-edition cookies, so demo and
+  saleable editions never share sessions
 - **pptxgenjs** — server-side PPT generation
 - **Recharts** — analyst visualizations
 - **z-ai-web-dev-sdk** — Shiv, the AI assistant (briefings, commands, transcription)
 
+## Three editions, one codebase
+
+DE-CPM ships as one codebase with three saleable editions. Every edition has
+its own SQLite database in `db/`, its own login URL and its own signed session
+cookies — demo data can never leak into a paid edition.
+
+| Edition | Who it is for | Login URL | Database | Notes |
+| --- | --- | --- | --- | --- |
+| **Live Demo** | Prospects exploring the product with rich showcase data | `/login` | `db/demo.db` | Seeded: Skyline Tower Rs 182 Cr, NH-48 Rs 96 Cr, Metro U-4 Rs 58 Cr. Not for sale. [README](./demo/README.md) |
+| **One-Time License** | Firms that want a perpetual, self-hosted copy | `/real/one-time/login` | `db/one-time.db` | Clean DB; buyer activates a `DECPM-XXXX-XXXX-XXXX` key at `/real/one-time/activate`. [README](./real/one-time/README.md) |
+| **Subscription Cloud (SaaS)** | Firms on a monthly plan, operated by DE-CPM | `/real/saas/login` | `db/saas.db` | Super admin provisions tenants at `/real/saas/super`; login is gated by subscription status. [README](./real/saas/README.md) |
+
 ## Getting started
 
-### Cloud setup (recommended — Neon + Cloudinary on Vercel)
-
-Full step-by-step deployment guide: **[DEPLOY.md](./DEPLOY.md)**.
+SQLite is the default database — no external services required.
 
 ```bash
 # 1. install
 bun install        # runs prisma generate (postinstall)
 
-# 2. copy .env.example to .env and fill in:
-#    DATABASE_URL (Neon pooled), DIRECT_DATABASE_URL (Neon direct),
-#    AUTH_SECRET, CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET
+# 2. build the demo edition's showcase database
+bun run seed:demo  # rebuilds db/demo.db with the showcase dataset
 
-# 3. create the schema in Neon
-bun run db:push
-
-# 4. (optional) load the full Indian construction demo dataset
-bun run db:seed
-
-# 5. run
-bun run dev        # http://localhost:3000
+# 3. run
+bun run dev        # http://localhost:3000, sign in at /login
 ```
 
-All demo credentials (every portal) work after `db:seed` and are listed in the
-login screen's **Demo accounts** panel.
+Each edition keeps its own SQLite file in `db/` and has its own command:
 
-### Zero-config local mode
+```bash
+bun run seed:demo      # rebuild db/demo.db with the showcase data
+bun run seed:one-time  # reset db/one-time.db to a clean, empty schema
+bun run seed:saas      # reset db/saas.db and create the Cloud super admin
+bun run db:push        # apply the Prisma schema to the DB in DATABASE_URL (default db/demo.db)
+```
 
-No Neon/Cloudinary yet? Point `DATABASE_URL` at `file:./db/custom.db`, run
-`bun run db:push` and `bun run dev`. A pre-seeded SQLite archive ships in
-`db/custom.db`, and uploads fall back to `public/uploads/` on disk — the demo
-works with no external services.
+`DATABASE_URL` defaults to `file:./db/demo.db`; the one-time and cloud editions
+always use their own files for their routes regardless. Neon Postgres remains
+an option for very large teams (see **[DEPLOY.md](./DEPLOY.md)**), and uploads
+fall back to `public/uploads/` on disk when Cloudinary is not configured.
+
+All demo credentials (every portal) work after `seed:demo` and are listed in
+the login screen's **Demo accounts** panel.
 
 ## Architecture notes
 

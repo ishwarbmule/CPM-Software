@@ -1,0 +1,86 @@
+{
+  "id": "decpm-03-ghost-mazdoor",
+  "title": "Ghost मजदूर का खेल",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 9.0
+    },
+    {
+      "name": "stakes",
+      "start": 9.0,
+      "end": 22.0
+    },
+    {
+      "name": "system",
+      "start": 22.0,
+      "end": 52.0
+    },
+    {
+      "name": "proof",
+      "start": 52.0,
+      "end": 84.0
+    },
+    {
+      "name": "payroll",
+      "start": 84.0,
+      "end": 100.0
+    },
+    {
+      "name": "close",
+      "start": 100.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "Hazri register में अट्ठाईस नाम. Site पर गिना तो उन्नीस आदमी. नौ लोग कहाँ हैं? हैं ही नहीं."
+    },
+    {
+      "beat": "stakes",
+      "text": "हर ghost नाम मतलब हर दिन की पगार — बिना काम, बिना आदमी. महीने के हिसाब में लाखों का leak."
+    },
+    {
+      "beat": "system",
+      "text": "पक्का सिस्टम चाहिए — भरोसे पर नहीं, data पर चलने वाला."
+    },
+    {
+      "beat": "system",
+      "text": "DE-CPM का Labor और Mistri Hazri module — हर project का अलग record, हर मिस्त्री की अपनी gang."
+    },
+    {
+      "beat": "system",
+      "text": "सुबह मिस्त्री app पर gang का count डालता है, site engineer अपनी आँख से confirm करता है."
+    },
+    {
+      "beat": "system",
+      "text": "Approvals queue में हर hazri का cross-check — कल के count से आज का count, shift से shift."
+    },
+    {
+      "beat": "proof",
+      "text": "अजीब count? Flag उठता है. Supervisor पूछताछ करता है — तभी approve, तभी post."
+    },
+    {
+      "beat": "proof",
+      "text": "Approve होते ही खुद-ब-खुद payroll-ready data — gang-wise, project-wise, दिन-wise."
+    },
+    {
+      "beat": "payroll",
+      "text": "वही hazri सीधे ledger में labor cost बन जाती है — दोबारा लिखने की ज़रूरत ही नहीं."
+    },
+    {
+      "beat": "payroll",
+      "text": "Month-end पर Payroll में बस एक button — पूरा पगार हिसाब, advance काटकर, बकिया के साथ."
+    },
+    {
+      "beat": "close",
+      "text": "Ghost मजदूर का खेल खत्म — क्योंकि हर रुपया अब एक असली आदमी के नाम पर जाता है."
+    },
+    {
+      "beat": "close",
+      "text": "अगली बार — JCB-04 के diesel का राज़. Follow करना मत भूलना."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "decpm-03-ghost-mazdoor",
+  "note": "auto: scene-change whooshes + reveal pops + close chime",
+  "cues": [
+    {
+      "at_s": 0.05,
+      "clip": "impact-deep-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 9.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 22.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 42.7,
+      "clip": "riser-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 52.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 52.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 68.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 84.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 84.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 100.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 100.0,
+      "clip": "impact-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 110.0,
+      "clip": "chime-reward",
+      "gain_db": -3
+    }
+  ]
+}

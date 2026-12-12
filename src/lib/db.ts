@@ -1,39 +1,85 @@
-import { readFileSync } from 'fs'
-import path from 'path'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from "@prisma/client";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { editionDbUrl, EDITIONS, type Edition } from "./editions";
 
 /**
- * This sandbox sometimes injects a stale process-level DATABASE_URL (pointing
- * at the old SQLite file) that would otherwise override .env. Next.js gives
- * process env priority over .env files, so if the URL is not a postgres://
- * string we repair it from .env before the first PrismaClient is created.
- * On Vercel/production DATABASE_URL is always correct, so this is a no-op.
+ * Edition-aware database layer
+ * ============================
+ * Three SQLite files, one Prisma schema:
+ *   db/demo.db     (live demo, seeded showcase data)
+ *   db/one-time.db (one-time license edition, clean)
+ *   db/saas.db     (subscription cloud edition, clean tenants)
+ *
+ * `db` is a proxy: on every property access it resolves the PrismaClient that
+ * belongs to the CURRENT request's edition. The edition is established by
+ * `enterEdition()` - called inside getAuth()/login routes after the signed
+ * session token (which carries the "ed" claim) is verified. AsyncLocalStorage
+ * keeps requests isolated: two concurrent requests on different editions each
+ * hit their own database file.
+ *
+ * Outside a request (seed scripts, CLI tools) call `getEditionClient(edition)`
+ * or wrap code in `runInEdition(edition, () => { ... })`.
  */
-if (!process.env.DATABASE_URL?.startsWith('postgres')) {
-  try {
-    const envFile = readFileSync(path.join(process.cwd(), '.env'), 'utf8')
-    for (const line of envFile.split('\n')) {
-      const m = line.match(/^([A-Z0-9_]+)="(.*)"$/)
-      if (m) {
-        if (!process.env[m[1]] || !process.env[m[1]]!.startsWith('postgres')) {
-          process.env[m[1]] = m[2]
-        }
-      }
-    }
-  } catch {
-    /* no .env readable - keep whatever is set */
-  }
-}
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
+  decpmEditionClients: Partial<Record<Edition, PrismaClient>> | undefined;
+};
+
+function buildClient(edition: Edition): PrismaClient {
+  return new PrismaClient({
+    datasourceUrl: editionDbUrl(edition),
+    log: ["error"],
+  });
 }
 
-export const db =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    // Query logging in dev only - keeps serverless logs clean in production.
-    log: process.env.NODE_ENV === 'development' ? ['query'] : ['error'],
-  })
+function clientFor(edition: Edition): PrismaClient {
+  const cache = (globalForPrisma.decpmEditionClients ??= {});
+  let client = cache[edition];
+  if (!client) {
+    client = buildClient(edition);
+    cache[edition] = client;
+  }
+  return client;
+}
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
+const als = new AsyncLocalStorage<Edition>();
+
+/**
+ * Switch the current async context to an edition. MUST be called after the
+ * session token is verified and BEFORE the first db access in the request.
+ */
+export function enterEdition(edition: Edition): void {
+  als.enterWith(edition);
+}
+
+/** The edition active in the current async context (demo as fallback). */
+export function currentEdition(): Edition {
+  return als.getStore() ?? "demo";
+}
+
+/** Explicit client for scripts/seeds - bypasses the request context entirely. */
+export function getEditionClient(edition: Edition): PrismaClient {
+  return clientFor(edition);
+}
+
+/** Run a block of code against a specific edition's database. */
+export function runInEdition<T>(edition: Edition, fn: () => T): T {
+  return als.run(edition, fn);
+}
+
+/**
+ * The shared Prisma entry point. Same call sites as before (`db.user.findMany`),
+ * but every access resolves against the caller's edition database.
+ */
+export const db = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = clientFor(currentEdition());
+    // Plain property access (no receiver forwarding) so Prisma's internal
+    // getters always run with the real client as `this`.
+    const value = (client as unknown as Record<string | symbol, unknown>)[prop];
+    return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(client) : value;
+  },
+});
+
+/** Editions whose database file must exist before the app queries them. */
+export const ALL_EDITIONS: Edition[] = EDITIONS;

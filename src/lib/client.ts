@@ -14,12 +14,39 @@ export class ApiCallError extends Error {
  * Bearer token fallback. In embedded preview contexts the browser may refuse
  * to store cookies entirely (cross-site iframe), so the signed session token
  * is also kept in localStorage and sent as an Authorization header.
+ *
+ * Tokens are keyed per commercial edition (demo / one-time / saas / saas-super)
+ * so parallel sign-ins never overwrite each other. The legacy demo key is kept
+ * for existing sessions.
  */
-const TOKEN_KEY = "decpm_session_token";
+export type ClientEdition = "demo" | "one-time" | "saas" | "saas-super";
+
+function tokenKey(edition: ClientEdition): string {
+  switch (edition) {
+    case "one-time":
+      return "decpm_token_one-time";
+    case "saas":
+      return "decpm_token_saas";
+    case "saas-super":
+      return "decpm_token_saas_super";
+    default:
+      return "decpm_session_token"; // legacy demo key
+  }
+}
+
+/** Which edition's storage this browser context should use, from the URL path. */
+export function clientEdition(): ClientEdition {
+  if (typeof window === "undefined") return "demo";
+  const p = window.location.pathname;
+  if (p.startsWith("/real/saas/super")) return "saas-super";
+  if (p.startsWith("/real/saas")) return "saas";
+  if (p.startsWith("/real/one-time")) return "one-time";
+  return "demo";
+}
 
 export function getStoredToken(): string | null {
   try {
-    return window.localStorage.getItem(TOKEN_KEY);
+    return window.localStorage.getItem(tokenKey(clientEdition()));
   } catch {
     return null;
   }
@@ -27,7 +54,7 @@ export function getStoredToken(): string | null {
 
 export function setStoredToken(token: string): void {
   try {
-    window.localStorage.setItem(TOKEN_KEY, token);
+    window.localStorage.setItem(tokenKey(clientEdition()), token);
   } catch {
     /* storage unavailable - cookie flow still applies */
   }
@@ -35,7 +62,7 @@ export function setStoredToken(token: string): void {
 
 export function clearStoredToken(): void {
   try {
-    window.localStorage.removeItem(TOKEN_KEY);
+    window.localStorage.removeItem(tokenKey(clientEdition()));
   } catch {
     /* ignore */
   }
@@ -109,6 +136,10 @@ export async function uploadFile(file: File): Promise<{ url: string; sizeBytes: 
 
 export type Session = {
   authenticated: boolean;
+  /** Commercial edition this session belongs to (demo | one-time | saas). */
+  edition?: string;
+  /** Why authentication failed (saas edition: EXPIRED, SUSPENDED, REVOKED...). */
+  reason?: string;
   user?: { id: string; name: string; role: string; username: string };
   firm?: { id: string; name: string; taxType: "GST" | "NON_GST" };
   assignedProjectIds?: string[];

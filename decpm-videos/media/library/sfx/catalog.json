@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "note": "Procedurally synthesized, license-free. Calm/premium set per brand.md \u00a77.",
+  "clips": [
+    {
+      "id": "whoosh-soft",
+      "file": "clips/whoosh-soft.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "whoosh-wind",
+      "file": "clips/whoosh-wind.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "riser-soft",
+      "file": "clips/riser-soft.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "impact-soft",
+      "file": "clips/impact-soft.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "impact-deep-soft",
+      "file": "clips/impact-deep-soft.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "pop-reveal",
+      "file": "clips/pop-reveal.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "ui-click-soft",
+      "file": "clips/ui-click-soft.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "ui-send",
+      "file": "clips/ui-send.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "chime-reward",
+      "file": "clips/chime-reward.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "page-flip",
+      "file": "clips/page-flip.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    },
+    {
+      "id": "stamp-soft",
+      "file": "clips/stamp-soft.wav",
+      "source": "procedural-synth",
+      "license": "generated-procedural (owned)"
+    }
+  ]
+}

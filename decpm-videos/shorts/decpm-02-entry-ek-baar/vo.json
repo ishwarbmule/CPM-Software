@@ -1,0 +1,86 @@
+{
+  "id": "decpm-02-entry-ek-baar",
+  "title": "Entry सिर्फ एक बार",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 8.0
+    },
+    {
+      "name": "stakes",
+      "start": 8.0,
+      "end": 20.0
+    },
+    {
+      "name": "system",
+      "start": 20.0,
+      "end": 48.0
+    },
+    {
+      "name": "flow",
+      "start": 48.0,
+      "end": 74.0
+    },
+    {
+      "name": "proof",
+      "start": 74.0,
+      "end": 98.0
+    },
+    {
+      "name": "close",
+      "start": 98.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "एक ही entry, चार बार — paper पर, Excel में, WhatsApp में, ledger में. चारों जगह अलग-अलग गलती."
+    },
+    {
+      "beat": "stakes",
+      "text": "Subah site engineer register भरता है, शाम को clerk ledger में लिखता है, रात को accountant Excel में डालता है."
+    },
+    {
+      "beat": "system",
+      "text": "DE-CPM में यह chain टूटती है — entry सिर्फ एक बार, सीधे site से."
+    },
+    {
+      "beat": "system",
+      "text": "Daily Workbook में दिन का काम plan होता है — task broadcast होता है मिस्त्री के phone पर."
+    },
+    {
+      "beat": "system",
+      "text": "काम पूरा? Photo mandatory — बिना completion photo, task complete नहीं माना जाएगा."
+    },
+    {
+      "beat": "flow",
+      "text": "और अब asli jadoo — हर entry अपने आप ledger में पहुँचती है."
+    },
+    {
+      "beat": "flow",
+      "text": "Hazri से labor cost. Machinery के घंटों से fuel cost. GRN से stock. Petty cash से site expense."
+    },
+    {
+      "beat": "flow",
+      "text": "Daybook खुद बनता है. Project का P&L खुद update होता है — ex-GST, cost heads के साथ."
+    },
+    {
+      "beat": "proof",
+      "text": "मतलब — site पर जो हुआ, वही ledger में. Ledger में जो है, वही MIS में. तीसरी entry, कोई mismatch, कुछ नहीं."
+    },
+    {
+      "beat": "proof",
+      "text": "Approvals queue में supervisor हर entry cross-check करता है — बिना approval, ledger में कुछ नहीं घुसता."
+    },
+    {
+      "beat": "close",
+      "text": "एक बार entry — site, ledger और file, तीनों जगह. यही DE-CPM का वादा है."
+    },
+    {
+      "beat": "close",
+      "text": "अगली बार — ghost मजदूर का खेल कैसे खत्म होता है. Follow करो."
+    }
+  ]
+}

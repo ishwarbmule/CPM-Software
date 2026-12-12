@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { db, enterEdition } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { createSessionToken, sessionCookieOptions, SESSION_COOKIE, requestProto } from "@/lib/session";
 import { audit, err, handleError } from "@/lib/server";
@@ -21,6 +21,8 @@ const LOCK_MINUTES = 15;
 
 export async function POST(req: NextRequest) {
   try {
+    // Demo edition sign-in: pin this request (and the issued token) to demo.db.
+    enterEdition("demo");
     const { username, password, requireRole } = bodySchema.parse(await req.json());
 
     const candidates = await db.user.findMany({
@@ -94,7 +96,7 @@ export async function POST(req: NextRequest) {
       detail: `Signed in to firm ${matched.firm.name}`,
     });
 
-    const token = createSessionToken(matched.id, matched.firmId, matched.role);
+    const token = createSessionToken(matched.id, matched.firmId, matched.role, "demo");
     const res = NextResponse.json({
       user: {
         id: matched.id,

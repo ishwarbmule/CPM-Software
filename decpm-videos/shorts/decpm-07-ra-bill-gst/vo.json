@@ -1,0 +1,86 @@
+{
+  "id": "decpm-07-ra-bill-gst",
+  "title": "RA Bill और GST",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 9.0
+    },
+    {
+      "name": "stakes",
+      "start": 9.0,
+      "end": 20.0
+    },
+    {
+      "name": "rabill",
+      "start": 20.0,
+      "end": 48.0
+    },
+    {
+      "name": "gst",
+      "start": 48.0,
+      "end": 80.0
+    },
+    {
+      "name": "proof",
+      "start": 80.0,
+      "end": 100.0
+    },
+    {
+      "name": "close",
+      "start": 100.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "बाईस-पच्चीस तारीख — client को RA bill भेजना है, GST return भी भरना है, TDS certificate भी बनाना है."
+    },
+    {
+      "beat": "stakes",
+      "text": "Excel, Tally, WhatsApp — तीन जगह का हिसाब, तीन तरह की गलती का chance."
+    },
+    {
+      "beat": "rabill",
+      "text": "DE-CPM में RA Bill सीधे work-done से बनता है — कितना काम हुआ, उतना bill."
+    },
+    {
+      "beat": "rabill",
+      "text": "Retention warranty के साथ, EMD के साथ — माइनस होने वाली हर चीज़ खुद calculate."
+    },
+    {
+      "beat": "rabill",
+      "text": "Invoice जाती है client को — और Receivables Aging में बैठ जाती है. कौन सा payment कितने दिन लटका है, सब दिखता है."
+    },
+    {
+      "beat": "rabill",
+      "text": "Government project? File Tracker में हर file की status — कहाँ अटकी, कब आगे बढ़ी."
+    },
+    {
+      "beat": "gst",
+      "text": "GST side पर — GSTR-1, GSTR-3B, GSTR-9, तैयार data के साथ."
+    },
+    {
+      "beat": "gst",
+      "text": "ITC register खुद भरता है — GRN से, invoice से. Tax calendar याद रखता है — तुम्हें भूलने नहीं देता."
+    },
+    {
+      "beat": "proof",
+      "text": "Accountant का month-end अब panic नहीं — checklist. बिल निकला, return भरा, aging देखी."
+    },
+    {
+      "beat": "proof",
+      "text": "एक ही system में, एक ही सुबह में."
+    },
+    {
+      "beat": "close",
+      "text": "RA bill से GST return तक — बिना घबराहट, बिना mismatch."
+    },
+    {
+      "beat": "close",
+      "text": "अगली बार — boss का one-pager, दो मिनट में. Follow करो."
+    }
+  ]
+}

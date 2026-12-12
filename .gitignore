@@ -96,3 +96,16 @@ scripts/i18n-progress.json
 /ppt-build/map-verify.png
 /ppt-build/video/out/
 ppt-build/video/node_modules
+
+# decpm-videos reels factory: regenerable artifacts stay local
+decpm-videos/remotion/node_modules/
+decpm-videos/tools-node/node_modules/
+decpm-videos/remotion/out/
+decpm-videos/remotion/.cache/
+decpm-videos/shorts/*/voice/
+decpm-videos/media/library/music/
+decpm-videos/media/library/sfx/clips/
+decpm-videos/media/library/sfx/palette.json
+
+# edition databases: regenerable via seeds (db/demo.db, db/one-time.db, db/saas.db)
+/db/*.db

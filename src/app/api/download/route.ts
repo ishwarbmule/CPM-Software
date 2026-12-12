@@ -23,6 +23,7 @@ const FILE_LABELS: Record<string, string> = {
   "DE-CPM-Demo-Walkthrough.mp4": "10-minute product walkthrough (video)",
   "DE-CPM-Demo-Walkthrough.srt": "Walkthrough captions (SRT)",
   "DE-CPM-Demo-Chapters.txt": "Walkthrough chapter markers",
+  "DE-CPM-Reels-10-Videos.zip": "10 LinkedIn reels pack (videos + captions)",
 };
 
 const EXT_LABELS: Record<string, string> = {
@@ -50,6 +51,8 @@ const DESCRIPTIONS: Record<string, string> = {
     "YouTube-ready chapter timestamps for the walkthrough video.",
   "DE-CPM-Screenshots.zip":
     "All 80+ full-resolution app screenshots used in the deck — every admin section plus every team app, all in dark mode.",
+  "DE-CPM-Reels-10-Videos.zip":
+    "All 10 LinkedIn reels (2 min each, 9:16 vertical, Hindi voice-over + BGM + burned-in captions) plus ready-made Hinglish LinkedIn captions, posting calendar and README — unzip, attach, post.",
   "DE-CPM-User-Guide.html":
     "The same illustrated guide as a single web page — open in any browser.",
 };

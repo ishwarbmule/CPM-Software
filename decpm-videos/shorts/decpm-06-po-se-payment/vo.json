@@ -1,0 +1,81 @@
+{
+  "id": "decpm-06-po-se-payment",
+  "title": "PO से Payment तक",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 10.0
+    },
+    {
+      "name": "chain",
+      "start": 10.0,
+      "end": 44.0
+    },
+    {
+      "name": "match",
+      "start": 44.0,
+      "end": 68.0
+    },
+    {
+      "name": "pay",
+      "start": 68.0,
+      "end": 96.0
+    },
+    {
+      "name": "close",
+      "start": 96.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "Vendor के दस bill, तीन GRN, छह PO — और कोई नहीं जानता कौन किस से मैच करता है."
+    },
+    {
+      "beat": "chain",
+      "text": "DE-CPM में पूरी chain एक line में है — Vendor Master से Payment तक."
+    },
+    {
+      "beat": "chain",
+      "text": "Vendor Master में हर vendor का पूरा record — GST, TDS, bank details, काम का दायरा."
+    },
+    {
+      "beat": "chain",
+      "text": "Rate Contract lock करो — material का rate तय. PO उसी rate पर बनेगा, negotiation की गुंजाइश शून्य."
+    },
+    {
+      "beat": "chain",
+      "text": "PO issue → GRN gate पर → vendor का bill. तीनों दस्तावेज़ एक ही जगह, एक ही लिंक में."
+    },
+    {
+      "beat": "match",
+      "text": "Three-way match खुद चलता है — PO, weighbridge, GRN. फर्क हुआ तो invoice वहीं hold."
+    },
+    {
+      "beat": "match",
+      "text": "Matched invoice Approvals में जाती है — approve होते ही Payment Management में prepared."
+    },
+    {
+      "beat": "pay",
+      "text": "Payment तीन stage से गुजरता है — prepared, approved, paid. हर stage का नाम और समय दर्ज."
+    },
+    {
+      "beat": "pay",
+      "text": "TDS line-level कटता है, ledger में खुद post होता है. Aging report बताती है — कौन सा payment कब pending."
+    },
+    {
+      "beat": "pay",
+      "text": "Vendor का portal भी है — अपने PO, अपने bill की status, अपना payment. 'कब मिलेगा' के फोन बंद."
+    },
+    {
+      "beat": "close",
+      "text": "PO से payment तक — एक line, एक हिसाब, एक system."
+    },
+    {
+      "beat": "close",
+      "text": "अगली बार — RA bill और GST की टेंशन. Follow करो."
+    }
+  ]
+}

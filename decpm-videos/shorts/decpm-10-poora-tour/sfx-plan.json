@@ -1,0 +1,71 @@
+{
+  "id": "decpm-10-poora-tour",
+  "note": "auto: scene-change whooshes + reveal pops + close chime",
+  "cues": [
+    {
+      "at_s": 0.05,
+      "clip": "impact-deep-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 7.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 30.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 52.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 70.2,
+      "clip": "riser-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 72.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 82.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 92.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 92.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 98.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 104.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 104.0,
+      "clip": "impact-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 112.0,
+      "clip": "chime-reward",
+      "gain_db": -3
+    }
+  ]
+}

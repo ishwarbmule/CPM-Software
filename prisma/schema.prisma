@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_DATABASE_URL")
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 // ============ CORE ============
@@ -23,6 +22,7 @@ model Firm {
   createdAt          DateTime @default(now())
   users              User[]
   projects           Project[]
+  subscription       Subscription?
 }
 
 model User {
@@ -896,4 +896,52 @@ model BroadcastTask {
   project        Project   @relation(fields: [projectId], references: [id])
   assignee       User?     @relation("BroadcastAssignee", fields: [assigneeId], references: [id])
   createdBy      User      @relation("BroadcastCreator", fields: [createdById], references: [id])
+}
+
+// ============ COMMERCIAL EDITIONS ============
+
+/**
+ * DE-CPM Cloud (subscription edition): one row per tenant firm, managed from
+ * the SaaS super admin panel at /real/saas/super. The firm login is gated on
+ * status TRIAL/ACTIVE with a future expiresAt.
+ */
+model Subscription {
+  id        String    @id @default(cuid())
+  firmId    String    @unique
+  plan      String    @default("BASIC") // BASIC | PRO | ENTERPRISE
+  status    String    @default("TRIAL") // TRIAL | ACTIVE | EXPIRED | SUSPENDED | REVOKED
+  startsAt  DateTime  @default(now())
+  expiresAt DateTime?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  firm      Firm      @relation(fields: [firmId], references: [id])
+}
+
+/**
+ * DE-CPM Cloud super admin: the SaaS operator who provisions tenant firms.
+ * Not a firm user; signs in at /real/saas/super with its own cookie.
+ */
+model SaasOperator {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  name         String
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+/**
+ * One-time license edition: a key is issued per sale (real/one-time/new-license.ts),
+ * then activated by the buyer at /real/one-time/activate, which provisions the
+ * firm and its first CEO account in the same transaction.
+ */
+model License {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  company     String?
+  status      String    @default("UNACTIVATED") // UNACTIVATED | ACTIVATED | REVOKED
+  activatedAt DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
 }

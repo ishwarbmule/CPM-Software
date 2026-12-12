@@ -1,0 +1,81 @@
+{
+  "id": "decpm-09-9-apps-ek-control",
+  "title": "9 apps, एक control room",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 8.0
+    },
+    {
+      "name": "apps",
+      "start": 8.0,
+      "end": 38.0
+    },
+    {
+      "name": "admin",
+      "start": 38.0,
+      "end": 70.0
+    },
+    {
+      "name": "security",
+      "start": 70.0,
+      "end": 96.0
+    },
+    {
+      "name": "close",
+      "start": 96.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "Owner को लगता है सब control में है. जब तक नौ apps का नक्शा नहीं देखते — तब तक."
+    },
+    {
+      "beat": "apps",
+      "text": "DE-CPM में हर इंसान का अपना app, अपना दायरा — इससे ज़्यादा देखने की इजाज़त नहीं."
+    },
+    {
+      "beat": "apps",
+      "text": "Site engineer का field app — hazri, material, daily workbook. Operator का app — machine logbook."
+    },
+    {
+      "beat": "apps",
+      "text": "Vendor का portal — सिर्फ अपने PO, अपने bill, अपना payment. दूसरे project की खिड़की तक नहीं खुलती."
+    },
+    {
+      "beat": "apps",
+      "text": "Manager का app — पूरा project, पूरा P&L, पूरा control. और सबके ऊपर — Admin Panel."
+    },
+    {
+      "beat": "admin",
+      "text": "Team Accounts में एक नियम टस-से-मस — एक account, एक role, एक project domain."
+    },
+    {
+      "beat": "admin",
+      "text": "Vendor access दो बटन में — grant और revoke. कल का ठेकेदार आज दूर हुआ, तो उसका access भी दूर."
+    },
+    {
+      "beat": "security",
+      "text": "Security की कवायद देखो — passwords hashed, plain text कहीं नहीं. Sessions HMAC-signed, बारह घंटे में खत्म."
+    },
+    {
+      "beat": "security",
+      "text": "पाँच गलत पासवर्ड? पंद्रह मिनट lock. हर बदलाव immutable audit trail में — कौन, क्या, कब — सब दर्ज."
+    },
+    {
+      "beat": "security",
+      "text": "और हर काम Approvals Queue से गुजरता है — बिना approval, कुछ भी final नहीं."
+    },
+    {
+      "beat": "close",
+      "text": "नौ apps, एक control room — जिसकी चाबी owner के पास है."
+    },
+    {
+      "beat": "close",
+      "text": "अगली बार — पूरा tour, दो मिनट में. Follow करके रखो."
+    }
+  ]
+}

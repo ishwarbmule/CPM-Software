@@ -112,3 +112,28 @@ bun run db:seed        # reset + reseed demo data
   (GitHub → Settings → Developer settings → Tokens).
 - For production, rotate `AUTH_SECRET` and the Cloudinary/Neon credentials
   since they were shared in chat.
+
+---
+
+## 6. Editions
+
+One codebase, three saleable editions. Each edition resolves to its own SQLite
+file in `db/` — never point two editions at the same database:
+
+| Edition | Database | Login URL |
+|---|---|---|
+| Live Demo | `db/demo.db` — seeded showcase data (Skyline Tower Rs 182 Cr, NH-48 Rs 96 Cr, Metro U-4 Rs 58 Cr) | `/login` |
+| One-Time License | `db/one-time.db` — clean; buyer activates a `DECPM-XXXX-XXXX-XXXX` key | `/real/one-time/login` |
+| Subscription Cloud | `db/saas.db` — clean; tenants provisioned by the super admin | `/real/saas/login` |
+
+Deploying to a server needs, once:
+
+- `AUTH_SECRET` set to a strong random string — it signs every session token.
+- The three seeds run once: `bun run seed:demo`, `bun run seed:one-time`,
+  `bun run seed:saas`.
+
+The cloud edition's super admin defaults to `superadmin / DeCPM-Super-2026` —
+change it immediately after first sign-in. Edition details:
+[demo/README.md](./demo/README.md) ·
+[real/one-time/README.md](./real/one-time/README.md) ·
+[real/saas/README.md](./real/saas/README.md).
