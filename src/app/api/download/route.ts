@@ -20,6 +20,7 @@ const MIME: Record<string, string> = {
 
 const FILE_LABELS: Record<string, string> = {
   "DE-CPM-Presentation.pdf": "Presentation (PDF)",
+  "DE-CPM-Business-Proposal.pdf": "Client proposal (PDF)",
   "DE-CPM-Demo-Walkthrough.mp4": "10-minute product walkthrough (video)",
   "DE-CPM-Demo-Walkthrough.srt": "Walkthrough captions (SRT)",
   "DE-CPM-Demo-Chapters.txt": "Walkthrough chapter markers",
@@ -37,6 +38,8 @@ const EXT_LABELS: Record<string, string> = {
 };
 
 const DESCRIPTIONS: Record<string, string> = {
+  "DE-CPM-Business-Proposal.pdf":
+    "20-page client-facing commercial proposal - full scope of the web platform (INR 1,20,000) and the five Android + iOS apps (INR 1,00,000): modules, UI/UX, backend, security, 12-week timeline, payment milestones, warranty and sign-off terms.",
   "DE-CPM-User-Guide.pdf":
     "16-page illustrated manual — every door, every role, the material-to-money pipeline and quick fixes.",
   "DE-CPM-Presentation.pptx":
