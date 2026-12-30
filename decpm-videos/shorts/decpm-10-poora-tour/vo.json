@@ -1,0 +1,87 @@
+{
+  "id": "decpm-10-poora-tour",
+  "title": "पूरा tour — 2 मिनट",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 7.0
+    },
+    {
+      "name": "hub",
+      "start": 7.0,
+      "end": 30.0
+    },
+    {
+      "name": "morning",
+      "start": 30.0,
+      "end": 52.0
+    },
+    {
+      "name": "noon",
+      "start": 52.0,
+      "end": 72.0
+    },
+    {
+      "name": "evening",
+      "start": 72.0,
+      "end": 92.0
+    },
+    {
+      "name": "stats",
+      "start": 92.0,
+      "end": 104.0
+    },
+    {
+      "name": "close",
+      "start": 104.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "Construction software ढूँढ रहे हो? दो मिनट दो — पूरा घर दिखाता हूँ."
+    },
+    {
+      "beat": "hub",
+      "text": "Login → Project Hub. छह project चल रहे हैं — Skyline Tower एक सौ बयासी करोड़, NH-48 छियानवे करोड़, Metro U-4 अट्ठावन करोड़, Ganesh Plaza Mall, Shivaji Nagar School."
+    },
+    {
+      "beat": "hub",
+      "text": "GST firm और Non-GST firm — दोनों modes. Government और private — दोनों badges. तीन languages — English, Hindi, Marathi."
+    },
+    {
+      "beat": "morning",
+      "text": "Subah — Daily Workbook, task broadcast, hazri, machinery logbook, gate register, petty cash. पूरे दिन की site, एक जगह."
+    },
+    {
+      "beat": "noon",
+      "text": "दोपहर — Vendor Master, rate contract, PO, GRN, three-way match, payment. Procurement की पूरी chain एक line में."
+    },
+    {
+      "beat": "evening",
+      "text": "शाम — RA bill, receivables, GST filing, bank-cash, payroll. पूरा financial दिन बंद."
+    },
+    {
+      "beat": "evening",
+      "text": "और रात — Executive MIS. Excel, PDF, PPT — boss के लिए तैयार."
+    },
+    {
+      "beat": "stats",
+      "text": "Forty-seven sections. Nine role apps. Two firm modes. Three languages."
+    },
+    {
+      "beat": "stats",
+      "text": "Site के लिए, ledger के लिए, file के लिए — एक system. DE-CPM."
+    },
+    {
+      "beat": "close",
+      "text": "LinkedIn पर DM करो — live demo book करवाओ, अपने असली project के data से देखो."
+    },
+    {
+      "beat": "close",
+      "text": "DE-CPM follow करो — हर हफ्ते दो reels, construction के हर हिसाब की."
+    }
+  ]
+}

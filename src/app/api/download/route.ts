@@ -14,10 +14,19 @@ const MIME: Record<string, string> = {
   ".mp4": "video/mp4",
   ".zip": "application/zip",
   ".html": "text/html; charset=utf-8",
+  ".srt": "application/x-subrip; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
 };
 
 const FILE_LABELS: Record<string, string> = {
   "DE-CPM-Presentation.pdf": "Presentation (PDF)",
+  "DE-CPM-Business-Proposal.pdf": "Client proposal (PDF)",
+  "DE-CPM-Demo-Walkthrough.mp4": "10-minute product walkthrough (video)",
+  "DE-CPM-Demo-Walkthrough.srt": "Walkthrough captions (SRT)",
+  "DE-CPM-Demo-Chapters.txt": "Walkthrough chapter markers",
+  "DE-CPM-Reels-10-Videos.zip": "10 LinkedIn reels pack (videos + captions)",
+  "DE-CPM-Complete-Product-Documentation.md": "Complete product documentation (Markdown)",
 };
 
 const EXT_LABELS: Record<string, string> = {
@@ -26,19 +35,31 @@ const EXT_LABELS: Record<string, string> = {
   ".mp4": "Demo video",
   ".zip": "Screenshots pack",
   ".html": "User guide (web page)",
+  ".srt": "Captions",
+  ".txt": "Chapter list",
 };
 
 const DESCRIPTIONS: Record<string, string> = {
+  "DE-CPM-Complete-Product-Documentation.md":
+    "The whole DE-CPM project/product in one detailed markdown reference - all 47 sections, 9 portals, the 5 saleable apps, material-to-money pipeline, architecture, data model, security, editions and pricing.",
+  "DE-CPM-Business-Proposal.pdf":
+    "20-page client-facing commercial proposal - full scope of the web platform (INR 1,20,000) and the five Android + iOS apps (INR 1,00,000): modules, UI/UX, backend, security, 12-week timeline, payment milestones, warranty and sign-off terms.",
   "DE-CPM-User-Guide.pdf":
     "16-page illustrated manual — every door, every role, the material-to-money pipeline and quick fixes.",
   "DE-CPM-Presentation.pptx":
-    "45-slide sales deck: every admin section, all nine team apps with real phone screens, the 6-stage material flow and the value ledger.",
+    "38-slide sales deck: every admin section, all nine team apps with real dark-mode phone screens, the 6-stage material flow and the value ledger.",
   "DE-CPM-Presentation.pdf":
-    "The same 45-slide deck as a pixel-perfect PDF — the one to email or print.",
-  "DE-CPM-Demo-Video.mp4":
-    "~1:15 video tour: portal map, sign in, project gate, dashboard, approvals, material flow, vendor, admin, analyst, PPT studio.",
+    "The same 38-slide deck as a pixel-perfect PDF — the one to email or print.",
+  "DE-CPM-Demo-Walkthrough.mp4":
+    "10:00 narrated product walkthrough — the problem, the 6-step flow, all 47 admin sections in story order, procurement, billing/GST, all 9 role apps, trust and rollout. Voice + captions, 1080p.",
+  "DE-CPM-Demo-Walkthrough.srt":
+    "Closed captions for the walkthrough video — drop next to the MP4 or upload to YouTube.",
+  "DE-CPM-Demo-Chapters.txt":
+    "YouTube-ready chapter timestamps for the walkthrough video.",
   "DE-CPM-Screenshots.zip":
-    "All 70+ full-resolution app screenshots used in the guide and deck — every admin section plus every team app.",
+    "All 80+ full-resolution app screenshots used in the deck — every admin section plus every team app, all in dark mode.",
+  "DE-CPM-Reels-10-Videos.zip":
+    "All 10 LinkedIn reels (2 min each, 9:16 vertical, Hindi voice-over + BGM + burned-in captions) plus ready-made Hinglish LinkedIn captions, posting calendar and README — unzip, attach, post.",
   "DE-CPM-User-Guide.html":
     "The same illustrated guide as a single web page — open in any browser.",
 };

@@ -1,0 +1,61 @@
+{
+  "id": "decpm-06-po-se-payment",
+  "note": "auto: scene-change whooshes + reveal pops + close chime",
+  "cues": [
+    {
+      "at_s": 0.05,
+      "clip": "impact-deep-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 10.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 42.2,
+      "clip": "riser-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 44.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 56.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 68.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 68.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 77.53,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 96.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 96.0,
+      "clip": "impact-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 108.0,
+      "clip": "chime-reward",
+      "gain_db": -3
+    }
+  ]
+}

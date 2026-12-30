@@ -4,7 +4,8 @@ import { z } from "zod";
 import ZAI from "z-ai-web-dev-sdk";
 import type { User } from "@prisma/client";
 import { db } from "@/lib/db";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { verifySessionToken, resolveSessionToken } from "@/lib/session";
+import { enterEdition } from "@/lib/db";
 import { buildFirmContext, buildProjectContext } from "@/lib/ai-context";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ type AuthErr = { user: null; error: NextResponse };
 
 async function authorize(allowedRoles: string[]): Promise<AuthOk | AuthErr> {
   const store = await cookies();
-  const token = store.get(SESSION_COOKIE)?.value;
+  const token = resolveSessionToken(store, null);
   const session = verifySessionToken(token);
   if (!session) {
     return {
@@ -38,6 +39,8 @@ async function authorize(allowedRoles: string[]): Promise<AuthOk | AuthErr> {
       ),
     };
   }
+
+  enterEdition(session.ed ?? "demo");
 
   const user = await db.user.findUnique({ where: { id: session.uid } });
   if (!user || !user.active || user.firmId !== session.fid) {

@@ -1,0 +1,61 @@
+{
+  "id": "decpm-01-paise-ki-4-kitaabein",
+  "note": "auto: scene-change whooshes + reveal pops + close chime",
+  "cues": [
+    {
+      "at_s": 0.05,
+      "clip": "impact-deep-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 8.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 34.2,
+      "clip": "riser-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 36.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 42.7,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 49.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 55.7,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 62.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 96.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 96.0,
+      "clip": "impact-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 108.0,
+      "clip": "chime-reward",
+      "gain_db": -3
+    }
+  ]
+}

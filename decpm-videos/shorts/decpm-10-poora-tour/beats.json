@@ -1,0 +1,1000 @@
+{
+  "id": "decpm-10-poora-tour",
+  "title": "पूरा tour — 2 मिनट",
+  "composition": "Decpm10Tour",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "durationSec": 120
+  },
+  "voiceStatus": "edge-tts:hi-IN-MadhurNeural:+15%",
+  "voicePlan": "edge-tts:hi-IN-MadhurNeural:rate+15%",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 7.0
+    },
+    {
+      "name": "hub",
+      "start": 7.0,
+      "end": 30.0
+    },
+    {
+      "name": "morning",
+      "start": 30.0,
+      "end": 52.0
+    },
+    {
+      "name": "noon",
+      "start": 52.0,
+      "end": 72.0
+    },
+    {
+      "name": "evening",
+      "start": 72.0,
+      "end": 92.0
+    },
+    {
+      "name": "stats",
+      "start": 92.0,
+      "end": 104.0
+    },
+    {
+      "name": "close",
+      "start": 104.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "Construction software ढूँढ रहे हो? दो मिनट दो — पूरा घर दिखाता हूँ.",
+      "start": 0.05,
+      "end": 6.65,
+      "words": [
+        {
+          "w": "Construction",
+          "start": 0.15,
+          "end": 1.337
+        },
+        {
+          "w": "software",
+          "start": 1.337,
+          "end": 2.164
+        },
+        {
+          "w": "ढूँढ",
+          "start": 2.164,
+          "end": 2.451
+        },
+        {
+          "w": "रहे",
+          "start": 2.451,
+          "end": 2.739
+        },
+        {
+          "w": "हो?",
+          "start": 2.739,
+          "end": 2.937
+        },
+        {
+          "w": "दो",
+          "start": 2.887,
+          "end": 3.169
+        },
+        {
+          "w": "मिनट",
+          "start": 3.169,
+          "end": 3.707
+        },
+        {
+          "w": "दो",
+          "start": 3.707,
+          "end": 3.989
+        },
+        {
+          "w": "—",
+          "start": 3.989,
+          "end": 4.181
+        },
+        {
+          "w": "पूरा",
+          "start": 4.181,
+          "end": 4.591
+        },
+        {
+          "w": "घर",
+          "start": 4.591,
+          "end": 5.002
+        },
+        {
+          "w": "दिखाता",
+          "start": 5.002,
+          "end": 5.54
+        },
+        {
+          "w": "हूँ.",
+          "start": 5.54,
+          "end": 5.822
+        }
+      ]
+    },
+    {
+      "beat": "hub",
+      "text": "Login → Project Hub. छह project चल रहे हैं — Skyline Tower एक सौ बयासी करोड़, NH-48 छियानवे करोड़, Metro U-4 अट्ठावन करोड़, Ganesh Plaza Mall, Shivaji Nagar School.",
+      "start": 7.0,
+      "end": 18.15,
+      "words": [
+        {
+          "w": "Login",
+          "start": 7.097,
+          "end": 7.674
+        },
+        {
+          "w": "→",
+          "start": 7.674,
+          "end": 7.813
+        },
+        {
+          "w": "Project",
+          "start": 7.813,
+          "end": 8.575
+        },
+        {
+          "w": "Hub.",
+          "start": 8.575,
+          "end": 8.965
+        },
+        {
+          "w": "छह",
+          "start": 8.916,
+          "end": 9.19
+        },
+        {
+          "w": "project",
+          "start": 9.19,
+          "end": 9.891
+        },
+        {
+          "w": "चल",
+          "start": 9.891,
+          "end": 10.165
+        },
+        {
+          "w": "रहे",
+          "start": 10.165,
+          "end": 10.439
+        },
+        {
+          "w": "हैं",
+          "start": 10.439,
+          "end": 10.627
+        },
+        {
+          "w": "—",
+          "start": 10.627,
+          "end": 10.755
+        },
+        {
+          "w": "Skyline",
+          "start": 10.755,
+          "end": 11.456
+        },
+        {
+          "w": "Tower",
+          "start": 11.456,
+          "end": 11.987
+        },
+        {
+          "w": "एक",
+          "start": 11.987,
+          "end": 12.26
+        },
+        {
+          "w": "सौ",
+          "start": 12.26,
+          "end": 12.449
+        },
+        {
+          "w": "बयासी",
+          "start": 12.449,
+          "end": 12.808
+        },
+        {
+          "w": "करोड़,",
+          "start": 12.808,
+          "end": 13.167
+        },
+        {
+          "w": "NH-48",
+          "start": 13.167,
+          "end": 13.612
+        },
+        {
+          "w": "छियानवे",
+          "start": 13.612,
+          "end": 14.056
+        },
+        {
+          "w": "करोड़,",
+          "start": 14.056,
+          "end": 14.416
+        },
+        {
+          "w": "Metro",
+          "start": 14.416,
+          "end": 14.946
+        },
+        {
+          "w": "U-4",
+          "start": 14.946,
+          "end": 15.219
+        },
+        {
+          "w": "अट्ठावन",
+          "start": 15.219,
+          "end": 15.75
+        },
+        {
+          "w": "करोड़,",
+          "start": 15.75,
+          "end": 16.109
+        },
+        {
+          "w": "Ganesh",
+          "start": 16.109,
+          "end": 16.725
+        },
+        {
+          "w": "Plaza",
+          "start": 16.725,
+          "end": 17.255
+        },
+        {
+          "w": "Mall,",
+          "start": 17.255,
+          "end": 17.7
+        }
+      ]
+    },
+    {
+      "beat": "hub",
+      "text": "GST firm और Non-GST firm — दोनों modes. Government और private — दोनों badges. तीन languages — English, Hindi, Marathi.",
+      "start": 18.5,
+      "end": 29.65,
+      "words": [
+        {
+          "w": "GST",
+          "start": 18.6,
+          "end": 19.11
+        },
+        {
+          "w": "firm",
+          "start": 19.11,
+          "end": 19.742
+        },
+        {
+          "w": "और",
+          "start": 19.742,
+          "end": 20.131
+        },
+        {
+          "w": "Non-GST",
+          "start": 20.131,
+          "end": 21.006
+        },
+        {
+          "w": "firm",
+          "start": 21.006,
+          "end": 21.638
+        },
+        {
+          "w": "—",
+          "start": 21.638,
+          "end": 21.821
+        },
+        {
+          "w": "दोनों",
+          "start": 21.821,
+          "end": 22.21
+        },
+        {
+          "w": "modes.",
+          "start": 22.21,
+          "end": 22.963
+        },
+        {
+          "w": "Government",
+          "start": 22.913,
+          "end": 23.883
+        },
+        {
+          "w": "और",
+          "start": 23.883,
+          "end": 24.161
+        },
+        {
+          "w": "private",
+          "start": 24.161,
+          "end": 24.871
+        },
+        {
+          "w": "—",
+          "start": 24.871,
+          "end": 25.001
+        },
+        {
+          "w": "दोनों",
+          "start": 25.001,
+          "end": 25.278
+        },
+        {
+          "w": "badges.",
+          "start": 25.278,
+          "end": 25.902
+        },
+        {
+          "w": "तीन",
+          "start": 25.902,
+          "end": 26.197
+        },
+        {
+          "w": "languages",
+          "start": 26.197,
+          "end": 27.137
+        },
+        {
+          "w": "—",
+          "start": 27.137,
+          "end": 27.276
+        },
+        {
+          "w": "English,",
+          "start": 27.276,
+          "end": 28.031
+        },
+        {
+          "w": "Hindi,",
+          "start": 28.031,
+          "end": 28.603
+        },
+        {
+          "w": "Marathi.",
+          "start": 28.603,
+          "end": 29.359
+        }
+      ]
+    },
+    {
+      "beat": "morning",
+      "text": "Subah — Daily Workbook, task broadcast, hazri, machinery logbook, gate register, petty cash. पूरे दिन की site, एक जगह.",
+      "start": 30.0,
+      "end": 51.65,
+      "words": [
+        {
+          "w": "Subah",
+          "start": 30.1,
+          "end": 30.584
+        },
+        {
+          "w": "—",
+          "start": 30.584,
+          "end": 30.701
+        },
+        {
+          "w": "Daily",
+          "start": 30.701,
+          "end": 31.185
+        },
+        {
+          "w": "Workbook,",
+          "start": 31.185,
+          "end": 31.903
+        },
+        {
+          "w": "task",
+          "start": 31.903,
+          "end": 32.309
+        },
+        {
+          "w": "broadcast,",
+          "start": 32.309,
+          "end": 33.105
+        },
+        {
+          "w": "hazri,",
+          "start": 33.105,
+          "end": 33.589
+        },
+        {
+          "w": "machinery",
+          "start": 33.589,
+          "end": 34.385
+        },
+        {
+          "w": "logbook,",
+          "start": 34.385,
+          "end": 35.025
+        },
+        {
+          "w": "gate",
+          "start": 35.025,
+          "end": 35.431
+        },
+        {
+          "w": "register,",
+          "start": 35.431,
+          "end": 36.149
+        },
+        {
+          "w": "petty",
+          "start": 36.149,
+          "end": 36.633
+        },
+        {
+          "w": "cash.",
+          "start": 36.633,
+          "end": 37.039
+        },
+        {
+          "w": "पूरे",
+          "start": 36.989,
+          "end": 37.376
+        },
+        {
+          "w": "दिन",
+          "start": 37.376,
+          "end": 37.764
+        },
+        {
+          "w": "की",
+          "start": 37.764,
+          "end": 38.03
+        },
+        {
+          "w": "site,",
+          "start": 38.03,
+          "end": 38.659
+        },
+        {
+          "w": "एक",
+          "start": 38.659,
+          "end": 39.046
+        },
+        {
+          "w": "जगह.",
+          "start": 39.046,
+          "end": 39.554
+        }
+      ]
+    },
+    {
+      "beat": "noon",
+      "text": "दोपहर — Vendor Master, rate contract, PO, GRN, three-way match, payment. Procurement की पूरी chain एक line में.",
+      "start": 52.0,
+      "end": 71.65,
+      "words": [
+        {
+          "w": "दोपहर",
+          "start": 52.1,
+          "end": 52.575
+        },
+        {
+          "w": "—",
+          "start": 52.575,
+          "end": 52.713
+        },
+        {
+          "w": "Vendor",
+          "start": 52.713,
+          "end": 53.371
+        },
+        {
+          "w": "Master,",
+          "start": 53.371,
+          "end": 54.029
+        },
+        {
+          "w": "rate",
+          "start": 54.029,
+          "end": 54.505
+        },
+        {
+          "w": "contract,",
+          "start": 54.505,
+          "end": 55.346
+        },
+        {
+          "w": "PO,",
+          "start": 55.346,
+          "end": 55.639
+        },
+        {
+          "w": "GRN,",
+          "start": 55.639,
+          "end": 56.023
+        },
+        {
+          "w": "three-way",
+          "start": 56.023,
+          "end": 56.864
+        },
+        {
+          "w": "match,",
+          "start": 56.864,
+          "end": 57.431
+        },
+        {
+          "w": "payment.",
+          "start": 57.431,
+          "end": 58.18
+        },
+        {
+          "w": "Procurement",
+          "start": 58.13,
+          "end": 59.233
+        },
+        {
+          "w": "की",
+          "start": 59.233,
+          "end": 59.432
+        },
+        {
+          "w": "पूरी",
+          "start": 59.432,
+          "end": 59.721
+        },
+        {
+          "w": "chain",
+          "start": 59.721,
+          "end": 60.281
+        },
+        {
+          "w": "एक",
+          "start": 60.281,
+          "end": 60.57
+        },
+        {
+          "w": "line",
+          "start": 60.57,
+          "end": 61.04
+        },
+        {
+          "w": "में.",
+          "start": 61.04,
+          "end": 61.239
+        }
+      ]
+    },
+    {
+      "beat": "evening",
+      "text": "शाम — RA bill, receivables, GST filing, bank-cash, payroll. पूरा financial दिन बंद.",
+      "start": 72.0,
+      "end": 81.65,
+      "words": [
+        {
+          "w": "शाम",
+          "start": 72.1,
+          "end": 72.415
+        },
+        {
+          "w": "—",
+          "start": 72.415,
+          "end": 72.562
+        },
+        {
+          "w": "RA",
+          "start": 72.562,
+          "end": 72.877
+        },
+        {
+          "w": "bill,",
+          "start": 72.877,
+          "end": 73.388
+        },
+        {
+          "w": "receivables,",
+          "start": 73.388,
+          "end": 74.588
+        },
+        {
+          "w": "GST",
+          "start": 74.588,
+          "end": 75.001
+        },
+        {
+          "w": "filing,",
+          "start": 75.001,
+          "end": 75.709
+        },
+        {
+          "w": "bank-cash,",
+          "start": 75.709,
+          "end": 76.613
+        },
+        {
+          "w": "payroll.",
+          "start": 76.613,
+          "end": 77.42
+        },
+        {
+          "w": "पूरा",
+          "start": 77.37,
+          "end": 77.74
+        },
+        {
+          "w": "financial",
+          "start": 77.74,
+          "end": 78.922
+        },
+        {
+          "w": "दिन",
+          "start": 78.922,
+          "end": 79.292
+        },
+        {
+          "w": "बंद.",
+          "start": 79.292,
+          "end": 79.663
+        }
+      ]
+    },
+    {
+      "beat": "evening",
+      "text": "और रात — Executive MIS. Excel, PDF, PPT — boss के लिए तैयार.",
+      "start": 82.0,
+      "end": 91.65,
+      "words": [
+        {
+          "w": "और",
+          "start": 82.1,
+          "end": 82.484
+        },
+        {
+          "w": "रात",
+          "start": 82.484,
+          "end": 82.869
+        },
+        {
+          "w": "—",
+          "start": 82.869,
+          "end": 83.049
+        },
+        {
+          "w": "Executive",
+          "start": 83.049,
+          "end": 84.274
+        },
+        {
+          "w": "MIS.",
+          "start": 84.274,
+          "end": 84.778
+        },
+        {
+          "w": "Excel,",
+          "start": 84.728,
+          "end": 85.468
+        },
+        {
+          "w": "PDF,",
+          "start": 85.468,
+          "end": 85.968
+        },
+        {
+          "w": "PPT",
+          "start": 85.968,
+          "end": 86.469
+        },
+        {
+          "w": "—",
+          "start": 86.469,
+          "end": 86.648
+        },
+        {
+          "w": "boss",
+          "start": 86.648,
+          "end": 87.268
+        },
+        {
+          "w": "के",
+          "start": 87.268,
+          "end": 87.531
+        },
+        {
+          "w": "लिए",
+          "start": 87.531,
+          "end": 87.912
+        },
+        {
+          "w": "तैयार.",
+          "start": 87.912,
+          "end": 88.413
+        }
+      ]
+    },
+    {
+      "beat": "stats",
+      "text": "Forty-seven sections. Nine role apps. Two firm modes. Three languages.",
+      "start": 92.0,
+      "end": 97.65,
+      "words": [
+        {
+          "w": "Forty-seven",
+          "start": 92.1,
+          "end": 93.254
+        },
+        {
+          "w": "sections.",
+          "start": 93.254,
+          "end": 94.202
+        },
+        {
+          "w": "Nine",
+          "start": 94.152,
+          "end": 94.75
+        },
+        {
+          "w": "role",
+          "start": 94.75,
+          "end": 95.348
+        },
+        {
+          "w": "apps.",
+          "start": 95.348,
+          "end": 95.946
+        },
+        {
+          "w": "Two",
+          "start": 95.946,
+          "end": 96.396
+        },
+        {
+          "w": "firm",
+          "start": 96.396,
+          "end": 96.954
+        },
+        {
+          "w": "modes.",
+          "start": 96.954,
+          "end": 97.62
+        }
+      ]
+    },
+    {
+      "beat": "stats",
+      "text": "Site के लिए, ledger के लिए, file के लिए — एक system. DE-CPM.",
+      "start": 98.0,
+      "end": 103.69,
+      "words": [
+        {
+          "w": "Site",
+          "start": 98.1,
+          "end": 98.547
+        },
+        {
+          "w": "के",
+          "start": 98.547,
+          "end": 98.736
+        },
+        {
+          "w": "लिए,",
+          "start": 98.736,
+          "end": 99.011
+        },
+        {
+          "w": "ledger",
+          "start": 99.011,
+          "end": 99.63
+        },
+        {
+          "w": "के",
+          "start": 99.63,
+          "end": 99.819
+        },
+        {
+          "w": "लिए,",
+          "start": 99.819,
+          "end": 100.094
+        },
+        {
+          "w": "file",
+          "start": 100.094,
+          "end": 100.541
+        },
+        {
+          "w": "के",
+          "start": 100.541,
+          "end": 100.73
+        },
+        {
+          "w": "लिए",
+          "start": 100.73,
+          "end": 101.005
+        },
+        {
+          "w": "—",
+          "start": 101.005,
+          "end": 101.134
+        },
+        {
+          "w": "एक",
+          "start": 101.134,
+          "end": 101.409
+        },
+        {
+          "w": "system.",
+          "start": 101.409,
+          "end": 102.028
+        },
+        {
+          "w": "DE-CPM.",
+          "start": 101.978,
+          "end": 103.685
+        }
+      ]
+    },
+    {
+      "beat": "close",
+      "text": "LinkedIn पर DM करो — live demo book करवाओ, अपने असली project के data से देखो.",
+      "start": 104.0,
+      "end": 111.65,
+      "words": [
+        {
+          "w": "LinkedIn",
+          "start": 104.1,
+          "end": 104.864
+        },
+        {
+          "w": "पर",
+          "start": 104.864,
+          "end": 105.129
+        },
+        {
+          "w": "DM",
+          "start": 105.129,
+          "end": 105.395
+        },
+        {
+          "w": "करो",
+          "start": 105.395,
+          "end": 105.661
+        },
+        {
+          "w": "—",
+          "start": 105.661,
+          "end": 105.785
+        },
+        {
+          "w": "live",
+          "start": 105.785,
+          "end": 106.217
+        },
+        {
+          "w": "demo",
+          "start": 106.217,
+          "end": 106.648
+        },
+        {
+          "w": "book",
+          "start": 106.648,
+          "end": 107.08
+        },
+        {
+          "w": "करवाओ,",
+          "start": 107.08,
+          "end": 107.512
+        },
+        {
+          "w": "अपने",
+          "start": 107.512,
+          "end": 107.86
+        },
+        {
+          "w": "असली",
+          "start": 107.86,
+          "end": 108.209
+        },
+        {
+          "w": "project",
+          "start": 108.209,
+          "end": 108.89
+        },
+        {
+          "w": "के",
+          "start": 108.89,
+          "end": 109.072
+        },
+        {
+          "w": "data",
+          "start": 109.072,
+          "end": 109.504
+        },
+        {
+          "w": "से",
+          "start": 109.504,
+          "end": 109.687
+        },
+        {
+          "w": "देखो.",
+          "start": 109.687,
+          "end": 109.952
+        }
+      ]
+    },
+    {
+      "beat": "close",
+      "text": "DE-CPM follow करो — हर हफ्ते दो reels, construction के हर हिसाब की.",
+      "start": 112.0,
+      "end": 119.65,
+      "words": [
+        {
+          "w": "DE-CPM",
+          "start": 112.1,
+          "end": 112.685
+        },
+        {
+          "w": "follow",
+          "start": 112.685,
+          "end": 113.365
+        },
+        {
+          "w": "करो",
+          "start": 113.365,
+          "end": 113.667
+        },
+        {
+          "w": "—",
+          "start": 113.667,
+          "end": 113.808
+        },
+        {
+          "w": "हर",
+          "start": 113.808,
+          "end": 114.11
+        },
+        {
+          "w": "हफ्ते",
+          "start": 114.11,
+          "end": 114.507
+        },
+        {
+          "w": "दो",
+          "start": 114.507,
+          "end": 114.714
+        },
+        {
+          "w": "reels,",
+          "start": 114.714,
+          "end": 115.299
+        },
+        {
+          "w": "construction",
+          "start": 115.299,
+          "end": 116.545
+        },
+        {
+          "w": "के",
+          "start": 116.545,
+          "end": 116.753
+        },
+        {
+          "w": "हर",
+          "start": 116.753,
+          "end": 117.055
+        },
+        {
+          "w": "हिसाब",
+          "start": 117.055,
+          "end": 117.451
+        },
+        {
+          "w": "की.",
+          "start": 117.451,
+          "end": 117.659
+        }
+      ]
+    }
+  ]
+}

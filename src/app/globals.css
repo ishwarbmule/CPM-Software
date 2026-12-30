@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Keep the Tailwind scanner out of the big media/build folders. These contain
+   GBs of MP4/PNG assets (and root-owned sync temp files like .mp4.XXXXXX that
+   crash the Turbopack CSS pipeline with "Permission denied"). No class names
+   are extracted from them, so excluding them changes nothing visually. */
+@source not "../../decpm-videos";
+@source not "../../ppt-build";
+@source not "../../download";
+@source not "../../tool-results";
+@source not "../../real/saas/media";
+@source not "../../real/one-time/media";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

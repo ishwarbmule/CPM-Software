@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies, headers } from "next/headers";
-import { verifySessionToken, SESSION_COOKIE, SessionPayload } from "./session";
+import { verifySessionToken, resolveSessionToken, SESSION_COOKIE, SessionPayload } from "./session";
+import { enterEdition, currentEdition } from "./db";
+import type { Edition } from "./editions";
 import { db } from "./db";
 import { ZodError } from "zod";
 
@@ -24,6 +26,7 @@ export function err(code: string, message: string, status: number) {
 
 export type AuthContext = {
   session: SessionPayload;
+  edition: Edition;
   user: { id: string; firmId: string; name: string; role: Role; username: string };
   firm: { id: string; name: string; taxType: "GST" | "NON_GST" };
 };
@@ -32,15 +35,20 @@ export async function getAuth(): Promise<AuthContext | null> {
   // Auth token can arrive as a cookie or as an Authorization: Bearer header.
   // The bearer path keeps sessions alive in embedded contexts where the
   // browser refuses to store cookies (cross-site preview iframes with
-  // third-party cookies blocked).
+  // third-party cookies blocked). Any edition's cookie is accepted; the
+  // token's "ed" claim decides which database every db.* call hits.
   const store = await cookies();
   const h = await headers();
   const authHeader = h.get("authorization");
   const bearer = authHeader?.toLowerCase().startsWith("bearer ")
     ? authHeader.slice(7).trim()
     : null;
-  const session = verifySessionToken(bearer ?? store.get(SESSION_COOKIE)?.value);
+  const token = resolveSessionToken(store, bearer);
+  const session = verifySessionToken(token);
   if (!session) return null;
+  // Route this request's async context (and therefore every db.* access) to
+  // the edition encoded in the session token.
+  enterEdition(session.ed ?? "demo");
   const user = await db.user.findUnique({
     where: { id: session.uid },
     select: { id: true, firmId: true, name: true, role: true, username: true, active: true },
@@ -53,6 +61,7 @@ export async function getAuth(): Promise<AuthContext | null> {
   if (!firm) return null;
   return {
     session,
+    edition: currentEdition(),
     user: { ...user, role: user.role as Role },
     firm: { ...firm, taxType: firm.taxType as "GST" | "NON_GST" },
   };

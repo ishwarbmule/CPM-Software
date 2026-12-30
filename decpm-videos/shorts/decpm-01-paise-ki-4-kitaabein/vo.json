@@ -1,0 +1,89 @@
+{
+  "id": "decpm-01-paise-ki-4-kitaabein",
+  "title": "पैसे की 4 किताबें",
+  "segments": [
+    {
+      "name": "hook",
+      "start": 0.0,
+      "end": 8.0
+    },
+    {
+      "name": "stakes",
+      "start": 8.0,
+      "end": 36.0
+    },
+    {
+      "name": "system",
+      "start": 36.0,
+      "end": 62.0
+    },
+    {
+      "name": "proof",
+      "start": 62.0,
+      "end": 96.0
+    },
+    {
+      "name": "close",
+      "start": 96.0,
+      "end": 120.0
+    }
+  ],
+  "vo": [
+    {
+      "beat": "hook",
+      "text": "हर site पर चार किताबें चलती हैं — और चारों पैसा खाती हैं."
+    },
+    {
+      "beat": "stakes",
+      "text": "पहली — hazri register. Site पर इक्कीस आदमी, register में अट्ठाईस. सात ghost मजदूर, हर महीने तनख्वाह खा रहे हैं."
+    },
+    {
+      "beat": "stakes",
+      "text": "दूसरी — diesel khata. JCB-04 ने चार घंटे चला, bill बोलता है बाईस लीटर. बारह लीटर कहाँ गए?"
+    },
+    {
+      "beat": "stakes",
+      "text": "तीसरी — gate register. Slip बोलती है अट्ठाईस टन, weighbridge बोलता है अठत्तर. दिन का shortage, महीने का लाखों."
+    },
+    {
+      "beat": "problem",
+      "text": "और चौथी — month-end की बही. Accountant के सामने दो करोड़ से ज़्यादा का बकिया, पक्का हिसाब किसी को नहीं."
+    },
+    {
+      "beat": "system",
+      "text": "अब imagine करो — एक system जहाँ site, ledger और file, तीनों एक जगह."
+    },
+    {
+      "beat": "system",
+      "text": "DE-CPM में hazri सीधे app से आती है — photo के साथ, approval के साथ. Ghost नाम सीधे रिजेक्ट."
+    },
+    {
+      "beat": "system",
+      "text": "Machinery logbook घंटे और diesel दोनों दर्ज करती है — deviation हुआ तो flag खुद उठता है."
+    },
+    {
+      "beat": "system",
+      "text": "Gate पर gross, tare, net अपने आप — दिन के अंत में shortage report ready."
+    },
+    {
+      "beat": "proof",
+      "text": "पूरे forty-seven sections. Nine role apps. GST और Non-GST — दोनों modes. तीन languages — English, Hindi, Marathi."
+    },
+    {
+      "beat": "proof",
+      "text": "Skyline Tower एक सौ बयासी करोड़, NH-48 छियानवे करोड़, Metro U-4 अट्ठावन करोड़ — सब एक dashboard पर."
+    },
+    {
+      "beat": "proof",
+      "text": "Entry एक बार — site पर. Ledger खुद बनता है, MIS खुद बनता है, audit log खुद बनता है."
+    },
+    {
+      "beat": "close",
+      "text": "इसीलिए builders कहते हैं — DE-CPM एक system है, site के लिए, ledger के लिए, और file के लिए."
+    },
+    {
+      "beat": "close",
+      "text": "अगली video में — entry एक बार, काम चार जगह. Follow करके रखो."
+    }
+  ]
+}

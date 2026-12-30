@@ -1,0 +1,231 @@
+{
+  "voice": "en-IN-NeerjaNeural",
+  "rate": "+12%",
+  "fps": 30,
+  "chapters": [
+    {
+      "id": "ch1",
+      "index": 1,
+      "title": "The Problem — Four Registers, Four Truths",
+      "targetSeconds": 50
+    },
+    {
+      "id": "ch2",
+      "index": 2,
+      "title": "How It Works — End-to-End Flow & Project Hub",
+      "targetSeconds": 50
+    },
+    {
+      "id": "ch3",
+      "index": 3,
+      "title": "Admin Panel — The Owner's Control Room",
+      "targetSeconds": 75
+    },
+    {
+      "id": "ch4",
+      "index": 4,
+      "title": "Daily Site Operations — Retiring the Site Diary",
+      "targetSeconds": 110
+    },
+    {
+      "id": "ch5",
+      "index": 5,
+      "title": "Procurement — Indent to Invoice to Payment",
+      "targetSeconds": 80
+    },
+    {
+      "id": "ch6",
+      "index": 6,
+      "title": "Client Billing, P&L, GST & Finance",
+      "targetSeconds": 75
+    },
+    {
+      "id": "ch7",
+      "index": 7,
+      "title": "Role-Based & Mobile Apps — Hard Walls",
+      "targetSeconds": 90
+    },
+    {
+      "id": "ch8",
+      "index": 8,
+      "title": "Trust, Before vs After & Rollout",
+      "targetSeconds": 70
+    }
+  ],
+  "beats": [
+    {
+      "id": "1a",
+      "chapter": "ch1",
+      "targetSeconds": 12,
+      "text": "Every contractor runs on registers. The hazri book, the diesel bhaiya's notebook, the chowkidar's gate diary, and the accountant's month-end scramble. Four books, four versions of the truth."
+    },
+    {
+      "id": "1b",
+      "chapter": "ch1",
+      "targetSeconds": 16,
+      "text": "Ghost workers draw wages for shifts they never worked. Fuel disappears between the pump and the tank. Weighbridge readings are approximate, and March closes with a two crore surprise nobody can explain. That shortfall is real money."
+    },
+    {
+      "id": "1c",
+      "chapter": "ch1",
+      "targetSeconds": 22,
+      "text": "DE-CPM by Domain Expansion replaces all of it with one system for the site, the ledger and the file. Forty seven working sections. Nine role apps. GST and Non-GST firms kept strictly separate. English, Hindi and Marathi."
+    },
+    {
+      "id": "2a",
+      "chapter": "ch2",
+      "targetSeconds": 24,
+      "text": "Here is how it works, end to end. The owner opens the doors. Every person gets their own login, their own URL and their own permissions. No shared passwords, ever. Site entries are recorded once, from site phones, with photos. The owner approves with proof. And the books close themselves."
+    },
+    {
+      "id": "2b",
+      "chapter": "ch2",
+      "targetSeconds": 26,
+      "text": "Log in at cpm dot domainexpansion dot in and pick your firm. GST and Non-GST companies never share a page. The Project Hub shows every contract. Skyline Tower at 182 crore. N H 48 Package 3 at 96 crore. Metro Station U 4 at 58 crore. Click a project, and the whole system switches to its books."
+    },
+    {
+      "id": "3a",
+      "chapter": "ch3",
+      "targetSeconds": 16,
+      "text": "Chapter one. The admin panel. This is the owner's control room. The Overview shows every project, every account and every pending decision on one screen. From here, the owner runs the whole firm, not just one site."
+    },
+    {
+      "id": "3b",
+      "chapter": "ch3",
+      "targetSeconds": 20,
+      "text": "Team Accounts enforces the first wall. One account, one role, one project scope. Passwords are stored hashed, wrong attempts lock the account, and every session is signed and expires in twelve hours. Your site engineer literally cannot see what your accountant sees."
+    },
+    {
+      "id": "3c",
+      "chapter": "ch3",
+      "targetSeconds": 20,
+      "text": "Vendor Access is where suppliers get in, and only in. Grant a vendor their app login. Reset it when a supervisor changes. Revoke it the day they leave. Vendors see their orders and their dispatches. Not your rates, not your margins, not your other projects."
+    },
+    {
+      "id": "3d",
+      "chapter": "ch3",
+      "targetSeconds": 19,
+      "text": "Firm Details holds the legal identity. GSTIN, PAN, state and address. And the Security Audit Log remembers everything. Who logged in, what they changed, and when. Disputes end at this screen."
+    },
+    {
+      "id": "4a",
+      "chapter": "ch4",
+      "targetSeconds": 18,
+      "text": "Chapter two. Daily site operations, where the site diary finally retires. The Daily Workbook and Task Broadcast send each day's work to the right phone, with priority, deadline, and a mandatory completion photo. No photo, no closure."
+    },
+    {
+      "id": "4b",
+      "chapter": "ch4",
+      "targetSeconds": 20,
+      "text": "Labor and Mistri Hazri counts the gang the way the site actually works. By mistri, by gang, by shift. Counts are verified, corrections stay logged with reasons, and the wage bill flows to accounts without anyone re-typing a single number."
+    },
+    {
+      "id": "4c",
+      "chapter": "ch4",
+      "targetSeconds": 18,
+      "text": "The Machinery Logbook tracks hours run, fuel filled and idle time for every machine. When JCB 04 burns more diesel per hour than its own history, the variance flag opens on its own. Theft has nowhere to hide."
+    },
+    {
+      "id": "4d",
+      "chapter": "ch4",
+      "targetSeconds": 22,
+      "text": "Material Receipt and Issue meets the Gate and Weighbridge Log at the gate. Every truck gets an inward pass. Gross, tare and net weights are captured with photos, and a shortfall is flagged the same day, not discovered in March. What entered the gate is what entered the ledger."
+    },
+    {
+      "id": "4e",
+      "chapter": "ch4",
+      "targetSeconds": 14,
+      "text": "Site Petty Cash records chai to clamps. Every expense categorised, running total on top, and refill requests raised the moment the box runs low."
+    },
+    {
+      "id": "4f",
+      "chapter": "ch4",
+      "targetSeconds": 18,
+      "text": "And when a decision is needed, it lands in one place. The Approvals Queue. Every request arrives with full context and photos. Approve or reject with a comment, and the trail is permanent. Nothing waits in a WhatsApp thread."
+    },
+    {
+      "id": "5a",
+      "chapter": "ch5",
+      "targetSeconds": 22,
+      "text": "Chapter three. Procurement. It starts at the Vendor Master Directory. Every supplier, rate contract and blacklist note in one register. Rate Contracts and Purchase Orders lock prices before the truck moves, so the negotiated rate is the billed rate."
+    },
+    {
+      "id": "5b",
+      "chapter": "ch5",
+      "targetSeconds": 26,
+      "text": "Then the three-way match. The Purchase Order says what you ordered. The Gate and Weighbridge log says what physically arrived. The GRN says what the site actually accepted. Three documents, matched line by line, before a single rupee is released. Short deliveries surface here, automatically."
+    },
+    {
+      "id": "5c",
+      "chapter": "ch5",
+      "targetSeconds": 32,
+      "text": "Vendor invoices are matched against those same documents, so there is no more paying for phantom cement. Payment Management runs the discipline. Prepared, approved, paid. TDS is deducted at line level, not guessed at month-end. Aging shows which supplier is waiting how long, so you protect the vendors who keep your sites running. Indent to invoice to payment. One unbroken chain, zero re-entry."
+    },
+    {
+      "id": "6a",
+      "chapter": "ch6",
+      "targetSeconds": 24,
+      "text": "Chapter four. Billing and vasuli. RA bills go out in proper GST format with retention money held per contract. Receivables Aging shows who owes what since when, and the Government File Movement Tracker follows the bill through the client's departments. Follow-ups happen on facts, not memory."
+    },
+    {
+      "id": "6b",
+      "chapter": "ch6",
+      "targetSeconds": 20,
+      "text": "Project-wise P&L, excluding GST, splits every rupee into Material, Labor, Machinery, Subcontractor, Fuel and Petty Cash, with WIP, advances and EMD accounted properly. Which site is profitable and which is bleeding is now a one-glance answer."
+    },
+    {
+      "id": "6c",
+      "chapter": "ch6",
+      "targetSeconds": 16,
+      "text": "GST Filing prepares GSTR 1, 3B and 9 from the same entries your site made. Bank and Cash Management reconciles the accounts. Staff Payroll runs from approved hazri. One source of truth, end to end."
+    },
+    {
+      "id": "6d",
+      "chapter": "ch6",
+      "targetSeconds": 15,
+      "text": "And for the owner on the move, Executive MIS Reports filter by project, period or vendor, and export to Excel, PDF or PowerPoint. Board meeting in an hour? The deck builds itself."
+    },
+    {
+      "id": "7a",
+      "chapter": "ch7",
+      "targetSeconds": 22,
+      "text": "Chapter five. The role apps, where hard walls replace promises. The Site Engineer's app shows deliveries, tasks and photo proof. No rates, no margins, no other projects. He records the truth, and the system decides who may see it."
+    },
+    {
+      "id": "7b",
+      "chapter": "ch7",
+      "targetSeconds": 20,
+      "text": "The Machine Operator gets a shift timer, a fuel request button and a breakdown pause. When JCB 04's fuel per hour drifts, the alert reaches the operator's phone before it reaches your month-end P&L."
+    },
+    {
+      "id": "7c",
+      "chapter": "ch7",
+      "targetSeconds": 24,
+      "text": "The Manager approves hazri, tasks and payments from his pocket. And the Vendor Partner app. Vendors accept a request, dispatch the vehicle with driver number, ETA and photos, and see only their own history. Your vendor knows exactly what to deliver. And nothing more."
+    },
+    {
+      "id": "7d",
+      "chapter": "ch7",
+      "targetSeconds": 24,
+      "text": "Behind them, three quiet watchers. The CPM Analyst sees numbers, never names. The Auditor gets strict read-only access. Every register, zero edit buttons. And Finance works inside a scoped ledger. Nine apps, one database, and walls between every role."
+    },
+    {
+      "id": "8a",
+      "chapter": "ch8",
+      "targetSeconds": 24,
+      "text": "Underneath it all. A full audit log on every action. Photo and GPS proof on entries. Twelve-hour signed sessions. And GST and Non-GST firms that never share a page. Hosted on Vercel with Neon Postgres. Bank-grade infrastructure, without buying a single server."
+    },
+    {
+      "id": "8b",
+      "chapter": "ch8",
+      "targetSeconds": 24,
+      "text": "So, today versus with DE-CPM. Attendance reconciliation, half a day becomes five minutes. Fuel theft, hidden, then flagged per machine. Billing follow-ups, phone calls, then a file tracker. Month-end, a three-day surprise, then books that are simply closed."
+    },
+    {
+      "id": "8c",
+      "chapter": "ch8",
+      "targetSeconds": 22,
+      "text": "Rollout takes days, not months. Day one, firm and projects set up. Day two, team accounts and vendor logins. Day three, first site entries from real phones. Week two, first RA bill out of the system. DE-CPM by Domain Expansion. One system for the site, the ledger and the file."
+    }
+  ]
+}

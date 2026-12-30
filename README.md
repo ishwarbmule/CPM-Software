@@ -11,7 +11,7 @@ PPT project reports — with a **separate login URL for every team**.
 [![License: Non-Commercial](https://img.shields.io/badge/license-non--commercial-red.svg)](./LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org)
-[![Prisma + SQLite](https://img.shields.io/badge/Prisma-SQLite-2D3748)](https://www.prisma.io)
+[![Prisma + Neon Postgres](https://img.shields.io/badge/Prisma-Neon%20Postgres-2D3748)](https://www.prisma.io)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-06B6D4)](https://tailwindcss.com)
 
 </div>
@@ -148,51 +148,69 @@ re-downloadable.
 ## Tech stack
 
 - **Next.js 16 (App Router) + TypeScript 5** — one client app, REST API routes
-- **Prisma ORM + Neon Postgres** — 45+ models, firm-scoped queries everywhere
-  (older commits used SQLite; the database now runs on Neon, see DEPLOY.md)
-- **Cloudinary** — all uploaded media (site photos, vendor proofs, documents,
-  audio) is stored in Cloudinary under firm-isolated folders; local-disk
-  fallback keeps zero-config local development working
+- **Prisma ORM + Neon Postgres** — 45+ models, firm-scoped queries everywhere; all
+  editions live in one Neon database, isolated by Postgres schema (see DEPLOY.md)
+- **Cloudinary (optional)** — uploaded media (site photos, vendor proofs,
+  documents, audio) goes to Cloudinary under firm-isolated folders when
+  configured; local-disk fallback (`public/uploads/`) keeps zero-config local
+  development working
 - **Tailwind CSS 4 + shadcn/ui** (New York) + Lucide icons + sonner
 - **Auth** — HMAC-signed httpOnly session cookies with a bearer-token fallback for
-  embedded previews; separate signed cookie for vendor sessions
+  embedded previews; separate signed cookie for vendor sessions; every token
+  carries an edition claim ("ed") with per-edition cookies, so demo and
+  saleable editions never share sessions
 - **pptxgenjs** — server-side PPT generation
 - **Recharts** — analyst visualizations
 - **z-ai-web-dev-sdk** — Shiv, the AI assistant (briefings, commands, transcription)
 
+## Three editions, one codebase
+
+DE-CPM ships as one codebase with three saleable editions. Every edition lives
+in its own Postgres schema on the Neon database, has its own login URL and its
+own signed session cookies — demo data can never leak into a paid edition.
+
+| Edition | Who it is for | Login URL | Database | Notes |
+| --- | --- | --- | --- | --- |
+| **Live Demo** | Prospects exploring the product with rich showcase data | `/login` | `DATABASE_URL` (public schema) | Seeded: Skyline Tower Rs 182 Cr, NH-48 Rs 96 Cr, Metro U-4 Rs 58 Cr. Not for sale. [README](./demo/README.md) |
+| **One-Time License** | Firms that want a perpetual, self-hosted copy | `/real/one-time/login` | `DATABASE_URL&schema=one_time` | Clean schema; buyer activates a `DECPM-XXXX-XXXX-XXXX` key at `/real/one-time/activate`. [README](./real/one-time/README.md) |
+| **Subscription Cloud (SaaS)** | Firms on a monthly plan, operated by DE-CPM | `/real/saas/login` | `DATABASE_URL&schema=saas` | Super admin provisions tenants at `/real/saas/super`; login is gated by subscription status. [README](./real/saas/README.md) |
+
 ## Getting started
 
-### Cloud setup (recommended — Neon + Cloudinary on Vercel)
-
-Full step-by-step deployment guide: **[DEPLOY.md](./DEPLOY.md)**.
+Neon Postgres is the single database — set `DATABASE_URL` and
+`DIRECT_DATABASE_URL` in `.env` (copy `.env.example`).
 
 ```bash
 # 1. install
 bun install        # runs prisma generate (postinstall)
 
-# 2. copy .env.example to .env and fill in:
-#    DATABASE_URL (Neon pooled), DIRECT_DATABASE_URL (Neon direct),
-#    AUTH_SECRET, CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET
+# 2. push the schema and build the demo edition's showcase data
+bun run db:push    # applies the Prisma schema to Neon (DIRECT_DATABASE_URL)
+bun run seed:demo  # rebuilds the demo showcase dataset
 
-# 3. create the schema in Neon
-bun run db:push
-
-# 4. (optional) load the full Indian construction demo dataset
-bun run db:seed
-
-# 5. run
-bun run dev        # http://localhost:3000
+# 3. run
+bun run dev        # http://localhost:3000, sign in at /login
 ```
 
-All demo credentials (every portal) work after `db:seed` and are listed in the
-login screen's **Demo accounts** panel.
+Each edition has its own Postgres schema and its own command:
 
-### Zero-config local mode
+```bash
+bun run scripts/create-schemas.ts  # one-time: create the one_time + saas schemas
+bun run seed:demo      # rebuild the demo showcase data (public schema)
+bun run seed:one-time  # reset the one_time schema to a clean, empty state
+bun run seed:saas      # reset the saas schema and create the Cloud super admin
+bun run db:push        # apply the Prisma schema to Neon (DIRECT_DATABASE_URL)
+```
 
-No Neon/Cloudinary yet? Point `DATABASE_URL` at `file:./db/custom.db`, run
-`bun run db:push` and `bun run dev`. A pre-seeded SQLite archive ships in
-`db/custom.db`, and uploads fall back to `public/uploads/` on disk — the demo
-works with no external services.
+`DATABASE_URL` is the **pooled** Neon connection string (app runtime,
+serverless-friendly); `DIRECT_DATABASE_URL` is the direct connection used by
+`prisma db push`. Edition schemas are appended automatically
+(`&schema=one_time` / `&schema=saas`). Uploads fall back to `public/uploads/`
+on disk when Cloudinary is not configured. Full Vercel deployment guide:
+**[DEPLOY.md](./DEPLOY.md)**.
+
+All demo credentials (every portal) work after `seed:demo` and are listed in
+the login screen's **Demo accounts** panel.
 
 ## Architecture notes
 

@@ -1,0 +1,66 @@
+{
+  "id": "decpm-02-entry-ek-baar",
+  "note": "auto: scene-change whooshes + reveal pops + close chime",
+  "cues": [
+    {
+      "at_s": 0.05,
+      "clip": "impact-deep-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 8.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 20.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 46.2,
+      "clip": "riser-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 48.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 56.87,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 65.53,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 74.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 74.2,
+      "clip": "ui-send",
+      "gain_db": -3
+    },
+    {
+      "at_s": 98.0,
+      "clip": "whoosh-soft",
+      "gain_db": -3
+    },
+    {
+      "at_s": 98.0,
+      "clip": "impact-soft",
+      "gain_db": -2
+    },
+    {
+      "at_s": 109.0,
+      "clip": "chime-reward",
+      "gain_db": -3
+    }
+  ]
+}

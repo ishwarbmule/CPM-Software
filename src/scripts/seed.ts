@@ -100,12 +100,17 @@ async function wipe() {
   await prisma.boqItem.deleteMany();
   await prisma.milestone.deleteMany();
   await prisma.projectSite.deleteMany();
+  await prisma.vendorProject.deleteMany();
+  await prisma.projectMedia.deleteMany();
+  await prisma.materialSource.deleteMany();
   await prisma.project.deleteMany();
   await prisma.vendorMaster.deleteMany();
   await prisma.machineryMaster.deleteMany();
   await prisma.laborCategoryMaster.deleteMany();
   await prisma.materialMaster.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.subscription.deleteMany();
+  await prisma.license.deleteMany();
   await prisma.firm.deleteMany();
 }
 

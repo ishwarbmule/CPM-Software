@@ -112,3 +112,38 @@ bun run db:seed        # reset + reseed demo data
   (GitHub → Settings → Developer settings → Tokens).
 - For production, rotate `AUTH_SECRET` and the Cloudinary/Neon credentials
   since they were shared in chat.
+
+---
+
+## 6. Editions
+
+One codebase, three saleable editions. All three live in the SAME Neon database
+and are isolated by Postgres schema — never point two editions at the same
+schema:
+
+| Edition | Database (Neon schema) | Login URL |
+|---|---|---|
+| Live Demo | `DATABASE_URL` as-is — default `public` schema, seeded showcase data (Skyline Tower Rs 182 Cr, NH-48 Rs 96 Cr, Metro U-4 Rs 58 Cr) | `/login` |
+| One-Time License | `DATABASE_URL&schema=one_time` — clean; buyer activates a `DECPM-XXXX-XXXX-XXXX` key | `/real/one-time/login` |
+| Subscription Cloud | `DATABASE_URL&schema=saas` — clean; tenants provisioned by the super admin | `/real/saas/login` |
+
+The edition → schema mapping is implemented in `src/lib/editions.ts`
+(`editionDbUrl()`); server code routes requests automatically. One-time setup:
+
+```bash
+bun run scripts/create-schemas.ts  # creates the one_time + saas schemas on Neon
+bun run seed:demo                  # showcase data into the public schema
+bun run seed:one-time              # clean one_time schema
+bun run seed:saas                  # clean saas schema + super admin
+```
+
+The cloud edition's super admin defaults to `superadmin / DeCPM-Super-2026` —
+change it immediately after first sign-in. Edition details:
+[demo/README.md](./demo/README.md) ·
+[real/one-time/README.md](./real/one-time/README.md) ·
+[real/saas/README.md](./real/saas/README.md).
+
+> Local-dev note: some sandbox shells inject a stale `DATABASE_URL` process
+> variable. `src/lib/db.ts` (`ensurePostgresEnv`) detects a non-postgres URL at
+> runtime and falls back to the project `.env`, so local dev always reaches
+> Neon. On Vercel the platform env vars are used as-is.
